@@ -87,6 +87,7 @@ td.rank{font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:var(
 .live{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ok)}
 .live::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.2s ease 2}@keyframes p{50%{transform:scale(1.04)}}}
+.sync{text-align:center;font-weight:700;font-size:15px;min-height:22px;margin:0;color:var(--mute)}.sync.ok{color:var(--ok)}.sync.err{color:var(--hot)}
 footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
 </style>
 </head>
@@ -160,13 +161,15 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
   </div>
   <div class="dots" id="dots"></div>
   <div class="nav"><button class="big" id="prev">← Zurück</button><button class="b big" id="next">Weiter →</button></div>
-  <p class="mute" style="text-align:center" id="teamLine"></p>
+  <p class="mute" style="text-align:center;margin-bottom:4px" id="teamLine"></p>
+  <p class="sync" id="syncLine"></p>
 </section>
 
 <!-- STUDENT: SUMMARY / SEND -->
 <section id="v-send" class="hidden">
   <h2 id="sendTitle">Fertig! Noch einmal prüfen</h2>
-  <p class="mute">Ihr könnt jeden Wert hier noch korrigieren.</p>
+  <p class="mute">Ihr könnt jeden Wert hier noch korrigieren. Änderungen werden automatisch übertragen.</p>
+  <p class="sync" id="syncLine2" style="text-align:start"></p>
   <div class="sum" id="sum"></div>
   <p><button class="p big" id="send" style="width:100%">An Haupt-iPad senden</button></p>
   <div id="sendMsg"></div>
@@ -315,7 +318,7 @@ $('joinGo').onclick=async()=>{
 };
 $('joinCode').onkeydown=e=>{if(e.key==='Enter')$('joinGo').click()};
 $('teamBack').onclick=startJoin;
-$('teamGo').onclick=()=>{const t=$('teamName').value.trim();if(!t){$('teamName').focus();return}S.team=t;saveS();renderStation()};
+$('teamGo').onclick=()=>{const t=$('teamName').value.trim();if(!t){$('teamName').focus();return}S.team=t;saveS();renderStation();queueSync(0)};
 $('teamName').onkeydown=e=>{if(e.key==='Enter')$('teamGo').click()};
 function renderStation(){
   show('station');const i=S.cur,st=S.st[i];
@@ -324,18 +327,36 @@ function renderStation(){
   $('dots').innerHTML=S.st.map((_,j)=>`<button data-j="${j}" class="${S.v[j]!==''?'done':''} ${j===i?'cur':''}" aria-label="Station ${j+1}">${j+1}</button>`).join('');
   $('teamLine').textContent='Team: '+S.team;
 }
-$('stVal').oninput=e=>{S.v[S.cur]=e.target.value.trim();S.sent=false;saveS();const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
+$('stVal').oninput=e=>{S.v[S.cur]=e.target.value.trim();S.sent=false;saveS();queueSync(1500);const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
 $('stVal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('next').click()}};
-$('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=+b.dataset.j;saveS();renderStation()};
-$('prev').onclick=()=>{if(S.cur>0){S.cur--;saveS();renderStation()}};
-$('next').onclick=()=>{if(S.cur<S.st.length-1){S.cur++;saveS();renderStation()}else renderSend()};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=+b.dataset.j;saveS();renderStation();flushSync()};
+$('prev').onclick=()=>{if(S.cur>0){S.cur--;saveS();renderStation()}flushSync()};
+$('next').onclick=()=>{if(S.cur<S.st.length-1){S.cur++;saveS();renderStation()}else renderSend();flushSync()};
+/* Automatische Übertragung nach jeder Eingabe (eine Schreibung gleichzeitig, bei Fehlern neuer Versuch) */
+let syncBusy=false,syncDirty=false,syncTimer=null,syncSig='';
+function setSync(t,cls){for(const id of ['syncLine','syncLine2']){const el=$(id);el.textContent=t;el.className='sync '+(cls||'')}}
+function queueSync(delay){syncDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(runSync,delay)}
+function flushSync(){if(syncDirty){clearTimeout(syncTimer);runSync()}}
+async function runSync(){
+  if(syncBusy||!S||!S.team)return;
+  await withDb();
+  if(!db){setSync('Ohne Live-Verbindung: am Ende per QR-Code senden.','');return}
+  const sig=JSON.stringify([S.id,S.team,S.v]);
+  if(sig===syncSig){syncDirty=false;setSync('✓ Übertragen','ok');return}
+  syncBusy=true;syncDirty=false;setSync('Wird übertragen …','');
+  let ok=false;
+  try{await Promise.race([db.setTeam(S.id,keyOf(S.team),S.team,S.v.slice()),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);ok=true;syncSig=sig}catch(e){console.warn(e)}
+  syncBusy=false;
+  if(!ok){setSync('Keine Verbindung, neuer Versuch …','err');syncDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(runSync,5000);return}
+  if(syncDirty||JSON.stringify([S.id,S.team,S.v])!==sig)runSync();else setSync('✓ Übertragen','ok');
+}
 function renderSend(){
   show('send');msg('sendMsg','');$('sendQr').classList.add('hidden');$('newTeamConfirm').classList.add('hidden');
   $('sendTitle').textContent='Team '+S.team+': fertig!';
   $('sum').innerHTML=S.st.map((st,i)=>`<div class="it"><span class="n">${i+1}</span><span>${esc(stLabel(st,i))}${st.u?` <span class="mute">(${esc(st.u)})</span>`:''}</span><input data-i="${i}" inputmode="decimal" value="${esc(S.v[i])}" aria-label="Wert Station ${i+1}"></div>`).join('');
   if(S.sent)doSend();
 }
-$('sum').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;S.v[+i]=e.target.value.trim();S.sent=false;saveS();$('sendQr').classList.add('hidden');msg('sendMsg','')};
+$('sum').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;S.v[+i]=e.target.value.trim();S.sent=false;saveS();queueSync(1500);$('sendQr').classList.add('hidden');msg('sendMsg','')};
 async function doSend(){
   const missing=S.v.map((v,i)=>v===''?i+1:0).filter(Boolean);
   const payload={k:'r',id:S.id,t:S.team,v:S.v};
@@ -343,7 +364,7 @@ async function doSend(){
   S.sent=true;saveS();
   let live=false;
   await withDb();
-  if(db){try{await Promise.race([db.setTeam(S.id,keyOf(S.team),S.team,S.v),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);live=true}catch(e){console.warn(e)}}
+  if(db){try{await Promise.race([db.setTeam(S.id,keyOf(S.team),S.team,S.v),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);live=true;syncSig=JSON.stringify([S.id,S.team,S.v]);setSync('✓ Übertragen','ok')}catch(e){console.warn(e)}}
   msg('sendMsg',(live?'Gesendet! Die Werte sind schon am Haupt-iPad. ':'Fast geschafft: ')+(missing.length?`Hinweis: Station ${missing.join(', ')} ist leer. `:'')+(live?'':'Lasst den Code unten fotografieren.'),true);
 }
 $('send').onclick=doSend;
@@ -435,7 +456,7 @@ async function subscribe(){
 let role=load('role',null);
 function setRole(r){role=r;save('role',r);$('who').textContent=r==='t'?'Haupt-iPad':r==='s'?'Team-iPad':'';
   if(r==='t'){show('teacher');draft=T.st.map(x=>({...x}));tab(T.id?'res':'setup');subscribe()}
-  else if(r==='s'){if(S&&S.team){S.sent?renderSend():renderStation()}else if(S&&S.id){gotConfig({id:S.id,st:S.st})}else startJoin()}
+  else if(r==='s'){if(S&&S.team){S.sent?renderSend():renderStation();queueSync(0)}else if(S&&S.id){gotConfig({id:S.id,st:S.st})}else startJoin()}
   else show('start')}
 $('pickT').onclick=()=>setRole('t');$('pickS').onclick=()=>setRole('s');
 $('backStart1').onclick=()=>setRole(null);$('backStart2').onclick=()=>setRole(null);

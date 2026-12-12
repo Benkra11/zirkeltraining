@@ -79,9 +79,11 @@ Google Cloud Console → **APIs & Dienste → Anmeldedaten** → den „Browser 
    normalen iPad-Kamera (dann öffnet sich die App in Safari direkt in der Runde) oder tippen den Code ein.
    Danach vergeben sie ihren Team-Namen.
 3. Die Teams tragen an jeder Station ihren Wert ein.
-4. Am Ende: **An Haupt-iPad senden**. Mit Live-Verbindung erscheint das Team sofort in der Tabelle.
+4. Mit Live-Verbindung wird jeder Wert automatisch übertragen, sobald er eingetippt ist. Die Tabelle am
+   Haupt-iPad füllt sich also schon während des Zirkels. Unter dem Eingabefeld steht „✓ Übertragen“.
+5. Am Ende: **An Haupt-iPad senden** (zur Sicherheit, die Werte sind dann schon da).
    Ohne Internet: am Haupt-iPad **Team-Code fotografieren** und den QR-Code vom Team-iPad aufnehmen.
-5. In der Tabelle: gelb = Bestwert je Station, Platz = Summe der Stationsplätze.
+6. In der Tabelle: gelb = Bestwert je Station, Platz = Summe der Stationsplätze.
    **Tabelle kopieren** fügt alles in Excel/Numbers ein.
 
 ## Datenschutz
