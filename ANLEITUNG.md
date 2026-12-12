@@ -75,8 +75,9 @@ Google Cloud Console → **APIs & Dienste → Anmeldedaten** → den „Browser 
 ## Ablauf in der Stunde
 
 1. Haupt-iPad: **Stationen einrichten** → Anzahl, Namen, Einheit, Wertung → **Neue Runde starten**.
-2. Es erscheint ein Code wie **`KPRMTX-6`**. Die Teams tippen ihn ein (oder fotografieren den QR-Code)
-   und vergeben ihren Team-Namen.
+2. Es erscheint ein QR-Code und ein Code wie **`KPRMTX-6`**. Die Teams scannen den QR-Code mit der
+   normalen iPad-Kamera (dann öffnet sich die App in Safari direkt in der Runde) oder tippen den Code ein.
+   Danach vergeben sie ihren Team-Namen.
 3. Die Teams tragen an jeder Station ihren Wert ein.
 4. Am Ende: **An Haupt-iPad senden**. Mit Live-Verbindung erscheint das Team sofort in der Tabelle.
    Ohne Internet: am Haupt-iPad **Team-Code fotografieren** und den QR-Code vom Team-iPad aufnehmen.

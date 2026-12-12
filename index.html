@@ -197,6 +197,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     <div class="split">
       <div class="card" style="text-align:center">
         <h3>Start-Code für die Team-iPads</h3>
+        <p class="mute" style="margin:4px 0 0">Mit der normalen iPad-Kamera scannen, dann öffnet sich die App.</p>
         <div class="qrbox" id="startQr" style="margin-top:12px"></div>
       </div>
       <div class="card">
@@ -301,7 +302,8 @@ function startJoin(){show('join');msg('joinMsg','');$('joinCode').value=''}
 function gotConfig(cfg){S={id:cfg.id,st:cfg.st,team:'',v:cfg.st.map(()=>''),cur:0,sent:false};saveS();
   $('teamInfo').textContent=`Runde ${cfg.id} · ${cfg.st.length} Stationen`;$('teamName').value='';show('team');setTimeout(()=>$('teamName').focus(),50)}
 $('joinPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('joinMsg','Lese Code …',true);
-  try{const o=unpack(await readQr(f));if(o.k!=='s')throw new Error('Das ist ein Team-Code, kein Start-Code.');msg('joinMsg','');gotConfig({id:o.id,st:o.st})}catch(err){msg('joinMsg',err.message)}};
+  try{const txt=await readQr(f);const jm=txt.match(/#join=([A-Za-z]{6}-\d{1,2})/);if(jm){msg('joinMsg','');$('joinCode').value=jm[1];$('joinGo').click();return}
+    const o=unpack(txt);if(o.k!=='s')throw new Error('Das ist ein Team-Code, kein Start-Code.');msg('joinMsg','');gotConfig({id:o.id,st:o.st})}catch(err){msg('joinMsg',err.message)}};
 $('joinGo').onclick=async()=>{
   const m=$('joinCode').value.trim().toUpperCase().replace(/\s/g,'').match(/^([A-Z]{6})-?(\d{1,2})$/);
   if(!m||+m[2]<1||+m[2]>30){msg('joinMsg','Der Code sieht so aus: sechs Buchstaben, Strich, Anzahl Stationen, z. B. KPRMTX-6.');return}
@@ -376,9 +378,10 @@ async function newRound(){
     if(old){db.delRound(old).catch(()=>{})}}
   subscribe();
 }
+const joinUrl=()=>location.origin+location.pathname+'#join='+T.id+'-'+T.st.length;
 function renderStart(){
   if(!T.id){$('codeTxt').textContent='–';$('startQr').innerHTML='<p style="color:#0d1530;padding:20px">Noch keine Runde. Richte zuerst die Stationen ein.</p>';$('stList').innerHTML='';$('roundInfo').textContent='';return}
-  qrSvg($('startQr'),pack({k:'s',id:T.id,st:T.st}));
+  qrSvg($('startQr'),joinUrl());
   $('codeTxt').textContent=T.id+'-'+T.st.length;$('roundInfo').textContent=`${T.st.length} Stationen. Beim Abtippen erscheinen die Stationsnamen nur mit Live-Verbindung.`;
   $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}</li>`).join('');
 }
@@ -436,7 +439,12 @@ function setRole(r){role=r;save('role',r);$('who').textContent=r==='t'?'Haupt-iP
   else show('start')}
 $('pickT').onclick=()=>setRole('t');$('pickS').onclick=()=>setRole('s');
 $('backStart1').onclick=()=>setRole(null);$('backStart2').onclick=()=>setRole(null);
-setRole(role);
+const hj=location.hash.match(/^#join=([A-Za-z]{6})-(\d{1,2})$/);
+if(hj){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  const id=hj[1].toUpperCase();
+  if(S&&S.id===id&&S.team){setRole('s')}
+  else{role='s';save('role','s');$('who').textContent='Team-iPad';startJoin();$('joinCode').value=id+'-'+hj[2];$('joinGo').click()}}
+else setRole(role);
 }
 </script>
 </body>
