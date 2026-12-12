@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Eine Runde kann nur lesen, wer ihren 6-Buchstaben-Code kennt.
+    // Das Auflisten aller Runden ist verboten.
+    match /rounds/{rid} {
+      allow get: if validId(rid);
+      allow list: if false;
+      allow create: if validId(rid) && validRound(request.resource.data);
+      allow update: if false;
+      allow delete: if validId(rid);
+
+      match /teams/{tid} {
+        allow read: if validId(rid);
+        allow create, update: if validId(rid)
+          && exists(/databases/$(database)/documents/rounds/$(rid))
+          && tid.size() <= 40
+          && validTeam(request.resource.data);
+        allow delete: if validId(rid);
+      }
+    }
+
+    function validId(rid) {
+      return rid.matches('^[A-Z]{6}$');
+    }
+    function freshExpiry(d) {
+      return d.exp is timestamp
+        && d.exp <= request.time + duration.value(4, 'd')
+        && d.at is timestamp;
+    }
+    function validRound(d) {
+      return d.keys().hasOnly(['st', 'at', 'exp'])
+        && d.st is list && d.st.size() >= 1 && d.st.size() <= 30
+        && freshExpiry(d);
+    }
+    function validTeam(d) {
+      return d.keys().hasOnly(['t', 'v', 'at', 'exp'])
+        && d.t is string && d.t.size() >= 1 && d.t.size() <= 30
+        && d.v is list && d.v.size() <= 30
+        && freshExpiry(d);
+    }
+  }
+}

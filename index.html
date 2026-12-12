@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkeltraining</title>
+<meta name="claude:search" content="Eine App für Zirkeltraining im Sportunterricht. Auf Schüler-iPads tragen Teams Station für Station ihre Werte ein und senden sie per QR-Code oder Live-Sync an das Haupt-iPad. Am Haupt-iPad legt die Lehrkraft die Stationen fest und sieht eine Ergebnistabelle mit Rangliste. Ähnlich einem digitalen Laufzettel oder Stationsbogen.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zirkel">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0d1530);--card:light-dark(#ffffff,#16224a);--ink:light-dark(#0d1530,#eef2ff);--mute:light-dark(#56607a,#a9b4d6);
+--floor:#1846d8;--floor2:light-dark(#0f34b0,#0b2584);--line:#ffd21f;--hot:#ff5a1f;--ok:#12a150;--bd:light-dark(#d9deea,#2a3769)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.4vw,40px)}h3{font-size:24px}
+header{background:var(--floor);color:#fff;padding:14px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border:6px solid var(--line);border-radius:50%;opacity:.9;pointer-events:none}
+header .t{font-family:"Barlow Condensed";font-size:28px;font-weight:800;letter-spacing:.3px}
+header .who{margin-inline-start:auto;font-size:15px;opacity:.9;position:relative;z-index:1}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:52px;padding:10px 20px;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--bd);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+button.p,.btn.p{background:var(--hot);border-color:var(--hot);color:#fff}
+button.b,.btn.b{background:var(--floor);border-color:var(--floor);color:#fff}
+button.big{min-height:68px;font-size:22px;padding:12px 28px}
+button.s{min-height:44px;padding:6px 14px;font-size:15px}
+button:disabled{opacity:.4;cursor:default}
+input,select{font:inherit;font-size:18px;min-height:52px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);padding:8px 12px;width:100%}
+label{font-weight:600;font-size:15px;color:var(--mute);display:block;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--bd)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 200px}
+.mute{color:var(--mute)}
+.hidden{display:none!important}
+.msg{padding:12px 16px;border-radius:12px;font-weight:600;margin:12px 0}
+.msg.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:light-dark(#0b6b35,#7fe0a8)}
+.msg.err{background:color-mix(in srgb,var(--hot) 16%,transparent);color:light-dark(#b8380c,#ffb196)}
+/* Start */
+.hero{background:var(--floor);color:#fff;border-radius:24px;padding:28px;position:relative;overflow:hidden;min-height:300px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.hero>*:not(svg){position:relative}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:22px}
+.pick button{flex-direction:column;align-items:flex-start;text-align:start;min-height:150px;padding:22px;border-radius:20px;background:#fff;color:#0d1530;border:0;box-shadow:0 8px 0 var(--floor2)}
+.pick button b{font-family:"Barlow Condensed";font-size:32px;line-height:1}
+.pick button span{font-weight:400;font-size:16px;color:#3b4560}
+/* Student */
+.station{background:var(--floor);color:#fff;border-radius:24px;padding:24px;text-align:center}
+.station .no{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(64px,14vw,120px);line-height:.95;color:var(--line)}
+.station .nm{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(28px,5vw,42px)}
+.station input{font-size:48px;text-align:center;font-weight:700;max-width:340px;min-height:88px;margin:16px auto 4px;display:block;border:0;color:#0d1530;background:#fff}
+.station .unit{font-size:20px;opacity:.9}
+.dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0}
+.dots button{min-height:48px;min-width:48px;padding:0;border-radius:50%;font-size:18px}
+.dots button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dots button.cur{outline:3px solid var(--line);outline-offset:2px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.sum{display:grid;gap:10px}
+.sum .it{display:grid;grid-template-columns:48px 1fr 140px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 12px}
+.sum .it .n{font-family:"Barlow Condensed";font-weight:800;font-size:30px;color:var(--floor)}
+.qrbox{background:#fff;border-radius:20px;padding:16px;display:inline-block;width:min(100%,412px)}
+.qrbox svg{display:block;width:100%;height:auto;aspect-ratio:1}
+/* Teacher */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st-row{display:grid;grid-template-columns:44px minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;margin-bottom:8px}
+.st-row .n{font-family:"Barlow Condensed";font-weight:800;font-size:28px;color:var(--floor);text-align:center}
+@media(max-width:600px){.st-row{grid-template-columns:36px 1fr 1fr}.st-row select{grid-column:2/4}}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper output{font-family:"Barlow Condensed";font-weight:800;font-size:56px;min-width:80px;text-align:center;color:var(--floor)}
+.stepper button{width:64px;height:64px;font-size:32px;border-radius:50%;padding:0}
+.code{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(44px,8vw,72px);letter-spacing:4px;color:var(--floor)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+th{font-family:"Barlow Condensed";font-size:18px;color:var(--mute);font-weight:700;vertical-align:bottom}
+th:first-child,td:first-child{text-align:start}
+td.best{background:var(--line);color:#0d1530;font-weight:800;border-radius:8px}
+td.team{font-weight:700;white-space:normal;min-width:120px}
+td.rank{font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:var(--hot)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ok)}
+.live::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.2s ease 2}@keyframes p{50%{transform:scale(1.04)}}}
+footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header><span class="t">Zirkeltraining</span><span class="who" id="who"></span></header>
+<main>
+
+<!-- START -->
+<section id="v-start" class="hidden">
+  <div class="hero">
+    <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#ffd21f" stroke-width="5"><circle cx="400" cy="150" r="70"/><line x1="400" y1="0" x2="400" y2="300"/><rect x="-10" y="60" width="140" height="180"/><rect x="670" y="60" width="140" height="180"/></g>
+      <g fill="#fff" font-family="Barlow Condensed" font-weight="800" font-size="34" text-anchor="middle">
+        <circle cx="210" cy="70" r="26" fill="#ff5a1f"/><text x="210" y="82">1</text>
+        <circle cx="590" cy="70" r="26" fill="#ff5a1f"/><text x="590" y="82">2</text>
+        <circle cx="590" cy="235" r="26" fill="#ff5a1f"/><text x="590" y="247">3</text>
+        <circle cx="210" cy="235" r="26" fill="#ff5a1f"/><text x="210" y="247">4</text>
+      </g>
+      <path d="M240 70 H560 M590 100 V205 M560 235 H240 M210 205 V100" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" fill="none"/>
+    </svg>
+    <h1>Welches iPad ist das?</h1>
+    <p style="max-width:520px">Einmal wählen, das Gerät merkt es sich. Das Haupt-iPad legt die Stationen fest, die Team-iPads wandern von Station zu Station.</p>
+    <div class="pick">
+      <button id="pickT"><b>Haupt-iPad</b><span>Lehrkraft: Stationen festlegen, Ergebnisse sammeln und vergleichen.</span></button>
+      <button id="pickS"><b>Team-iPad</b><span>Schüler: Team-Namen vergeben, Werte an jeder Station eintragen, am Ende senden.</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- STUDENT: JOIN -->
+<section id="v-join" class="hidden">
+  <h2>Neues Team</h2>
+  <p class="mute">Fotografiere den Start-Code am Haupt-iPad oder tippe den Code ab, der dort steht.</p>
+  <div class="split">
+    <div class="card">
+      <h3>Start-Code fotografieren</h3>
+      <p class="mute">Übernimmt auch die Namen der Stationen.</p>
+      <label class="btn b" style="display:flex;color:#fff;min-height:68px;font-size:20px" for="joinPhoto">Kamera öffnen</label>
+      <input id="joinPhoto" type="file" accept="image/*" capture="environment" class="hidden">
+    </div>
+    <div class="card">
+      <h3>Code eintippen</h3>
+      <label for="joinCode" style="margin-top:12px">Code (z. B. KPRMTX-6)</label>
+      <div class="row"><input id="joinCode" class="grow" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" id="joinGo">Weiter</button></div>
+    </div>
+  </div>
+  <div id="joinMsg"></div>
+  <p><button class="s" id="backStart1">Gerät umstellen</button></p>
+</section>
+
+<!-- STUDENT: TEAM NAME -->
+<section id="v-team" class="hidden">
+  <div class="card" style="max-width:620px;margin:0 auto">
+    <h2>Wie heißt euer Team?</h2>
+    <p class="mute" id="teamInfo"></p>
+    <label for="teamName">Team-Name</label>
+    <input id="teamName" maxlength="30" autocomplete="off">
+    <p><button class="p big" id="teamGo" style="width:100%">Los geht's</button></p>
+    <button class="s" id="teamBack">Anderer Code</button>
+  </div>
+</section>
+
+<!-- STUDENT: STATION -->
+<section id="v-station" class="hidden">
+  <div class="station">
+    <div class="no" id="stNo"></div>
+    <div class="nm" id="stName"></div>
+    <label for="stVal" class="hidden">Wert</label>
+    <input id="stVal" inputmode="decimal" autocomplete="off" enterkeyhint="next">
+    <div class="unit" id="stUnit"></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="nav"><button class="big" id="prev">← Zurück</button><button class="b big" id="next">Weiter →</button></div>
+  <p class="mute" style="text-align:center" id="teamLine"></p>
+</section>
+
+<!-- STUDENT: SUMMARY / SEND -->
+<section id="v-send" class="hidden">
+  <h2 id="sendTitle">Fertig! Noch einmal prüfen</h2>
+  <p class="mute">Ihr könnt jeden Wert hier noch korrigieren.</p>
+  <div class="sum" id="sum"></div>
+  <p><button class="p big" id="send" style="width:100%">An Haupt-iPad senden</button></p>
+  <div id="sendMsg"></div>
+  <div id="sendQr" class="hidden" style="text-align:center">
+    <p><b>Zeigt diesen Code der Lehrkraft.</b> Sie fotografiert ihn mit dem Haupt-iPad.</p>
+    <div class="qrbox" id="resQr"></div>
+  </div>
+  <div class="row" style="margin-top:20px"><button id="backEdit">Zurück zu den Stationen</button><button id="newTeam">Neues Team auf diesem iPad</button></div>
+  <div id="newTeamConfirm" class="msg err hidden">Alle Werte dieses Teams werden gelöscht. <button class="s p" id="newTeamYes">Ja, neues Team</button> <button class="s" id="newTeamNo">Abbrechen</button></div>
+</section>
+
+<!-- TEACHER -->
+<section id="v-teacher" class="hidden">
+  <div class="tabs"><button id="tabRes" aria-pressed="true">Ergebnisse</button><button id="tabStart" aria-pressed="false">Start-Code zeigen</button><button id="tabSetup" aria-pressed="false">Stationen einrichten</button></div>
+
+  <div id="t-setup" class="hidden">
+    <div class="card">
+      <h2>Wie viele Stationen?</h2>
+      <div class="stepper" style="margin:14px 0"><button id="minus" aria-label="Weniger">−</button><output id="nSt">6</output><button id="plus" aria-label="Mehr">+</button></div>
+      <p class="mute">Namen und Einheiten sind freiwillig. „Mehr ist besser“ bestimmt, wer an der Station gewinnt (bei Zeiten: „Weniger ist besser“).</p>
+      <div id="stRows"></div>
+      <div class="row" style="margin-top:16px"><button class="p big" id="startRound">Neue Runde starten</button></div>
+      <div id="startConfirm" class="msg err hidden">Die neue Runde ersetzt die bisherigen Ergebnisse auf diesem iPad. <button class="s p" id="startYes">Ja, neue Runde</button> <button class="s" id="startNo">Abbrechen</button></div>
+    </div>
+  </div>
+
+  <div id="t-start" class="hidden">
+    <div class="split">
+      <div class="card" style="text-align:center">
+        <h3>Start-Code für die Team-iPads</h3>
+        <div class="qrbox" id="startQr" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <label>Oder abtippen</label>
+        <div class="code" id="codeTxt"></div>
+        <p class="mute" id="roundInfo"></p>
+        <ol id="stList" style="padding-inline-start:22px"></ol>
+      </div>
+    </div>
+  </div>
+
+  <div id="t-res">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div><h2>Ergebnisse</h2><span class="mute" id="resInfo"></span> <span class="live hidden" id="liveTag">Live verbunden</span><span class="mute hidden" id="liveOff">· ohne Live-Verbindung, Ergebnisse per QR-Code</span></div>
+      <div class="row">
+        <label class="btn p" for="resPhoto" style="color:#fff;min-height:60px;font-size:19px">Team-Code fotografieren</label>
+        <input id="resPhoto" type="file" accept="image/*" capture="environment" class="hidden">
+      </div>
+    </div>
+    <div id="resMsg"></div>
+    <div class="card scroll"><table id="resTable"></table></div>
+    <p class="mute" style="font-size:15px">Gelb = bester Wert der Station. Platz ergibt sich aus der Summe der Stations-Plätze (weniger ist besser).</p>
+    <div class="row"><button id="copyTbl">Tabelle kopieren (für Excel/Numbers)</button><button id="backStart2" class="s">Gerät umstellen</button></div>
+  </div>
+</section>
+</main>
+<footer>Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
+
+<script src="firebase-config.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='zirkel.v1.';
+const load=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const views=['start','join','team','station','send','teacher'];
+const show=v=>{views.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));window.scrollTo(0,0)};
+const msg=(el,text,ok)=>{$(el).innerHTML=text?`<div class="msg ${ok?'ok':'err'} pulse">${esc(text)}</div>`:''};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const keyOf=t=>t.trim().toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'')||'team';
+const newId=()=>{const a='ABCDEFGHJKLMNPRSTUVWXYZ';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const defSt=i=>({n:'',u:'',d:1});
+const stLabel=(st,i)=>st.n||('Station '+(i+1));
+
+/* ---------- QR ---------- */
+function qrSvg(el,text){
+  if(!window.qrcode){el.textContent='QR-Code konnte nicht geladen werden (Internet?).';return}
+  const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(text)));q.make();
+  el.innerHTML=q.createSvgTag({cellSize:8,margin:4,scalable:true});
+}
+function decodeUtf8(s){try{return decodeURIComponent(escape(s))}catch(e){return s}}
+async function readQr(file){
+  if(!window.jsQR)throw new Error('Scanner nicht geladen (Internet?)');
+  const bmp=await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('Foto nicht lesbar'));img.src=URL.createObjectURL(file)});
+  for(const max of [1000,1600,700,2200]){
+    const sc=Math.min(1,max/Math.max(bmp.naturalWidth,bmp.naturalHeight));
+    const w=Math.round(bmp.naturalWidth*sc),h=Math.round(bmp.naturalHeight*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);
+    const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+    if(r&&r.data){URL.revokeObjectURL(bmp.src);return decodeUtf8(r.data)}
+  }
+  URL.revokeObjectURL(bmp.src);throw new Error('Kein Code erkannt. Bitte näher ran und scharf fotografieren.');
+}
+const pack=o=>'ZK1|'+JSON.stringify(o);
+const unpack=s=>{if(!s.startsWith('ZK1|'))throw new Error('Das ist kein Zirkel-Code.');return JSON.parse(s.slice(4))};
+
+/* ---------- Live sync (optional) ---------- */
+/* Sync-Adapter: Firebase (eigenes Hosting) oder Claude-Artifact-db. Ohne beides: nur QR-Codes. */
+const EXP_MS=3*24*3600*1000;
+let db=null;const dbReady=(async()=>{
+  const cfg=window.FIREBASE_CONFIG;
+  if(cfg&&cfg.apiKey&&cfg.projectId){try{
+    const V='13.4.0',B='https://www.gstatic.com/firebasejs/'+V+'/';
+    const [{initializeApp},F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
+    const fs=F.getFirestore(initializeApp(cfg));if(cfg.emulator)F.connectFirestoreEmulator(fs,cfg.emulator[0],cfg.emulator[1]);
+    const exp=()=>F.Timestamp.fromMillis(Date.now()+EXP_MS);
+    db={kind:'firebase',
+      getRound:async id=>{const s=await F.getDoc(F.doc(fs,'rounds',id));return s.exists()?s.data():null},
+      setRound:(id,st)=>F.setDoc(F.doc(fs,'rounds',id),{st,at:F.Timestamp.now(),exp:exp()}),
+      setTeam:(id,k,t,v)=>F.setDoc(F.doc(fs,'rounds',id,'teams',k),{t,v,at:F.Timestamp.now(),exp:exp()}),
+      delTeam:(id,k)=>F.deleteDoc(F.doc(fs,'rounds',id,'teams',k)),
+      delRound:async id=>{const q=await F.getDocs(F.collection(fs,'rounds',id,'teams'));await Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)));await F.deleteDoc(F.doc(fs,'rounds',id))},
+      watch:(id,cb,err)=>F.onSnapshot(F.collection(fs,'rounds',id,'teams'),q=>cb(q.docs.map(d=>d.data())),err)};
+    return db}catch(e){console.warn('Firebase nicht erreichbar',e);db=null;return null}}
+  try{if(window.claude&&claude.use){const c=await claude.use('db');if(c)db={kind:'claude',
+      getRound:async id=>{const s=await c.doc('rounds/'+id).get();return s.exists?s.data():null},
+      setRound:(id,st)=>c.doc('rounds/'+id).set({st,at:Date.now()}),
+      setTeam:(id,k,t,v)=>c.doc('rounds/'+id+'/teams/'+k).set({t,v,at:Date.now()}),
+      delTeam:(id,k)=>c.doc('rounds/'+id+'/teams/'+k).delete(),
+      delRound:async id=>{const q=await c.collection('rounds/'+id+'/teams').get();for(const d of q.docs)await c.doc('rounds/'+id+'/teams/'+d.id).delete();await c.doc('rounds/'+id).delete()},
+      watch:(id,cb,err)=>c.collection('rounds/'+id+'/teams').onSnapshot(q=>cb(q.docs.map(d=>d.data())),err)}}}catch(e){db=null}
+  return db})();
+const withDb=()=>Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(db),4000))]);
+
+/* ---------- STUDENT ---------- */
+let S=load('student',null); // {id, st:[...], team, v:[], cur, sent}
+const saveS=()=>save('student',S);
+function startJoin(){show('join');msg('joinMsg','');$('joinCode').value=''}
+function gotConfig(cfg){S={id:cfg.id,st:cfg.st,team:'',v:cfg.st.map(()=>''),cur:0,sent:false};saveS();
+  $('teamInfo').textContent=`Runde ${cfg.id} · ${cfg.st.length} Stationen`;$('teamName').value='';show('team');setTimeout(()=>$('teamName').focus(),50)}
+$('joinPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('joinMsg','Lese Code …',true);
+  try{const o=unpack(await readQr(f));if(o.k!=='s')throw new Error('Das ist ein Team-Code, kein Start-Code.');msg('joinMsg','');gotConfig({id:o.id,st:o.st})}catch(err){msg('joinMsg',err.message)}};
+$('joinGo').onclick=async()=>{
+  const m=$('joinCode').value.trim().toUpperCase().replace(/\s/g,'').match(/^([A-Z]{6})-?(\d{1,2})$/);
+  if(!m||+m[2]<1||+m[2]>30){msg('joinMsg','Der Code sieht so aus: sechs Buchstaben, Strich, Anzahl Stationen, z. B. KPRMTX-6.');return}
+  let st=Array.from({length:+m[2]},defSt);
+  msg('joinMsg','Suche Runde …',true);await withDb();
+  if(db){try{const d=await db.getRound(m[1]);if(!d){msg('joinMsg','Diese Runde gibt es nicht. Code am Haupt-iPad prüfen.');return}if(Array.isArray(d.st)&&d.st.length===+m[2])st=d.st.map(x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1}))}catch(e){}}
+  msg('joinMsg','');
+  gotConfig({id:m[1],st});
+};
+$('joinCode').onkeydown=e=>{if(e.key==='Enter')$('joinGo').click()};
+$('teamBack').onclick=startJoin;
+$('teamGo').onclick=()=>{const t=$('teamName').value.trim();if(!t){$('teamName').focus();return}S.team=t;saveS();renderStation()};
+$('teamName').onkeydown=e=>{if(e.key==='Enter')$('teamGo').click()};
+function renderStation(){
+  show('station');const i=S.cur,st=S.st[i];
+  $('stNo').textContent=i+1;$('stName').textContent=stLabel(st,i);$('stUnit').textContent=st.u||'Wert eintragen';
+  $('stVal').value=S.v[i];$('prev').disabled=i===0;$('next').textContent=i===S.st.length-1?'Fertig ✓':'Weiter →';
+  $('dots').innerHTML=S.st.map((_,j)=>`<button data-j="${j}" class="${S.v[j]!==''?'done':''} ${j===i?'cur':''}" aria-label="Station ${j+1}">${j+1}</button>`).join('');
+  $('teamLine').textContent='Team: '+S.team;
+}
+$('stVal').oninput=e=>{S.v[S.cur]=e.target.value.trim();S.sent=false;saveS();const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
+$('stVal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('next').click()}};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=+b.dataset.j;saveS();renderStation()};
+$('prev').onclick=()=>{if(S.cur>0){S.cur--;saveS();renderStation()}};
+$('next').onclick=()=>{if(S.cur<S.st.length-1){S.cur++;saveS();renderStation()}else renderSend()};
+function renderSend(){
+  show('send');msg('sendMsg','');$('sendQr').classList.add('hidden');$('newTeamConfirm').classList.add('hidden');
+  $('sendTitle').textContent='Team '+S.team+': fertig!';
+  $('sum').innerHTML=S.st.map((st,i)=>`<div class="it"><span class="n">${i+1}</span><span>${esc(stLabel(st,i))}${st.u?` <span class="mute">(${esc(st.u)})</span>`:''}</span><input data-i="${i}" inputmode="decimal" value="${esc(S.v[i])}" aria-label="Wert Station ${i+1}"></div>`).join('');
+  if(S.sent)doSend();
+}
+$('sum').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;S.v[+i]=e.target.value.trim();S.sent=false;saveS();$('sendQr').classList.add('hidden');msg('sendMsg','')};
+async function doSend(){
+  const missing=S.v.map((v,i)=>v===''?i+1:0).filter(Boolean);
+  const payload={k:'r',id:S.id,t:S.team,v:S.v};
+  qrSvg($('resQr'),pack(payload));$('sendQr').classList.remove('hidden');$('sendQr').scrollIntoView({block:'center'});
+  S.sent=true;saveS();
+  let live=false;
+  await withDb();
+  if(db){try{await Promise.race([db.setTeam(S.id,keyOf(S.team),S.team,S.v),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);live=true}catch(e){console.warn(e)}}
+  msg('sendMsg',(live?'Gesendet! Die Werte sind schon am Haupt-iPad. ':'Fast geschafft: ')+(missing.length?`Hinweis: Station ${missing.join(', ')} ist leer. `:'')+(live?'':'Lasst den Code unten fotografieren.'),true);
+}
+$('send').onclick=doSend;
+$('backEdit').onclick=()=>{S.cur=0;saveS();renderStation()};
+$('newTeam').onclick=()=>$('newTeamConfirm').classList.remove('hidden');
+$('newTeamNo').onclick=()=>$('newTeamConfirm').classList.add('hidden');
+$('newTeamYes').onclick=()=>{const c={id:S.id,st:S.st};gotConfig(c)};
+
+/* ---------- TEACHER ---------- */
+let T=load('teacher',null)||{id:null,st:Array.from({length:6},defSt),res:{}};
+let draft=T.st.map(x=>({...x}));
+const saveT=()=>save('teacher',T);
+function tab(n){[['Res','res'],['Start','start'],['Setup','setup']].forEach(([a,b])=>{$('tab'+a).setAttribute('aria-pressed',String(b===n));$('t-'+b).classList.toggle('hidden',b!==n)});
+  if(n==='start')renderStart();if(n==='setup')renderSetup();if(n==='res')renderRes()}
+$('tabRes').onclick=()=>tab('res');$('tabStart').onclick=()=>tab('start');$('tabSetup').onclick=()=>tab('setup');
+function renderSetup(){
+  $('nSt').textContent=draft.length;
+  $('stRows').innerHTML=draft.map((s,i)=>`<div class="st-row"><span class="n">${i+1}</span><input data-i="${i}" data-f="n" placeholder="Station ${i+1}" value="${esc(s.n)}" maxlength="40" aria-label="Name Station ${i+1}"><input data-i="${i}" data-f="u" placeholder="Einheit, z. B. Wdh." value="${esc(s.u)}" maxlength="15" aria-label="Einheit Station ${i+1}"><select data-i="${i}" data-f="d" aria-label="Wertung Station ${i+1}"><option value="1"${s.d===1?' selected':''}>Mehr ist besser</option><option value="-1"${s.d===-1?' selected':''}>Weniger ist besser</option></select></div>`).join('');
+}
+$('stRows').oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;draft[+i][f]=f==='d'?+e.target.value:e.target.value};
+$('plus').onclick=()=>{if(draft.length<30){draft.push(defSt());renderSetup()}};
+$('minus').onclick=()=>{if(draft.length>1){draft.pop();renderSetup()}};
+$('startRound').onclick=()=>{if(T.id&&Object.keys(T.res).length)$('startConfirm').classList.remove('hidden');else newRound()};
+$('startNo').onclick=()=>$('startConfirm').classList.add('hidden');
+$('startYes').onclick=newRound;
+async function newRound(){
+  $('startConfirm').classList.add('hidden');
+  const old=T.id;
+  T={id:newId(),st:draft.map(s=>({n:s.n.trim(),u:s.u.trim(),d:s.d})),res:{}};saveT();tab('start');
+  await withDb();
+  if(db){try{await db.setRound(T.id,T.st)}catch(e){console.warn(e)}
+    if(old){db.delRound(old).catch(()=>{})}}
+  subscribe();
+}
+function renderStart(){
+  if(!T.id){$('codeTxt').textContent='–';$('startQr').innerHTML='<p style="color:#0d1530;padding:20px">Noch keine Runde. Richte zuerst die Stationen ein.</p>';$('stList').innerHTML='';$('roundInfo').textContent='';return}
+  qrSvg($('startQr'),pack({k:'s',id:T.id,st:T.st}));
+  $('codeTxt').textContent=T.id+'-'+T.st.length;$('roundInfo').textContent=`${T.st.length} Stationen. Beim Abtippen erscheinen die Stationsnamen nur mit Live-Verbindung.`;
+  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}</li>`).join('');
+}
+function addResult(t,v,quiet){
+  t=String(t||'').slice(0,30).trim();if(!t)return false;
+  const vals=T.st.map((_,i)=>String((Array.isArray(v)?v[i]:'')??'').slice(0,12));
+  const k=keyOf(t),had=!!T.res[k];T.res[k]={t,v:vals};saveT();renderRes();
+  if(!quiet)msg('resMsg',had?`„${t}“: Werte aktualisiert.`:`„${t}“ ist angekommen.`,true);return true;
+}
+$('resPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('resMsg','Lese Code …',true);
+  try{const o=unpack(await readQr(f));
+    if(o.k!=='r')throw new Error('Das ist der Start-Code. Bitte den Code vom Team-iPad fotografieren.');
+    if(!T.id||o.id!==T.id)throw new Error(`Dieser Code gehört zu Runde ${o.id}, aktuell läuft Runde ${T.id||'–'}.`);
+    addResult(o.t,o.v)}catch(err){msg('resMsg',err.message)}};
+function ranks(){
+  const teams=Object.values(T.res);const pts=teams.map(()=>0);const best=T.st.map(()=>null);
+  T.st.forEach((s,i)=>{const vals=teams.map(x=>num(x.v[i]));const ok=vals.filter(v=>v!==null);
+    if(!ok.length){pts.forEach((_,j)=>pts[j]+=teams.length);return}
+    best[i]=s.d===-1?Math.min(...ok):Math.max(...ok);
+    vals.forEach((v,j)=>{pts[j]+=v===null?teams.length:1+vals.filter(w=>w!==null&&(s.d===-1?w<v:w>v)).length})});
+  const place=pts.map(p=>1+pts.filter(q=>q<p).length);
+  return{teams,place,best};
+}
+function renderRes(){
+  if(!T.id){$('resInfo').textContent='Noch keine Runde gestartet.';$('resTable').innerHTML='';return}
+  const {teams,place,best}=ranks();
+  $('resInfo').textContent=`Runde ${T.id} · ${teams.length} Team${teams.length===1?'':'s'}`;
+  if(!teams.length){$('resTable').innerHTML='<tr><td class="mute" style="white-space:normal">Noch keine Ergebnisse. Die Teams senden am Ende vom Team-iPad, dann hier „Team-Code fotografieren“.</td></tr>';return}
+  const order=teams.map((t,j)=>j).sort((a,b)=>place[a]-place[b]||teams[a].t.localeCompare(teams[b].t));
+  $('resTable').innerHTML=`<tr><th>Platz</th><th>Team</th>${T.st.map((s,i)=>`<th>${i+1}<br>${esc(s.n||'')}${s.u?`<br><small>${esc(s.u)}</small>`:''}</th>`).join('')}<th></th></tr>`+
+    order.map(j=>{const t=teams[j];return `<tr><td class="rank">${place[j]}</td><td class="team">${esc(t.t)}</td>${T.st.map((s,i)=>{const v=num(t.v[i]);return `<td class="${v!==null&&v===best[i]?'best':''}">${esc(t.v[i]||'–')}</td>`}).join('')}<td><button class="s" data-del="${esc(keyOf(t.t))}" aria-label="Team löschen">Löschen</button></td></tr>`}).join('');
+}
+let delArm=null;
+$('resTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del;
+  if(delArm!==k){delArm=k;b.textContent='Sicher?';b.classList.add('p');return}
+  delArm=null;delete T.res[k];saveT();renderRes();
+  if(db){try{await db.delTeam(T.id,k)}catch(e){}}};
+$('copyTbl').onclick=async()=>{const {teams,place}=ranks();
+  const rows=[['Platz','Team',...T.st.map((s,i)=>stLabel(s,i)+(s.u?' ('+s.u+')':''))],...teams.map((t,j)=>[place[j],t.t,...t.v])];
+  const txt=rows.map(r=>r.join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(txt);msg('resMsg','Tabelle kopiert. In Excel oder Numbers einfügen.',true)}catch(err){msg('resMsg','Kopieren wurde vom Browser blockiert.')}};
+let unsub=null;
+async function subscribe(){
+  await dbReady;$('liveOff').classList.toggle('hidden',!!db||!T.id);if(!db||!T.id)return;if(unsub){try{unsub()}catch(e){}unsub=null}
+  try{unsub=db.watch(T.id,list=>{$('liveTag').classList.remove('hidden');
+    for(const x of list){if(x&&x.t){const k=keyOf(String(x.t));const cur=T.res[k];if(!cur||JSON.stringify(cur.v)!==JSON.stringify(x.v))addResult(x.t,x.v,!!cur)}}
+  },()=>$('liveTag').classList.add('hidden'))}catch(e){}
+}
+
+/* ---------- Role ---------- */
+let role=load('role',null);
+function setRole(r){role=r;save('role',r);$('who').textContent=r==='t'?'Haupt-iPad':r==='s'?'Team-iPad':'';
+  if(r==='t'){show('teacher');draft=T.st.map(x=>({...x}));tab(T.id?'res':'setup');subscribe()}
+  else if(r==='s'){if(S&&S.team){S.sent?renderSend():renderStation()}else if(S&&S.id){gotConfig({id:S.id,st:S.st})}else startJoin()}
+  else show('start')}
+$('pickT').onclick=()=>setRole('t');$('pickS').onclick=()=>setRole('s');
+$('backStart1').onclick=()=>setRole(null);$('backStart2').onclick=()=>setRole(null);
+setRole(role);
+}
+</script>
+</body>
+</html>
