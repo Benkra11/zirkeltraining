@@ -1,14 +1,11 @@
-// Hier die Firebase-Konfiguration einfügen (siehe ANLEITUNG.md, Schritt 4).
-// Solange hier "null" steht, funktioniert die App nur mit QR-Codes.
-window.FIREBASE_CONFIG = null;
-
-/* Beispiel, so sieht es danach aus:
+// Firebase-Konfiguration (siehe ANLEITUNG.md). Diese Werte sind nicht geheim;
+// geschützt wird über die Regeln in firestore.rules.
+// Mit "window.FIREBASE_CONFIG = null;" funktioniert die App nur mit QR-Codes.
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza...",
-  authDomain: "zirkeltraining-xyz.firebaseapp.com",
-  projectId: "zirkeltraining-xyz",
-  storageBucket: "zirkeltraining-xyz.firebasestorage.app",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abc123"
+  apiKey: "AIzaSyCtmFEI1jnJR1Z8ceBFLEpA8Bpb-CJ6iUg",
+  authDomain: "zirkeltraining-e40fa.firebaseapp.com",
+  projectId: "zirkeltraining-e40fa",
+  storageBucket: "zirkeltraining-e40fa.firebasestorage.app",
+  messagingSenderId: "166849758211",
+  appId: "1:166849758211:web:98d555824d5516a9a37a36"
 };
-*/
