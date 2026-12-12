@@ -74,7 +74,15 @@ Google Cloud Console → **APIs & Dienste → Anmeldedaten** → den „Browser 
 
 ## Ablauf in der Stunde
 
-1. Haupt-iPad: **Stationen einrichten** → Anzahl, Namen, Einheit, Bewertungsart (**Zahl eintippen** oder **Klicker**: nach jeder Wiederholung einmal aufs Display tippen), Wertung → **Neue Runde starten**.
+1. Haupt-iPad: **Stationen einrichten** → Anzahl, Namen, Bewertungsart → **Neue Runde starten**.
+   Bewertungsarten:
+   - **Zahl eintippen** (mit Einheit und „mehr/weniger ist besser“)
+   - **Klicker**: nach jeder Wiederholung einmal aufs Display tippen
+   - **Klicker mit Countdown**: Sekunden einstellbar, gezählt wird nur solange die Zeit läuft, am Ende ertönt ein Ton
+   - **Stoppuhr**: schnellste Zeit gewinnt (z. B. Pendellauf)
+   - **Halten auf Zeit**: längste Zeit gewinnt (z. B. Unterarmstütz)
+   - **Treffer / Versuche**: Knöpfe „Treffer“ und „Daneben“, Ergebnis z. B. 7/10
+   - **Normal / Schwer**: Team wählt, welche Variante geschafft wurde (Schwer vor Normal vor Nicht geschafft)
 2. Es erscheint ein QR-Code und ein Code wie **`KPRMTX-6`**. Die Teams scannen den QR-Code mit der
    normalen iPad-Kamera (dann öffnet sich die App in Safari direkt in der Runde) oder tippen den Code ein.
    Danach vergeben sie ihren Team-Namen.
@@ -83,7 +91,9 @@ Google Cloud Console → **APIs & Dienste → Anmeldedaten** → den „Browser 
    Haupt-iPad füllt sich also schon während des Zirkels. Unter dem Eingabefeld steht „✓ Übertragen“.
 5. Am Ende: **An Haupt-iPad senden** (zur Sicherheit, die Werte sind dann schon da).
    Ohne Internet: am Haupt-iPad **Team-Code fotografieren** und den QR-Code vom Team-iPad aufnehmen.
-6. In der Tabelle: gelb = Bestwert je Station, Platz = Summe der Stationsplätze.
+6. Punkte nach Platzierung: An jeder Station bekommt das beste Team so viele Punkte, wie Teams mitmachen,
+   das zweitbeste einen weniger usw. Gleichstand = gleiche Punkte, kein Wert = 0 Punkte.
+   Die Spalte **Punkte** zählt alles zusammen und bestimmt den Platz. Gelb = Bestwert der Station.
    **Tabelle kopieren** fügt alles in Excel/Numbers ein.
 
 ## Datenschutz

@@ -77,6 +77,15 @@ label{font-weight:600;font-size:15px;color:var(--mute);display:block;margin-bott
 .clk:active,.clk.hit{transform:translateY(6px);box-shadow:0 4px 0 var(--floor2)}
 .clkbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .clkbar button{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.clk.go{background:var(--ok);color:#fff}.clk.go span{color:#e9fff1}.clk.stop{background:var(--hot);color:#fff}.clk.stop span{color:#fff2ec}.clk.off{opacity:.55}
+.clk small{display:block;font-size:24px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px;margin:16px auto 8px}
+.two .clk{margin:0;min-height:min(34vh,260px)}.two .clk b{font-size:clamp(40px,8vw,64px)}
+.lv{display:grid;gap:12px;max-width:520px;margin:16px auto 8px}
+.lv button{min-height:84px;font-size:28px;border-radius:20px;background:#fff;color:#0d1530;border:0}
+.lv button.on{background:var(--line);outline:4px solid #fff}
+.st-row .fix{font-size:15px;color:var(--mute);padding-inline:6px}
+td small.pt{display:block;font-size:12px;font-weight:700;opacity:.7}
 .stepper{display:flex;align-items:center;gap:10px}
 .stepper output{font-family:"Barlow Condensed";font-weight:800;font-size:56px;min-width:80px;text-align:center;color:var(--floor)}
 .stepper button{width:64px;height:64px;font-size:32px;border-radius:50%;padding:0}
@@ -164,10 +173,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     <div class="nm" id="stName"></div>
     <label for="stVal" class="hidden">Wert</label>
     <input id="stVal" inputmode="decimal" autocomplete="off" enterkeyhint="next">
-    <div id="clkBox" class="hidden">
-      <button class="clk" id="clk" aria-label="Klick zählen"><b id="clkN">0</b><span>Nach jeder Wiederholung einmal tippen</span></button>
-      <div class="clkbar"><button class="s" id="clkMinus">−1 (vertippt)</button><button class="s" id="clkReset">Auf 0 setzen</button></div>
-    </div>
+    <div id="wid" class="hidden"></div>
     <div class="unit" id="stUnit"></div>
   </div>
   <div class="dots" id="dots"></div>
@@ -200,7 +206,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     <div class="card">
       <h2>Wie viele Stationen?</h2>
       <div class="stepper" style="margin:14px 0"><button id="minus" aria-label="Weniger">−</button><output id="nSt">6</output><button id="plus" aria-label="Mehr">+</button></div>
-      <p class="mute">Namen und Einheiten sind freiwillig. „Mehr ist besser“ bestimmt, wer an der Station gewinnt (bei Zeiten: „Weniger ist besser“).</p>
+      <p class="mute">Namen und Einheiten sind freiwillig. Die Bewertungsart legt fest, wie die Teams ihren Wert erfassen: eintippen, Klicker, Klicker mit Countdown (Sekunden einstellbar), Stoppuhr, Halten auf Zeit, Treffer/Versuche oder Normal/Schwer.</p>
       <div id="stRows"></div>
       <div class="row" style="margin-top:16px"><button class="p big" id="startRound">Neue Runde starten</button></div>
       <div id="startConfirm" class="msg err hidden">Die neue Runde ersetzt die bisherigen Ergebnisse auf diesem iPad. <button class="s p" id="startYes">Ja, neue Runde</button> <button class="s" id="startNo">Abbrechen</button></div>
@@ -233,12 +239,12 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     </div>
     <div id="resMsg"></div>
     <div class="card scroll"><table id="resTable"></table></div>
-    <p class="mute" style="font-size:15px">Gelb = bester Wert der Station. Summe = alle eingetragenen Werte zusammengezählt. Platz ergibt sich aus der Summe der Stations-Plätze (weniger ist besser).</p>
+    <p class="mute" style="font-size:15px">Punkte nach Platzierung: An jeder Station bekommt das beste Team so viele Punkte, wie Teams mitmachen, das zweitbeste einen weniger und so weiter. Gleichstand gibt gleiche Punkte, ohne Wert gibt es 0. Gelb = bester Wert der Station.</p>
     <div class="row"><button id="copyTbl">Tabelle kopieren (für Excel/Numbers)</button><button id="backStart2" class="s">Gerät umstellen</button></div>
   </div>
 </section>
 </main>
-<footer><b>Version 6</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
+<footer><b>Version 7</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
 
 <script src="firebase-config.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -251,14 +257,24 @@ const K='zirkel.v1.';
 const load=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
 const views=['start','join','team','station','send','teacher'];
-const show=v=>{views.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));window.scrollTo(0,0)};
+const show=v=>{if(v!=='station'&&typeof tick!=='undefined'){clearInterval(tick)}views.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));window.scrollTo(0,0)};
 const msg=(el,text,ok)=>{$(el).innerHTML=text?`<div class="msg ${ok?'ok':'err'} pulse">${esc(text)}</div>`:''};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const keyOf=t=>t.trim().toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'')||'team';
 const newId=()=>{const a='ABCDEFGHJKLMNPRSTUVWXYZ';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
 const defSt=i=>({n:'',u:'',d:1,m:'num'});
-const MODES=[['num','Zahl eintippen'],['click','Klicker']];
-const normSt=x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1,m:MODES.some(m=>m[0]===x.m)?x.m:'num'});
+const MODES=[['num','Zahl eintippen'],['click','Klicker'],['cd','Klicker mit Countdown'],['watch','Stoppuhr (schnellste Zeit)'],['hold','Halten auf Zeit (längste Zeit)'],['hits','Treffer / Versuche'],['level','Normal / Schwer']];
+const MODE_LABEL=Object.fromEntries(MODES);
+const normSt=x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1,m:MODES.some(m=>m[0]===x.m)?x.m:'num',t:Math.min(600,Math.max(5,parseInt(x.t)||30))});
+/* Wertung: welche Richtung ist besser, und welcher Zahlenwert steckt im gespeicherten Text */
+const dirOf=st=>st.m==='watch'?-1:(st.m==='num'?st.d:1);
+const LEVELS=['Nicht geschafft','Normal','Schwer'];
+function valOf(st,raw){raw=String(raw??'').trim();if(!raw)return null;
+  if(st.m==='hits'){const h=parseInt(raw);return isNaN(h)?null:h}
+  if(st.m==='level'){const k=LEVELS.indexOf(raw);return k<0?null:k}
+  return num(raw)}
+const unitOf=st=>st.u||({click:'Klicks',cd:'Klicks',watch:'Sekunden',hold:'Sekunden',hits:'Treffer / Versuche',level:''}[st.m]||'');
+const fmtSec=ms=>(Math.round(ms/10)/100).toFixed(2).replace('.',',');
 const stLabel=(st,i)=>st.n||('Station '+(i+1));
 
 /* ---------- QR ---------- */
@@ -335,21 +351,53 @@ $('teamGo').onclick=()=>{const t=$('teamName').value.trim();if(!t){$('teamName')
 $('teamName').onkeydown=e=>{if(e.key==='Enter')$('teamGo').click()};
 function renderStation(){
   show('station');const i=S.cur,st=S.st[i];
-  $('stNo').textContent=i+1;$('stName').textContent=stLabel(st,i);$('stUnit').textContent=st.u||'Wert eintragen';
-  const ck=st.m==='click';$('stVal').classList.toggle('hidden',ck);$('clkBox').classList.toggle('hidden',!ck);
-  $('clkN').textContent=S.v[i]||'0';clkArm=false;$('clkReset').textContent='Auf 0 setzen';
-  if(ck&&!st.u)$('stUnit').textContent='Klicks';
+  $('stNo').textContent=i+1;$('stName').textContent=stLabel(st,i);$('stUnit').textContent=unitOf(st)||(st.m==='num'?'Wert eintragen':'');
+  const isNum=st.m==='num';$('stVal').classList.toggle('hidden',!isNum);$('wid').classList.toggle('hidden',isNum);
   $('stVal').value=S.v[i];$('prev').disabled=i===0;$('next').textContent=i===S.st.length-1?'Fertig ✓':'Weiter →';
   $('dots').innerHTML=S.st.map((_,j)=>`<button data-j="${j}" class="${S.v[j]!==''?'done':''} ${j===i?'cur':''}" aria-label="Station ${j+1}">${j+1}</button>`).join('');
   $('teamLine').textContent='Team: '+S.team;
+  arm=null;if(!isNum)drawWid();
 }
-$('stVal').oninput=e=>{S.v[S.cur]=e.target.value.trim();S.sent=false;saveS();queueSync(1500);const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
-let clkArm=false;
-function setClk(n){n=Math.max(0,n);S.v[S.cur]=n?String(n):'';S.sent=false;saveS();$('clkN').textContent=n;queueSync(1500);const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')}
-$('clk').addEventListener('pointerdown',e=>{e.preventDefault();setClk((parseInt(S.v[S.cur])||0)+1);const b=$('clk');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)});
-$('clk').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setClk((parseInt(S.v[S.cur])||0)+1)}});
-$('clkMinus').onclick=()=>setClk((parseInt(S.v[S.cur])||0)-1);
-$('clkReset').onclick=()=>{if(!clkArm){clkArm=true;$('clkReset').textContent='Wirklich auf 0?';return}clkArm=false;$('clkReset').textContent='Auf 0 setzen';setClk(0)};
+const markDone=()=>{const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
+function setVal(v){S.v[S.cur]=v;S.sent=false;saveS();queueSync(1500);markDone()}
+$('stVal').oninput=e=>setVal(e.target.value.trim());
+/* Widgets für Klicker, Countdown, Stoppuhr, Treffer, Stufe */
+let arm=null,tick=null,actx=null;
+const X=()=>{S.x=S.x||{};return S.x[S.cur]=S.x[S.cur]||{}};
+function beep(ms,f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f||880;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+const resetBtn=lbl=>`<button class="s" data-a="reset">${arm==='reset'?'Wirklich zurücksetzen?':lbl||'Zurücksetzen'}</button>`;
+function drawWid(){
+  const st=S.st[S.cur],x=X(),w=$('wid'),now=Date.now();let h='';
+  clearInterval(tick);tick=null;
+  if(st.m==='click'){const n=parseInt(S.v[S.cur])||0;
+    h=`<button class="clk" data-a="plus" aria-label="Klick zählen"><b>${n}</b><span>Nach jeder Wiederholung einmal tippen</span></button><div class="clkbar"><button class="s" data-a="minus">−1 (vertippt)</button>${resetBtn('Auf 0 setzen')}</div>`}
+  else if(st.m==='cd'){const n=parseInt(S.v[S.cur])||0;
+    if(!x.end){h=`<button class="clk go" data-a="cdstart"><small>${st.t} Sekunden</small><b>Start</b><span>Dann nach jeder Wiederholung tippen</span></button>`}
+    else if(now<x.end){h=`<button class="clk" data-a="plus" aria-label="Klick zählen"><small id="cdLeft">${Math.ceil((x.end-now)/1000)} s</small><b>${n}</b><span>Tippen!</span></button><div class="clkbar"><button class="s" data-a="minus">−1 (vertippt)</button></div>`;tick=setInterval(()=>{const l=x.end-Date.now();if(l<=0){beep(700,660);drawWid()}else{const e=$('cdLeft');if(e)e.textContent=Math.ceil(l/1000)+' s'}},200)}
+    else{h=`<div class="clk off" style="cursor:default"><small>Zeit um!</small><b>${n}</b><span>Wiederholungen</span></div><div class="clkbar">${resetBtn('Nochmal von vorn')}</div>`}}
+  else if(st.m==='watch'||st.m==='hold'){const run=!!x.t0,ms=(x.acc||0)+(run?now-x.t0:0);
+    h=`<button class="clk ${run?'stop':'go'}" data-a="sw"><b id="swT">${fmtSec(ms)}</b><span>${run?'Stopp':(ms?'Weiter laufen lassen':'Start')}</span></button><div class="clkbar">${run?'':resetBtn()}</div>`;
+    if(run)tick=setInterval(()=>{const e=$('swT');if(e)e.textContent=fmtSec((x.acc||0)+Date.now()-x.t0)},50)}
+  else if(st.m==='hits'){const hh=x.hh||[],t=hh.filter(Boolean).length;
+    h=`<div class="two"><button class="clk go" data-a="hit"><b>Treffer</b><span>✓</span></button><button class="clk stop" data-a="miss"><b>Daneben</b><span>✗</span></button></div><div class="unit" style="font-size:34px;font-weight:800">${t} von ${hh.length}</div><div class="clkbar"><button class="s" data-a="undo"${hh.length?'':' disabled'}>Letzten rückgängig</button>${resetBtn()}</div>`}
+  else if(st.m==='level'){h=`<div class="lv">${LEVELS.slice(1).concat(LEVELS[0]).map(l=>`<button data-a="lv" data-l="${l}" class="${S.v[S.cur]===l?'on':''}">${l}</button>`).join('')}</div>`}
+  w.innerHTML=h;
+}
+$('wid').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='plus'){e.preventDefault();act('plus');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)}});
+$('wid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='plus')return;act(b.dataset.a,b)});
+$('wid').addEventListener('keydown',e=>{const b=e.target.closest('[data-a=plus]');if(b&&(e.key===' '||e.key==='Enter')){e.preventDefault();act('plus')}});
+function act(a,b){const st=S.st[S.cur],x=X(),now=Date.now();
+  if(a!=='reset')arm=null;
+  if(a==='plus'){if(st.m==='cd'&&!(x.end&&now<x.end))return;setVal(String((parseInt(S.v[S.cur])||0)+1))}
+  else if(a==='minus'){const n=Math.max(0,(parseInt(S.v[S.cur])||0)-1);setVal(n||st.m==='cd'?String(n):'')}
+  else if(a==='reset'){if(arm!=='reset'){arm='reset';drawWid();return}arm=null;S.x[S.cur]={};setVal('')}
+  else if(a==='cdstart'){beep(150,880);x.end=now+st.t*1000;setVal('0')}
+  else if(a==='sw'){if(x.t0){x.acc=(x.acc||0)+now-x.t0;x.t0=null;setVal(fmtSec(x.acc))}else{x.t0=now;saveS()}}
+  else if(a==='hit'||a==='miss'||a==='undo'){x.hh=x.hh||[];if(a==='undo')x.hh.pop();else x.hh.push(a==='hit'?1:0);setVal(x.hh.length?x.hh.filter(Boolean).length+'/'+x.hh.length:'')}
+  else if(a==='lv'){setVal(b.dataset.l)}
+  drawWid();
+}
 $('stVal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('next').click()}};
 $('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=+b.dataset.j;saveS();renderStation();flushSync()};
 $('prev').onclick=()=>{if(S.cur>0){S.cur--;saveS();renderStation()}flushSync()};
@@ -376,9 +424,10 @@ async function runSync(){
 function renderSend(){
   show('send');msg('sendMsg','');$('sendQr').classList.add('hidden');$('newTeamConfirm').classList.add('hidden');
   $('sendTitle').textContent='Team '+S.team+': fertig!';
-  $('sum').innerHTML=S.st.map((st,i)=>`<div class="it"><span class="n">${i+1}</span><span>${esc(stLabel(st,i))}${st.u?` <span class="mute">(${esc(st.u)})</span>`:''}</span><input data-i="${i}" inputmode="decimal" value="${esc(S.v[i])}" aria-label="Wert Station ${i+1}"></div>`).join('');
+  $('sum').innerHTML=S.st.map((st,i)=>`<div class="it"><span class="n">${i+1}</span><span>${esc(stLabel(st,i))}${st.u?` <span class="mute">(${esc(st.u)})</span>`:''}</span>${st.m==='num'||st.m==='click'?`<input data-i="${i}" inputmode="decimal" value="${esc(S.v[i])}" aria-label="Wert Station ${i+1}">`:`<button class="s" data-go="${i}">${esc(S.v[i]||'–')}${st.m==='watch'||st.m==='hold'?' s':''}</button>`}</div>`).join('');
   if(S.sent)doSend();
 }
+$('sum').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;S.cur=+b.dataset.go;saveS();renderStation()};
 $('sum').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;S.v[+i]=e.target.value.trim();S.sent=false;saveS();queueSync(1500);$('sendQr').classList.add('hidden');msg('sendMsg','')};
 async function doSend(){
   const missing=S.v.map((v,i)=>v===''?i+1:0).filter(Boolean);
@@ -405,10 +454,16 @@ function tab(n){[['Res','res'],['Start','start'],['Setup','setup']].forEach(([a,
 $('tabRes').onclick=()=>tab('res');$('tabStart').onclick=()=>tab('start');$('tabSetup').onclick=()=>tab('setup');
 function renderSetup(){
   $('nSt').textContent=draft.length;
-  $('stRows').innerHTML=draft.map((s,i)=>`<div class="st-row"><span class="n">${i+1}</span><input data-i="${i}" data-f="n" placeholder="Station ${i+1}" value="${esc(s.n)}" maxlength="40" aria-label="Name Station ${i+1}"><input data-i="${i}" data-f="u" placeholder="Einheit, z. B. Wdh." value="${esc(s.u)}" maxlength="15" aria-label="Einheit Station ${i+1}"><select data-i="${i}" data-f="m" aria-label="Bewertungsart Station ${i+1}">${MODES.map(([k,l])=>`<option value="${k}"${(s.m||'num')===k?' selected':''}>${l}</option>`).join('')}</select><select data-i="${i}" data-f="d" aria-label="Wertung Station ${i+1}"><option value="1"${s.d===1?' selected':''}>Mehr ist besser</option><option value="-1"${s.d===-1?' selected':''}>Weniger ist besser</option></select></div>`).join('');
+  $('stRows').innerHTML=draft.map((s,i)=>{const m=s.m||'num';
+    const mid=m==='num'||m==='click'?`<input data-i="${i}" data-f="u" placeholder="Einheit, z. B. Wdh." value="${esc(s.u)}" maxlength="15" aria-label="Einheit Station ${i+1}">`
+      :m==='cd'?`<input data-i="${i}" data-f="t" type="number" inputmode="numeric" min="5" max="600" value="${esc(s.t||30)}" aria-label="Sekunden Station ${i+1}" title="Sekunden">`
+      :`<span class="fix">${esc(unitOf({m,u:''})||'–')}</span>`;
+    const dsel=m==='num'?`<select data-i="${i}" data-f="d" aria-label="Wertung Station ${i+1}"><option value="1"${s.d===1?' selected':''}>Mehr ist besser</option><option value="-1"${s.d===-1?' selected':''}>Weniger ist besser</option></select>`
+      :`<span class="fix">${m==='cd'?'Sekunden · ':''}${dirOf({m,d:s.d})===-1?'weniger ist besser':'mehr ist besser'}</span>`;
+    return `<div class="st-row"><span class="n">${i+1}</span><input data-i="${i}" data-f="n" placeholder="Station ${i+1}" value="${esc(s.n)}" maxlength="40" aria-label="Name Station ${i+1}">${mid}<select data-i="${i}" data-f="m" aria-label="Bewertungsart Station ${i+1}">${MODES.map(([k,l])=>`<option value="${k}"${m===k?' selected':''}>${l}</option>`).join('')}</select>${dsel}</div>`}).join('');
 }
-$('stRows').oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;draft[+i][f]=f==='d'?+e.target.value:e.target.value};
-$('stRows').onchange=$('stRows').oninput;
+$('stRows').oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;const v=e.target.value;draft[+i][f]=f==='d'?+v:f==='t'?(parseInt(v)||30):v};
+$('stRows').onchange=e=>{$('stRows').oninput(e);if(e.target.dataset.f==='m')renderSetup()};
 $('plus').onclick=()=>{if(draft.length<30){draft.push(defSt());renderSetup()}};
 $('minus').onclick=()=>{if(draft.length>1){draft.pop();renderSetup()}};
 $('startRound').onclick=()=>{if(T.id&&Object.keys(T.res).length)$('startConfirm').classList.remove('hidden');else newRound()};
@@ -417,7 +472,7 @@ $('startYes').onclick=newRound;
 async function newRound(){
   $('startConfirm').classList.add('hidden');
   const old=T.id;
-  T={id:newId(),st:draft.map(s=>({n:s.n.trim(),u:s.u.trim(),d:s.d,m:s.m||'num'})),res:{}};saveT();tab('start');
+  T={id:newId(),st:draft.map(s=>normSt({...s,n:s.n.trim(),u:(s.m==='num'||s.m==='click')?s.u.trim():''})),res:{}};saveT();tab('start');
   await withDb();
   if(db){try{await db.setRound(T.id,T.st);$('liveErr').textContent=''}catch(e){console.warn(e);$('liveErr').textContent='Runde konnte nicht gespeichert werden: '+(e&&(e.code||e.message))}
     if(old){db.delRound(old).catch(()=>{})}}
@@ -428,7 +483,7 @@ function renderStart(){
   if(!T.id){$('codeTxt').textContent='–';$('startQr').innerHTML='<p style="color:#0d1530;padding:20px">Noch keine Runde. Richte zuerst die Stationen ein.</p>';$('stList').innerHTML='';$('roundInfo').textContent='';return}
   qrSvg($('startQr'),joinUrl());
   $('codeTxt').textContent=T.id+'-'+T.st.length;$('roundInfo').textContent=`${T.st.length} Stationen. Beim Abtippen erscheinen die Stationsnamen nur mit Live-Verbindung.`;
-  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}${s.m==='click'?' <span class="mute">· Klicker</span>':''}</li>`).join('');
+  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}${s.m&&s.m!=='num'?` <span class="mute">· ${esc(MODE_LABEL[s.m])}${s.m==='cd'?' '+s.t+' s':''}</span>`:''}</li>`).join('');
 }
 function addResult(t,v,quiet){
   t=String(t||'').slice(0,30).trim();if(!t)return false;
@@ -441,33 +496,32 @@ $('resPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     if(o.k!=='r')throw new Error('Das ist der Start-Code. Bitte den Code vom Team-iPad fotografieren.');
     if(!T.id||o.id!==T.id)throw new Error(`Dieser Code gehört zu Runde ${o.id}, aktuell läuft Runde ${T.id||'–'}.`);
     addResult(o.t,o.v)}catch(err){msg('resMsg',err.message)}};
-const total=t=>t.v.reduce((a,x)=>a+(num(x)??0),0);
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('de-DE');
+/* Punkte nach Platzierung: an jeder Station bekommt der Beste so viele Punkte wie Teams mitmachen, der Nächste einen weniger usw. Gleichstand = gleiche Punkte. Kein Wert = 0. */
 function ranks(){
-  const teams=Object.values(T.res);const pts=teams.map(()=>0);const best=T.st.map(()=>null);
-  T.st.forEach((s,i)=>{const vals=teams.map(x=>num(x.v[i]));const ok=vals.filter(v=>v!==null);
-    if(!ok.length){pts.forEach((_,j)=>pts[j]+=teams.length);return}
-    best[i]=s.d===-1?Math.min(...ok):Math.max(...ok);
-    vals.forEach((v,j)=>{pts[j]+=v===null?teams.length:1+vals.filter(w=>w!==null&&(s.d===-1?w<v:w>v)).length})});
-  const place=pts.map(p=>1+pts.filter(q=>q<p).length);
-  return{teams,place,best};
+  const teams=Object.values(T.res),n=teams.length;const pts=teams.map(()=>0);const cp=teams.map(()=>[]);const best=T.st.map(()=>null);
+  T.st.forEach((s,i)=>{const d=dirOf(s);const vals=teams.map(x=>valOf(s,x.v[i]));const ok=vals.filter(v=>v!==null);
+    if(ok.length)best[i]=d===-1?Math.min(...ok):Math.max(...ok);
+    vals.forEach((v,j)=>{const p=v===null?0:n-vals.filter(w=>w!==null&&(d===-1?w<v:w>v)).length;cp[j][i]=p;pts[j]+=p})});
+  const place=pts.map(p=>1+pts.filter(q=>q>p).length);
+  return{teams,place,best,pts,cp};
 }
 function renderRes(){
   if(!T.id){$('resInfo').textContent='Noch keine Runde gestartet.';$('resTable').innerHTML='';return}
-  const {teams,place,best}=ranks();
+  const {teams,place,best,pts,cp}=ranks();
   $('resInfo').textContent=`Runde ${T.id} · ${teams.length} Team${teams.length===1?'':'s'}`;
-  if(!teams.length){$('resTable').innerHTML='<tr><td class="mute" style="white-space:normal">Noch keine Ergebnisse. Die Teams senden am Ende vom Team-iPad, dann hier „Team-Code fotografieren“.</td></tr>';return}
+  if(!teams.length){$('resTable').innerHTML='<tr><td class="mute" style="white-space:normal">Noch keine Ergebnisse. Sobald ein Team seinen Namen eingibt, erscheint es hier.</td></tr>';return}
   const order=teams.map((t,j)=>j).sort((a,b)=>place[a]-place[b]||teams[a].t.localeCompare(teams[b].t));
-  $('resTable').innerHTML=`<tr><th>Platz</th><th>Team</th><th>Summe</th>${T.st.map((s,i)=>`<th>${i+1}<br>${esc(s.n||'')}${s.u?`<br><small>${esc(s.u)}</small>`:''}</th>`).join('')}<th></th></tr>`+
-    order.map(j=>{const t=teams[j];return `<tr><td class="rank">${place[j]}</td><td class="team">${esc(t.t)}</td><td class="sumv">${fmt(total(t))}</td>${T.st.map((s,i)=>{const v=num(t.v[i]);return `<td class="${v!==null&&v===best[i]?'best':''}">${esc(t.v[i]||'–')}</td>`}).join('')}<td><button class="s" data-del="${esc(keyOf(t.t))}" aria-label="Team löschen">Löschen</button></td></tr>`}).join('');
+  $('resTable').innerHTML=`<tr><th>Platz</th><th>Team</th><th>Punkte</th>${T.st.map((s,i)=>`<th>${i+1}<br>${esc(s.n||'')}${unitOf(s)?`<br><small>${esc(unitOf(s))}</small>`:''}</th>`).join('')}<th></th></tr>`+
+    order.map(j=>{const t=teams[j];return `<tr><td class="rank">${place[j]}</td><td class="team">${esc(t.t)}</td><td class="sumv">${pts[j]}</td>${T.st.map((s,i)=>{const v=valOf(s,t.v[i]);return `<td class="${v!==null&&v===best[i]?'best':''}">${esc(t.v[i]||'–')}${v!==null?`<small class="pt">${cp[j][i]} P.</small>`:''}</td>`}).join('')}<td><button class="s" data-del="${esc(keyOf(t.t))}" aria-label="Team löschen">Löschen</button></td></tr>`}).join('');
 }
 let delArm=null;
 $('resTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del;
   if(delArm!==k){delArm=k;b.textContent='Sicher?';b.classList.add('p');return}
   delArm=null;delete T.res[k];saveT();renderRes();
   if(db){try{await db.delTeam(T.id,k)}catch(e){}}};
-$('copyTbl').onclick=async()=>{const {teams,place}=ranks();
-  const rows=[['Platz','Team','Summe',...T.st.map((s,i)=>stLabel(s,i)+(s.u?' ('+s.u+')':''))],...teams.map((t,j)=>[place[j],t.t,fmt(total(t)),...t.v])];
+$('copyTbl').onclick=async()=>{const {teams,place,pts}=ranks();
+  const rows=[['Platz','Team','Punkte',...T.st.map((s,i)=>stLabel(s,i)+(unitOf(s)?' ('+unitOf(s)+')':''))],...teams.map((t,j)=>[place[j],t.t,pts[j],...t.v]).sort((a,b)=>a[0]-b[0])];
   const txt=rows.map(r=>r.join('\t')).join('\n');
   try{await navigator.clipboard.writeText(txt);msg('resMsg','Tabelle kopiert. In Excel oder Numbers einfügen.',true)}catch(err){msg('resMsg','Kopieren wurde vom Browser blockiert.')}};
 let unsub=null;
