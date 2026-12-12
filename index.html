@@ -68,9 +68,15 @@ label{font-weight:600;font-size:15px;color:var(--mute);display:block;margin-bott
 /* Teacher */
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.st-row{display:grid;grid-template-columns:44px minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;margin-bottom:8px}
+.st-row{display:grid;grid-template-columns:44px minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.4fr);gap:8px;align-items:center;margin-bottom:8px}
 .st-row .n{font-family:"Barlow Condensed";font-weight:800;font-size:28px;color:var(--floor);text-align:center}
-@media(max-width:600px){.st-row{grid-template-columns:36px 1fr 1fr}.st-row select{grid-column:2/4}}
+@media(max-width:760px){.st-row{grid-template-columns:36px 1fr 1fr;padding-bottom:10px;border-bottom:1px solid var(--bd)}.st-row select[data-f=m]{grid-column:2/3}.st-row select[data-f=d]{grid-column:3/4}}
+.clk{display:block;width:100%;max-width:520px;margin:16px auto 8px;min-height:min(46vh,360px);border-radius:28px;background:#fff;color:#0d1530;border:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 10px 0 var(--floor2)}
+.clk b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(96px,22vw,180px);line-height:1}
+.clk span{display:block;font-size:20px;font-weight:600;color:#3b4560}
+.clk:active,.clk.hit{transform:translateY(6px);box-shadow:0 4px 0 var(--floor2)}
+.clkbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.clkbar button{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
 .stepper{display:flex;align-items:center;gap:10px}
 .stepper output{font-family:"Barlow Condensed";font-weight:800;font-size:56px;min-width:80px;text-align:center;color:var(--floor)}
 .stepper button{width:64px;height:64px;font-size:32px;border-radius:50%;padding:0}
@@ -83,6 +89,7 @@ th{font-family:"Barlow Condensed";font-size:18px;color:var(--mute);font-weight:7
 th:first-child,td:first-child{text-align:start}
 td.best{background:var(--line);color:#0d1530;font-weight:800;border-radius:8px}
 td.team{font-weight:700;white-space:normal;min-width:120px}
+td.sumv{font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:var(--floor)}
 td.rank{font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:var(--hot)}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ok)}
 .live::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
@@ -157,6 +164,10 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     <div class="nm" id="stName"></div>
     <label for="stVal" class="hidden">Wert</label>
     <input id="stVal" inputmode="decimal" autocomplete="off" enterkeyhint="next">
+    <div id="clkBox" class="hidden">
+      <button class="clk" id="clk" aria-label="Klick zählen"><b id="clkN">0</b><span>Nach jeder Wiederholung einmal tippen</span></button>
+      <div class="clkbar"><button class="s" id="clkMinus">−1 (vertippt)</button><button class="s" id="clkReset">Auf 0 setzen</button></div>
+    </div>
     <div class="unit" id="stUnit"></div>
   </div>
   <div class="dots" id="dots"></div>
@@ -222,12 +233,12 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     </div>
     <div id="resMsg"></div>
     <div class="card scroll"><table id="resTable"></table></div>
-    <p class="mute" style="font-size:15px">Gelb = bester Wert der Station. Platz ergibt sich aus der Summe der Stations-Plätze (weniger ist besser).</p>
+    <p class="mute" style="font-size:15px">Gelb = bester Wert der Station. Summe = alle eingetragenen Werte zusammengezählt. Platz ergibt sich aus der Summe der Stations-Plätze (weniger ist besser).</p>
     <div class="row"><button id="copyTbl">Tabelle kopieren (für Excel/Numbers)</button><button id="backStart2" class="s">Gerät umstellen</button></div>
   </div>
 </section>
 </main>
-<footer><b>Version 5</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
+<footer><b>Version 6</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
 
 <script src="firebase-config.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -245,7 +256,9 @@ const msg=(el,text,ok)=>{$(el).innerHTML=text?`<div class="msg ${ok?'ok':'err'} 
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const keyOf=t=>t.trim().toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'')||'team';
 const newId=()=>{const a='ABCDEFGHJKLMNPRSTUVWXYZ';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
-const defSt=i=>({n:'',u:'',d:1});
+const defSt=i=>({n:'',u:'',d:1,m:'num'});
+const MODES=[['num','Zahl eintippen'],['click','Klicker']];
+const normSt=x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1,m:MODES.some(m=>m[0]===x.m)?x.m:'num'});
 const stLabel=(st,i)=>st.n||('Station '+(i+1));
 
 /* ---------- QR ---------- */
@@ -306,13 +319,13 @@ function gotConfig(cfg){S={id:cfg.id,st:cfg.st,team:'',v:cfg.st.map(()=>''),cur:
   $('teamInfo').textContent=`Runde ${cfg.id} · ${cfg.st.length} Stationen`;$('teamName').value='';show('team');setTimeout(()=>$('teamName').focus(),50)}
 $('joinPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('joinMsg','Lese Code …',true);
   try{const txt=await readQr(f);const jm=txt.match(/#join=([A-Za-z]{6}-\d{1,2})/);if(jm){msg('joinMsg','');$('joinCode').value=jm[1];$('joinGo').click();return}
-    const o=unpack(txt);if(o.k!=='s')throw new Error('Das ist ein Team-Code, kein Start-Code.');msg('joinMsg','');gotConfig({id:o.id,st:o.st})}catch(err){msg('joinMsg',err.message)}};
+    const o=unpack(txt);if(o.k!=='s')throw new Error('Das ist ein Team-Code, kein Start-Code.');msg('joinMsg','');gotConfig({id:o.id,st:(o.st||[]).map(normSt)})}catch(err){msg('joinMsg',err.message)}};
 $('joinGo').onclick=async()=>{
   const m=$('joinCode').value.trim().toUpperCase().replace(/\s/g,'').match(/^([A-Z]{6})-?(\d{1,2})$/);
   if(!m||+m[2]<1||+m[2]>30){msg('joinMsg','Der Code sieht so aus: sechs Buchstaben, Strich, Anzahl Stationen, z. B. KPRMTX-6.');return}
   let st=Array.from({length:+m[2]},defSt);
   msg('joinMsg','Suche Runde …',true);await withDb();
-  if(db){try{const d=await db.getRound(m[1]);if(!d){msg('joinMsg','Diese Runde gibt es nicht. Code am Haupt-iPad prüfen.');return}if(Array.isArray(d.st)&&d.st.length===+m[2])st=d.st.map(x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1}))}catch(e){}}
+  if(db){try{const d=await db.getRound(m[1]);if(!d){msg('joinMsg','Diese Runde gibt es nicht. Code am Haupt-iPad prüfen.');return}if(Array.isArray(d.st)&&d.st.length===+m[2])st=d.st.map(normSt)}catch(e){}}
   msg('joinMsg','');
   gotConfig({id:m[1],st});
 };
@@ -323,11 +336,20 @@ $('teamName').onkeydown=e=>{if(e.key==='Enter')$('teamGo').click()};
 function renderStation(){
   show('station');const i=S.cur,st=S.st[i];
   $('stNo').textContent=i+1;$('stName').textContent=stLabel(st,i);$('stUnit').textContent=st.u||'Wert eintragen';
+  const ck=st.m==='click';$('stVal').classList.toggle('hidden',ck);$('clkBox').classList.toggle('hidden',!ck);
+  $('clkN').textContent=S.v[i]||'0';clkArm=false;$('clkReset').textContent='Auf 0 setzen';
+  if(ck&&!st.u)$('stUnit').textContent='Klicks';
   $('stVal').value=S.v[i];$('prev').disabled=i===0;$('next').textContent=i===S.st.length-1?'Fertig ✓':'Weiter →';
   $('dots').innerHTML=S.st.map((_,j)=>`<button data-j="${j}" class="${S.v[j]!==''?'done':''} ${j===i?'cur':''}" aria-label="Station ${j+1}">${j+1}</button>`).join('');
   $('teamLine').textContent='Team: '+S.team;
 }
 $('stVal').oninput=e=>{S.v[S.cur]=e.target.value.trim();S.sent=false;saveS();queueSync(1500);const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
+let clkArm=false;
+function setClk(n){n=Math.max(0,n);S.v[S.cur]=n?String(n):'';S.sent=false;saveS();$('clkN').textContent=n;queueSync(1500);const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')}
+$('clk').addEventListener('pointerdown',e=>{e.preventDefault();setClk((parseInt(S.v[S.cur])||0)+1);const b=$('clk');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)});
+$('clk').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setClk((parseInt(S.v[S.cur])||0)+1)}});
+$('clkMinus').onclick=()=>setClk((parseInt(S.v[S.cur])||0)-1);
+$('clkReset').onclick=()=>{if(!clkArm){clkArm=true;$('clkReset').textContent='Wirklich auf 0?';return}clkArm=false;$('clkReset').textContent='Auf 0 setzen';setClk(0)};
 $('stVal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('next').click()}};
 $('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=+b.dataset.j;saveS();renderStation();flushSync()};
 $('prev').onclick=()=>{if(S.cur>0){S.cur--;saveS();renderStation()}flushSync()};
@@ -383,9 +405,10 @@ function tab(n){[['Res','res'],['Start','start'],['Setup','setup']].forEach(([a,
 $('tabRes').onclick=()=>tab('res');$('tabStart').onclick=()=>tab('start');$('tabSetup').onclick=()=>tab('setup');
 function renderSetup(){
   $('nSt').textContent=draft.length;
-  $('stRows').innerHTML=draft.map((s,i)=>`<div class="st-row"><span class="n">${i+1}</span><input data-i="${i}" data-f="n" placeholder="Station ${i+1}" value="${esc(s.n)}" maxlength="40" aria-label="Name Station ${i+1}"><input data-i="${i}" data-f="u" placeholder="Einheit, z. B. Wdh." value="${esc(s.u)}" maxlength="15" aria-label="Einheit Station ${i+1}"><select data-i="${i}" data-f="d" aria-label="Wertung Station ${i+1}"><option value="1"${s.d===1?' selected':''}>Mehr ist besser</option><option value="-1"${s.d===-1?' selected':''}>Weniger ist besser</option></select></div>`).join('');
+  $('stRows').innerHTML=draft.map((s,i)=>`<div class="st-row"><span class="n">${i+1}</span><input data-i="${i}" data-f="n" placeholder="Station ${i+1}" value="${esc(s.n)}" maxlength="40" aria-label="Name Station ${i+1}"><input data-i="${i}" data-f="u" placeholder="Einheit, z. B. Wdh." value="${esc(s.u)}" maxlength="15" aria-label="Einheit Station ${i+1}"><select data-i="${i}" data-f="m" aria-label="Bewertungsart Station ${i+1}">${MODES.map(([k,l])=>`<option value="${k}"${(s.m||'num')===k?' selected':''}>${l}</option>`).join('')}</select><select data-i="${i}" data-f="d" aria-label="Wertung Station ${i+1}"><option value="1"${s.d===1?' selected':''}>Mehr ist besser</option><option value="-1"${s.d===-1?' selected':''}>Weniger ist besser</option></select></div>`).join('');
 }
 $('stRows').oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;draft[+i][f]=f==='d'?+e.target.value:e.target.value};
+$('stRows').onchange=$('stRows').oninput;
 $('plus').onclick=()=>{if(draft.length<30){draft.push(defSt());renderSetup()}};
 $('minus').onclick=()=>{if(draft.length>1){draft.pop();renderSetup()}};
 $('startRound').onclick=()=>{if(T.id&&Object.keys(T.res).length)$('startConfirm').classList.remove('hidden');else newRound()};
@@ -394,7 +417,7 @@ $('startYes').onclick=newRound;
 async function newRound(){
   $('startConfirm').classList.add('hidden');
   const old=T.id;
-  T={id:newId(),st:draft.map(s=>({n:s.n.trim(),u:s.u.trim(),d:s.d})),res:{}};saveT();tab('start');
+  T={id:newId(),st:draft.map(s=>({n:s.n.trim(),u:s.u.trim(),d:s.d,m:s.m||'num'})),res:{}};saveT();tab('start');
   await withDb();
   if(db){try{await db.setRound(T.id,T.st);$('liveErr').textContent=''}catch(e){console.warn(e);$('liveErr').textContent='Runde konnte nicht gespeichert werden: '+(e&&(e.code||e.message))}
     if(old){db.delRound(old).catch(()=>{})}}
@@ -405,7 +428,7 @@ function renderStart(){
   if(!T.id){$('codeTxt').textContent='–';$('startQr').innerHTML='<p style="color:#0d1530;padding:20px">Noch keine Runde. Richte zuerst die Stationen ein.</p>';$('stList').innerHTML='';$('roundInfo').textContent='';return}
   qrSvg($('startQr'),joinUrl());
   $('codeTxt').textContent=T.id+'-'+T.st.length;$('roundInfo').textContent=`${T.st.length} Stationen. Beim Abtippen erscheinen die Stationsnamen nur mit Live-Verbindung.`;
-  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}</li>`).join('');
+  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}${s.m==='click'?' <span class="mute">· Klicker</span>':''}</li>`).join('');
 }
 function addResult(t,v,quiet){
   t=String(t||'').slice(0,30).trim();if(!t)return false;
@@ -418,6 +441,8 @@ $('resPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     if(o.k!=='r')throw new Error('Das ist der Start-Code. Bitte den Code vom Team-iPad fotografieren.');
     if(!T.id||o.id!==T.id)throw new Error(`Dieser Code gehört zu Runde ${o.id}, aktuell läuft Runde ${T.id||'–'}.`);
     addResult(o.t,o.v)}catch(err){msg('resMsg',err.message)}};
+const total=t=>t.v.reduce((a,x)=>a+(num(x)??0),0);
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('de-DE');
 function ranks(){
   const teams=Object.values(T.res);const pts=teams.map(()=>0);const best=T.st.map(()=>null);
   T.st.forEach((s,i)=>{const vals=teams.map(x=>num(x.v[i]));const ok=vals.filter(v=>v!==null);
@@ -433,8 +458,8 @@ function renderRes(){
   $('resInfo').textContent=`Runde ${T.id} · ${teams.length} Team${teams.length===1?'':'s'}`;
   if(!teams.length){$('resTable').innerHTML='<tr><td class="mute" style="white-space:normal">Noch keine Ergebnisse. Die Teams senden am Ende vom Team-iPad, dann hier „Team-Code fotografieren“.</td></tr>';return}
   const order=teams.map((t,j)=>j).sort((a,b)=>place[a]-place[b]||teams[a].t.localeCompare(teams[b].t));
-  $('resTable').innerHTML=`<tr><th>Platz</th><th>Team</th>${T.st.map((s,i)=>`<th>${i+1}<br>${esc(s.n||'')}${s.u?`<br><small>${esc(s.u)}</small>`:''}</th>`).join('')}<th></th></tr>`+
-    order.map(j=>{const t=teams[j];return `<tr><td class="rank">${place[j]}</td><td class="team">${esc(t.t)}</td>${T.st.map((s,i)=>{const v=num(t.v[i]);return `<td class="${v!==null&&v===best[i]?'best':''}">${esc(t.v[i]||'–')}</td>`}).join('')}<td><button class="s" data-del="${esc(keyOf(t.t))}" aria-label="Team löschen">Löschen</button></td></tr>`}).join('');
+  $('resTable').innerHTML=`<tr><th>Platz</th><th>Team</th><th>Summe</th>${T.st.map((s,i)=>`<th>${i+1}<br>${esc(s.n||'')}${s.u?`<br><small>${esc(s.u)}</small>`:''}</th>`).join('')}<th></th></tr>`+
+    order.map(j=>{const t=teams[j];return `<tr><td class="rank">${place[j]}</td><td class="team">${esc(t.t)}</td><td class="sumv">${fmt(total(t))}</td>${T.st.map((s,i)=>{const v=num(t.v[i]);return `<td class="${v!==null&&v===best[i]?'best':''}">${esc(t.v[i]||'–')}</td>`}).join('')}<td><button class="s" data-del="${esc(keyOf(t.t))}" aria-label="Team löschen">Löschen</button></td></tr>`}).join('');
 }
 let delArm=null;
 $('resTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del;
@@ -442,7 +467,7 @@ $('resTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)ret
   delArm=null;delete T.res[k];saveT();renderRes();
   if(db){try{await db.delTeam(T.id,k)}catch(e){}}};
 $('copyTbl').onclick=async()=>{const {teams,place}=ranks();
-  const rows=[['Platz','Team',...T.st.map((s,i)=>stLabel(s,i)+(s.u?' ('+s.u+')':''))],...teams.map((t,j)=>[place[j],t.t,...t.v])];
+  const rows=[['Platz','Team','Summe',...T.st.map((s,i)=>stLabel(s,i)+(s.u?' ('+s.u+')':''))],...teams.map((t,j)=>[place[j],t.t,fmt(total(t)),...t.v])];
   const txt=rows.map(r=>r.join('\t')).join('\n');
   try{await navigator.clipboard.writeText(txt);msg('resMsg','Tabelle kopiert. In Excel oder Numbers einfügen.',true)}catch(err){msg('resMsg','Kopieren wurde vom Browser blockiert.')}};
 let unsub=null;
