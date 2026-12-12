@@ -82,6 +82,7 @@ Google Cloud Console → **APIs & Dienste → Anmeldedaten** → den „Browser 
    - **Stoppuhr**: schnellste Zeit gewinnt (z. B. Pendellauf)
    - **Halten auf Zeit**: längste Zeit gewinnt (z. B. Unterarmstütz)
    - **Treffer / Versuche**: Knöpfe „Treffer“ und „Daneben“, Ergebnis z. B. 7/10
+   - **Wurf-Treffer**: nach jedem Wurf 0 (verfehlt), 1, 2 oder 3 Punkte antippen, die Summe zählt
    - **Normal / Schwer**: Team wählt, welche Variante geschafft wurde (Schwer vor Normal vor Nicht geschafft)
 2. Es erscheint ein QR-Code und ein Code wie **`KPRMTX-6`**. Die Teams scannen den QR-Code mit der
    normalen iPad-Kamera (dann öffnet sich die App in Safari direkt in der Runde) oder tippen den Code ein.

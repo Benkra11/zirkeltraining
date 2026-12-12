@@ -80,6 +80,8 @@ label{font-weight:600;font-size:15px;color:var(--mute);display:block;margin-bott
 .clk.go{background:var(--ok);color:#fff}.clk.go span{color:#e9fff1}.clk.stop{background:var(--hot);color:#fff}.clk.stop span{color:#fff2ec}.clk.off{opacity:.55}
 .clk small{display:block;font-size:24px;font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px;margin:16px auto 8px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;margin:16px auto 8px}
+.four .clk{margin:0;min-height:min(26vh,200px)}.four .clk b{font-size:clamp(44px,9vw,72px)}.four .clk span{font-size:16px}
 .two .clk{margin:0;min-height:min(34vh,260px)}.two .clk b{font-size:clamp(40px,8vw,64px)}
 .lv{display:grid;gap:12px;max-width:520px;margin:16px auto 8px}
 .lv button{min-height:84px;font-size:28px;border-radius:20px;background:#fff;color:#0d1530;border:0}
@@ -206,7 +208,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     <div class="card">
       <h2>Wie viele Stationen?</h2>
       <div class="stepper" style="margin:14px 0"><button id="minus" aria-label="Weniger">−</button><output id="nSt">6</output><button id="plus" aria-label="Mehr">+</button></div>
-      <p class="mute">Namen und Einheiten sind freiwillig. Die Bewertungsart legt fest, wie die Teams ihren Wert erfassen: eintippen, Klicker, Klicker mit Countdown (Sekunden einstellbar), Stoppuhr, Halten auf Zeit, Treffer/Versuche oder Normal/Schwer.</p>
+      <p class="mute">Namen und Einheiten sind freiwillig. Die Bewertungsart legt fest, wie die Teams ihren Wert erfassen: eintippen, Klicker, Klicker mit Countdown (Sekunden einstellbar), Stoppuhr, Halten auf Zeit, Treffer/Versuche Wurf-Treffer (0–3 Punkte pro Wurf) oder Normal/Schwer.</p>
       <div id="stRows"></div>
       <div class="row" style="margin-top:16px"><button class="p big" id="startRound">Neue Runde starten</button></div>
       <div id="startConfirm" class="msg err hidden">Die neue Runde ersetzt die bisherigen Ergebnisse auf diesem iPad. <button class="s p" id="startYes">Ja, neue Runde</button> <button class="s" id="startNo">Abbrechen</button></div>
@@ -244,7 +246,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
   </div>
 </section>
 </main>
-<footer><b>Version 7</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
+<footer><b>Version 8</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
 
 <script src="firebase-config.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -263,7 +265,7 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?nul
 const keyOf=t=>t.trim().toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'')||'team';
 const newId=()=>{const a='ABCDEFGHJKLMNPRSTUVWXYZ';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
 const defSt=i=>({n:'',u:'',d:1,m:'num'});
-const MODES=[['num','Zahl eintippen'],['click','Klicker'],['cd','Klicker mit Countdown'],['watch','Stoppuhr (schnellste Zeit)'],['hold','Halten auf Zeit (längste Zeit)'],['hits','Treffer / Versuche'],['level','Normal / Schwer']];
+const MODES=[['num','Zahl eintippen'],['click','Klicker'],['cd','Klicker mit Countdown'],['watch','Stoppuhr (schnellste Zeit)'],['hold','Halten auf Zeit (längste Zeit)'],['hits','Treffer / Versuche'],['throw','Wurf-Treffer (0–3 Punkte)'],['level','Normal / Schwer']];
 const MODE_LABEL=Object.fromEntries(MODES);
 const normSt=x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1,m:MODES.some(m=>m[0]===x.m)?x.m:'num',t:Math.min(600,Math.max(5,parseInt(x.t)||30))});
 /* Wertung: welche Richtung ist besser, und welcher Zahlenwert steckt im gespeicherten Text */
@@ -273,7 +275,7 @@ function valOf(st,raw){raw=String(raw??'').trim();if(!raw)return null;
   if(st.m==='hits'){const h=parseInt(raw);return isNaN(h)?null:h}
   if(st.m==='level'){const k=LEVELS.indexOf(raw);return k<0?null:k}
   return num(raw)}
-const unitOf=st=>st.u||({click:'Klicks',cd:'Klicks',watch:'Sekunden',hold:'Sekunden',hits:'Treffer / Versuche',level:''}[st.m]||'');
+const unitOf=st=>st.u||({click:'Klicks',cd:'Klicks',watch:'Sekunden',hold:'Sekunden',hits:'Treffer / Versuche',throw:'Wurfpunkte',level:''}[st.m]||'');
 const fmtSec=ms=>(Math.round(ms/10)/100).toFixed(2).replace('.',',');
 const stLabel=(st,i)=>st.n||('Station '+(i+1));
 
@@ -380,6 +382,8 @@ function drawWid(){
     if(run)tick=setInterval(()=>{const e=$('swT');if(e)e.textContent=fmtSec((x.acc||0)+Date.now()-x.t0)},50)}
   else if(st.m==='hits'){const hh=x.hh||[],t=hh.filter(Boolean).length;
     h=`<div class="two"><button class="clk go" data-a="hit"><b>Treffer</b><span>✓</span></button><button class="clk stop" data-a="miss"><b>Daneben</b><span>✗</span></button></div><div class="unit" style="font-size:34px;font-weight:800">${t} von ${hh.length}</div><div class="clkbar"><button class="s" data-a="undo"${hh.length?'':' disabled'}>Letzten rückgängig</button>${resetBtn()}</div>`}
+  else if(st.m==='throw'){const th=x.th||[],sum=th.reduce((a,b)=>a+b,0);
+    h=`<div class="four">${[0,1,2,3].map(k=>`<button class="clk ${k?'':'stop'}" data-a="th" data-k="${k}"><b>${k}</b><span>${k?(k===1?'Punkt':'Punkte'):'verfehlt'}</span></button>`).join('')}</div><div class="unit" style="font-size:34px;font-weight:800">${sum} Punkte</div><div class="unit">${th.length?esc(th.length+' Würfe: '+th.join(' · ')):'Nach jedem Wurf die Punkte antippen'}</div><div class="clkbar"><button class="s" data-a="thundo"${th.length?'':' disabled'}>Letzten Wurf rückgängig</button>${resetBtn()}</div>`}
   else if(st.m==='level'){h=`<div class="lv">${LEVELS.slice(1).concat(LEVELS[0]).map(l=>`<button data-a="lv" data-l="${l}" class="${S.v[S.cur]===l?'on':''}">${l}</button>`).join('')}</div>`}
   w.innerHTML=h;
 }
@@ -396,6 +400,7 @@ function act(a,b){const st=S.st[S.cur],x=X(),now=Date.now();
   else if(a==='sw'){if(x.t0){x.acc=(x.acc||0)+now-x.t0;x.t0=null;setVal(fmtSec(x.acc))}else{x.t0=now;saveS()}}
   else if(a==='hit'||a==='miss'||a==='undo'){x.hh=x.hh||[];if(a==='undo')x.hh.pop();else x.hh.push(a==='hit'?1:0);setVal(x.hh.length?x.hh.filter(Boolean).length+'/'+x.hh.length:'')}
   else if(a==='lv'){setVal(b.dataset.l)}
+  else if(a==='th'||a==='thundo'){x.th=x.th||[];if(a==='thundo')x.th.pop();else x.th.push(+b.dataset.k);setVal(x.th.length?String(x.th.reduce((p,q)=>p+q,0)):'')}
   drawWid();
 }
 $('stVal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('next').click()}};
