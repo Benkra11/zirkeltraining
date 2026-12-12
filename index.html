@@ -214,7 +214,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
 
   <div id="t-res">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <div><h2>Ergebnisse</h2><span class="mute" id="resInfo"></span> <span class="live hidden" id="liveTag">Live verbunden</span><span class="mute hidden" id="liveOff">· ohne Live-Verbindung, Ergebnisse per QR-Code</span></div>
+      <div><h2>Ergebnisse</h2><span class="mute" id="resInfo"></span> <span class="live hidden" id="liveTag">Live verbunden</span><span class="mute hidden" id="liveOff">· ohne Live-Verbindung, Ergebnisse per QR-Code</span><span class="sync err" id="liveErr" style="display:inline"></span></div>
       <div class="row">
         <label class="btn p" for="resPhoto" style="color:#fff;min-height:60px;font-size:19px">Team-Code fotografieren</label>
         <input id="resPhoto" type="file" accept="image/*" capture="environment" class="hidden">
@@ -227,7 +227,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
   </div>
 </section>
 </main>
-<footer>Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
+<footer><b>Version 5</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
 
 <script src="firebase-config.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -287,7 +287,7 @@ let db=null;const dbReady=(async()=>{
       delTeam:(id,k)=>F.deleteDoc(F.doc(fs,'rounds',id,'teams',k)),
       delRound:async id=>{const q=await F.getDocs(F.collection(fs,'rounds',id,'teams'));await Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)));await F.deleteDoc(F.doc(fs,'rounds',id))},
       watch:(id,cb,err)=>F.onSnapshot(F.collection(fs,'rounds',id,'teams'),q=>cb(q.docs.map(d=>d.data())),err)};
-    return db}catch(e){console.warn('Firebase nicht erreichbar',e);db=null;return null}}
+    return db}catch(e){console.warn('Firebase nicht erreichbar',e);window.FB_ERR=e&&e.message;db=null;return null}}
   try{if(window.claude&&claude.use){const c=await claude.use('db');if(c)db={kind:'claude',
       getRound:async id=>{const s=await c.doc('rounds/'+id).get();return s.exists?s.data():null},
       setRound:(id,st)=>c.doc('rounds/'+id).set({st,at:Date.now()}),
@@ -345,9 +345,10 @@ async function runSync(){
   if(sig===syncSig){syncDirty=false;setSync('✓ Übertragen','ok');return}
   syncBusy=true;syncDirty=false;setSync('Wird übertragen …','');
   let ok=false;
-  try{await Promise.race([db.setTeam(S.id,keyOf(S.team),S.team,S.v.slice()),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);ok=true;syncSig=sig}catch(e){console.warn(e)}
+  let why='';
+  try{await Promise.race([db.setTeam(S.id,keyOf(S.team),S.team,S.v.slice()),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);ok=true;syncSig=sig}catch(e){console.warn(e);why=e&&(e.code||e.message)||''}
   syncBusy=false;
-  if(!ok){setSync('Keine Verbindung, neuer Versuch …','err');syncDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(runSync,5000);return}
+  if(!ok){setSync('Nicht übertragen ('+why+'), neuer Versuch …','err');syncDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(runSync,5000);return}
   if(syncDirty||JSON.stringify([S.id,S.team,S.v])!==sig)runSync();else setSync('✓ Übertragen','ok');
 }
 function renderSend(){
@@ -395,7 +396,7 @@ async function newRound(){
   const old=T.id;
   T={id:newId(),st:draft.map(s=>({n:s.n.trim(),u:s.u.trim(),d:s.d})),res:{}};saveT();tab('start');
   await withDb();
-  if(db){try{await db.setRound(T.id,T.st)}catch(e){console.warn(e)}
+  if(db){try{await db.setRound(T.id,T.st);$('liveErr').textContent=''}catch(e){console.warn(e);$('liveErr').textContent='Runde konnte nicht gespeichert werden: '+(e&&(e.code||e.message))}
     if(old){db.delRound(old).catch(()=>{})}}
   subscribe();
 }
@@ -446,10 +447,10 @@ $('copyTbl').onclick=async()=>{const {teams,place}=ranks();
   try{await navigator.clipboard.writeText(txt);msg('resMsg','Tabelle kopiert. In Excel oder Numbers einfügen.',true)}catch(err){msg('resMsg','Kopieren wurde vom Browser blockiert.')}};
 let unsub=null;
 async function subscribe(){
-  await dbReady;$('liveOff').classList.toggle('hidden',!!db||!T.id);if(!db||!T.id)return;if(unsub){try{unsub()}catch(e){}unsub=null}
+  await dbReady;$('liveOff').classList.toggle('hidden',!!db||!T.id);if(window.FB_ERR)$('liveErr').textContent=' Firebase-Fehler: '+window.FB_ERR;if(!db||!T.id)return;if(unsub){try{unsub()}catch(e){}unsub=null}
   try{unsub=db.watch(T.id,list=>{$('liveTag').classList.remove('hidden');
     for(const x of list){if(x&&x.t){const k=keyOf(String(x.t));const cur=T.res[k];if(!cur||JSON.stringify(cur.v)!==JSON.stringify(x.v))addResult(x.t,x.v,!!cur)}}
-  },()=>$('liveTag').classList.add('hidden'))}catch(e){}
+  },e=>{$('liveTag').classList.add('hidden');$('liveErr').textContent='Live-Verbindung gestört: '+(e&&(e.code||e.message))})}catch(e){$('liveErr').textContent='Live-Fehler: '+e.message}
 }
 
 /* ---------- Role ---------- */
