@@ -86,6 +86,13 @@ label{font-weight:600;font-size:15px;color:var(--mute);display:block;margin-bott
 .lv{display:grid;gap:12px;max-width:520px;margin:16px auto 8px}
 .lv button{min-height:84px;font-size:28px;border-radius:20px;background:#fff;color:#0d1530;border:0}
 .lv button.on{background:var(--line);outline:4px solid #fff}
+.tmr{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.18);font-weight:800;font-size:22px}
+.tmr.run{background:var(--line);color:#0d1530}.tmr.over{background:var(--hot);color:#fff}
+.hold{touch-action:none;-webkit-touch-callout:none}
+.timerset{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0 18px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--floor) 8%,transparent)}
+.timerset input[type=number]{width:110px}
+.timerset label.sw{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--ink);margin:0;font-weight:700}
+.timerset input[type=checkbox]{width:28px;height:28px;min-height:0}
 .st-row .fix{font-size:15px;color:var(--mute);padding-inline:6px}
 td small.pt{display:block;font-size:12px;font-weight:700;opacity:.7}
 .stepper{display:flex;align-items:center;gap:10px}
@@ -173,6 +180,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
   <div class="station">
     <div class="no" id="stNo"></div>
     <div class="nm" id="stName"></div>
+    <div class="tmr hidden" id="tmr"></div>
     <label for="stVal" class="hidden">Wert</label>
     <input id="stVal" inputmode="decimal" autocomplete="off" enterkeyhint="next">
     <div id="wid" class="hidden"></div>
@@ -208,7 +216,8 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
     <div class="card">
       <h2>Wie viele Stationen?</h2>
       <div class="stepper" style="margin:14px 0"><button id="minus" aria-label="Weniger">−</button><output id="nSt">6</output><button id="plus" aria-label="Mehr">+</button></div>
-      <p class="mute">Namen und Einheiten sind freiwillig. Die Bewertungsart legt fest, wie die Teams ihren Wert erfassen: eintippen, Klicker, Klicker mit Countdown (Sekunden einstellbar), Stoppuhr, Halten auf Zeit, Treffer/Versuche Wurf-Treffer (0–3 Punkte pro Wurf) oder Normal/Schwer.</p>
+      <p class="mute">Namen und Einheiten sind freiwillig. Die Bewertungsart legt fest, wie die Teams ihren Wert erfassen: eintippen, Klicker, Stoppuhr, Halten auf Zeit, Treffer/Versuche, Wurf-Treffer (0–3 Punkte pro Wurf) oder Normal/Schwer.</p>
+      <div class="timerset"><label class="sw"><input type="checkbox" id="tmOn"> Timer an jeder Station</label><label class="sw" for="tmSec"><input type="number" id="tmSec" inputmode="numeric" min="5" max="600"> Sekunden</label><span class="mute" style="font-size:15px">Startet bei der ersten Eingabe, danach ist die Station gesperrt. Gilt nicht für Stoppuhr und Halten auf Zeit.</span></div>
       <div id="stRows"></div>
       <div class="row" style="margin-top:16px"><button class="p big" id="startRound">Neue Runde starten</button></div>
       <div id="startConfirm" class="msg err hidden">Die neue Runde ersetzt die bisherigen Ergebnisse auf diesem iPad. <button class="s p" id="startYes">Ja, neue Runde</button> <button class="s" id="startNo">Abbrechen</button></div>
@@ -246,7 +255,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
   </div>
 </section>
 </main>
-<footer><b>Version 8</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
+<footer><b>Version 9</b> · Ergebnisse kommen live am Haupt-iPad an. Ohne Internet klappt es per QR-Code. Runden werden nach drei Tagen gelöscht.</footer>
 
 <script src="firebase-config.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -259,15 +268,17 @@ const K='zirkel.v1.';
 const load=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
 const views=['start','join','team','station','send','teacher'];
-const show=v=>{if(v!=='station'&&typeof tick!=='undefined'){clearInterval(tick)}views.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));window.scrollTo(0,0)};
+const show=v=>{if(v!=='station'&&typeof tick!=='undefined'){clearInterval(tick);clearInterval(ttick)}views.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));window.scrollTo(0,0)};
 const msg=(el,text,ok)=>{$(el).innerHTML=text?`<div class="msg ${ok?'ok':'err'} pulse">${esc(text)}</div>`:''};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const keyOf=t=>t.trim().toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'')||'team';
 const newId=()=>{const a='ABCDEFGHJKLMNPRSTUVWXYZ';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
 const defSt=i=>({n:'',u:'',d:1,m:'num'});
-const MODES=[['num','Zahl eintippen'],['click','Klicker'],['cd','Klicker mit Countdown'],['watch','Stoppuhr (schnellste Zeit)'],['hold','Halten auf Zeit (längste Zeit)'],['hits','Treffer / Versuche'],['throw','Wurf-Treffer (0–3 Punkte)'],['level','Normal / Schwer']];
+const MODES=[['num','Zahl eintippen'],['click','Klicker'],['watch','Stoppuhr (schnellste Zeit)'],['hold','Halten auf Zeit (längste Zeit)'],['hits','Treffer / Versuche'],['throw','Wurf-Treffer (0–3 Punkte)'],['level','Normal / Schwer']];
 const MODE_LABEL=Object.fromEntries(MODES);
-const normSt=x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1,m:MODES.some(m=>m[0]===x.m)?x.m:'num',t:Math.min(600,Math.max(5,parseInt(x.t)||30))});
+const normSt=x=>({n:String(x.n||'').slice(0,40),u:String(x.u||'').slice(0,15),d:x.d===-1?-1:1,m:x.m==='cd'?'click':(MODES.some(m=>m[0]===x.m)?x.m:'num'),t:Math.min(600,Math.max(0,parseInt(x.t)||0))});
+const noTimer=m=>m==='watch'||m==='hold';
+const tOf=st=>noTimer(st.m)?0:(st.t||0);
 /* Wertung: welche Richtung ist besser, und welcher Zahlenwert steckt im gespeicherten Text */
 const dirOf=st=>st.m==='watch'?-1:(st.m==='num'?st.d:1);
 const LEVELS=['Nicht geschafft','Normal','Schwer'];
@@ -358,13 +369,26 @@ function renderStation(){
   $('stVal').value=S.v[i];$('prev').disabled=i===0;$('next').textContent=i===S.st.length-1?'Fertig ✓':'Weiter →';
   $('dots').innerHTML=S.st.map((_,j)=>`<button data-j="${j}" class="${S.v[j]!==''?'done':''} ${j===i?'cur':''}" aria-label="Station ${j+1}">${j+1}</button>`).join('');
   $('teamLine').textContent='Team: '+S.team;
-  arm=null;if(!isNum)drawWid();
+  arm=null;$('stVal').readOnly=locked();drawTimer();if(!isNum)drawWid();
 }
 const markDone=()=>{const d=$('dots').children[S.cur];if(d)d.classList.toggle('done',S.v[S.cur]!=='')};
 function setVal(v){S.v[S.cur]=v;S.sent=false;saveS();queueSync(1500);markDone()}
-$('stVal').oninput=e=>setVal(e.target.value.trim());
+$('stVal').oninput=e=>{if(!useTimer()){e.target.value=S.v[S.cur];e.target.readOnly=true;return}setVal(e.target.value.trim())};
 /* Widgets für Klicker, Countdown, Stoppuhr, Treffer, Stufe */
-let arm=null,tick=null,actx=null;
+let arm=null,tick=null,actx=null,ttick=null;
+/* Stations-Timer: startet bei der ersten Eingabe, sperrt nach Ablauf */
+function tLeft(){const st=S.st[S.cur],x=X();if(!tOf(st)||!x.end)return null;return x.end-Date.now()}
+function locked(){const l=tLeft();return l!==null&&l<=0}
+function useTimer(){const st=S.st[S.cur],x=X();if(!tOf(st))return true;if(!x.end){x.end=Date.now()+tOf(st)*1000;saveS();beep(150,880);drawTimer();return true}return Date.now()<x.end}
+function drawTimer(){const st=S.st[S.cur],x=X(),el=$('tmr');clearInterval(ttick);ttick=null;
+  if(!tOf(st)){el.classList.add('hidden');return}el.classList.remove('hidden');
+  const upd=()=>{const l=tLeft();
+    if(l===null){el.className='tmr';el.textContent='⏱ '+tOf(st)+' s · startet bei der ersten Eingabe'}
+    else if(l>0){el.className='tmr run';el.textContent='⏱ noch '+Math.ceil(l/1000)+' s'}
+    else{el.className='tmr over';el.textContent='Zeit um!';clearInterval(ttick);ttick=null;
+      if(!x.rang){x.rang=1;saveS();beep(700,660)}
+      $('stVal').readOnly=true;if(S.st[S.cur].m!=='num')drawWid()}};
+  upd();if(tLeft()===null||tLeft()>0)ttick=setInterval(upd,200)}
 const X=()=>{S.x=S.x||{};return S.x[S.cur]=S.x[S.cur]||{}};
 function beep(ms,f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f||880;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
 const resetBtn=lbl=>`<button class="s" data-a="reset">${arm==='reset'?'Wirklich zurücksetzen?':lbl||'Zurücksetzen'}</button>`;
@@ -373,30 +397,39 @@ function drawWid(){
   clearInterval(tick);tick=null;
   if(st.m==='click'){const n=parseInt(S.v[S.cur])||0;
     h=`<button class="clk" data-a="plus" aria-label="Klick zählen"><b>${n}</b><span>Nach jeder Wiederholung einmal tippen</span></button><div class="clkbar"><button class="s" data-a="minus">−1 (vertippt)</button>${resetBtn('Auf 0 setzen')}</div>`}
-  else if(st.m==='cd'){const n=parseInt(S.v[S.cur])||0;
-    if(!x.end){h=`<button class="clk go" data-a="cdstart"><small>${st.t} Sekunden</small><b>Start</b><span>Dann nach jeder Wiederholung tippen</span></button>`}
-    else if(now<x.end){h=`<button class="clk" data-a="plus" aria-label="Klick zählen"><small id="cdLeft">${Math.ceil((x.end-now)/1000)} s</small><b>${n}</b><span>Tippen!</span></button><div class="clkbar"><button class="s" data-a="minus">−1 (vertippt)</button></div>`;tick=setInterval(()=>{const l=x.end-Date.now();if(l<=0){beep(700,660);drawWid()}else{const e=$('cdLeft');if(e)e.textContent=Math.ceil(l/1000)+' s'}},200)}
-    else{h=`<div class="clk off" style="cursor:default"><small>Zeit um!</small><b>${n}</b><span>Wiederholungen</span></div><div class="clkbar">${resetBtn('Nochmal von vorn')}</div>`}}
-  else if(st.m==='watch'||st.m==='hold'){const run=!!x.t0,ms=(x.acc||0)+(run?now-x.t0:0);
+  else if(st.m==='watch'){const run=!!x.t0,ms=(x.acc||0)+(run?now-x.t0:0);
     h=`<button class="clk ${run?'stop':'go'}" data-a="sw"><b id="swT">${fmtSec(ms)}</b><span>${run?'Stopp':(ms?'Weiter laufen lassen':'Start')}</span></button><div class="clkbar">${run?'':resetBtn()}</div>`;
     if(run)tick=setInterval(()=>{const e=$('swT');if(e)e.textContent=fmtSec((x.acc||0)+Date.now()-x.t0)},50)}
+  else if(st.m==='hold'){const run=!!x.t0,ms=(x.acc||0)+(run?now-x.t0:0);
+    if(x.done&&!run)h=`<div class="clk off" style="cursor:default"><small>Gehalten</small><b>${fmtSec(ms)}</b><span>Sekunden</span></div><div class="clkbar">${resetBtn('Nochmal versuchen')}</div>`;
+    else{h=`<div class="clk hold ${run?'stop':'go'}" id="holdPad" role="button" tabindex="0" aria-label="Gedrückt halten"><b id="swT">${fmtSec(ms)}</b><span>${run?'Finger drauflassen!':'Finger auflegen und liegen lassen'}</span></div>`;
+      if(run)tick=setInterval(()=>{const e=$('swT');if(e)e.textContent=fmtSec((x.acc||0)+Date.now()-x.t0)},50)}}
   else if(st.m==='hits'){const hh=x.hh||[],t=hh.filter(Boolean).length;
     h=`<div class="two"><button class="clk go" data-a="hit"><b>Treffer</b><span>✓</span></button><button class="clk stop" data-a="miss"><b>Daneben</b><span>✗</span></button></div><div class="unit" style="font-size:34px;font-weight:800">${t} von ${hh.length}</div><div class="clkbar"><button class="s" data-a="undo"${hh.length?'':' disabled'}>Letzten rückgängig</button>${resetBtn()}</div>`}
   else if(st.m==='throw'){const th=x.th||[],sum=th.reduce((a,b)=>a+b,0);
     h=`<div class="four">${[0,1,2,3].map(k=>`<button class="clk ${k?'':'stop'}" data-a="th" data-k="${k}"><b>${k}</b><span>${k?(k===1?'Punkt':'Punkte'):'verfehlt'}</span></button>`).join('')}</div><div class="unit" style="font-size:34px;font-weight:800">${sum} Punkte</div><div class="unit">${th.length?esc(th.length+' Würfe: '+th.join(' · ')):'Nach jedem Wurf die Punkte antippen'}</div><div class="clkbar"><button class="s" data-a="thundo"${th.length?'':' disabled'}>Letzten Wurf rückgängig</button>${resetBtn()}</div>`}
   else if(st.m==='level'){h=`<div class="lv">${LEVELS.slice(1).concat(LEVELS[0]).map(l=>`<button data-a="lv" data-l="${l}" class="${S.v[S.cur]===l?'on':''}">${l}</button>`).join('')}</div>`}
   w.innerHTML=h;
+  if(locked())w.querySelectorAll('[data-a]').forEach(b=>{b.disabled=true;b.classList.add('off')});
 }
+/* Halten: Zeit läuft nur, solange der Finger aufliegt */
+function holdEnd(){const st=S.st[S.cur],x=X();if(st.m!=='hold'||!x.t0)return;x.acc=(x.acc||0)+Date.now()-x.t0;x.t0=null;x.done=true;setVal(fmtSec(x.acc));drawWid()}
+$('wid').addEventListener('pointerdown',e=>{const p=e.target.closest('#holdPad');if(!p)return;e.preventDefault();const x=X();if(x.t0||x.done)return;
+  try{p.setPointerCapture(e.pointerId)}catch(_){}x.t0=Date.now();x.acc=0;saveS();drawWid()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('wid').addEventListener(t,holdEnd));
+$('wid').addEventListener('contextmenu',e=>{if(e.target.closest('#holdPad'))e.preventDefault()});
+$('wid').addEventListener('keydown',e=>{if(e.target.id==='holdPad'&&(e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const x=X();if(!x.t0&&!x.done){x.t0=Date.now();x.acc=0;saveS();drawWid();$('holdPad').focus()}}});
+$('wid').addEventListener('keyup',e=>{if(e.target.id==='holdPad'&&(e.key===' '||e.key==='Enter'))holdEnd()});
 $('wid').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='plus'){e.preventDefault();act('plus');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)}});
 $('wid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='plus')return;act(b.dataset.a,b)});
 $('wid').addEventListener('keydown',e=>{const b=e.target.closest('[data-a=plus]');if(b&&(e.key===' '||e.key==='Enter')){e.preventDefault();act('plus')}});
 function act(a,b){const st=S.st[S.cur],x=X(),now=Date.now();
   if(a!=='reset')arm=null;
-  if(a==='plus'){if(st.m==='cd'&&!(x.end&&now<x.end))return;setVal(String((parseInt(S.v[S.cur])||0)+1))}
-  else if(a==='minus'){const n=Math.max(0,(parseInt(S.v[S.cur])||0)-1);setVal(n||st.m==='cd'?String(n):'')}
-  else if(a==='reset'){if(arm!=='reset'){arm='reset';drawWid();return}arm=null;S.x[S.cur]={};setVal('')}
-  else if(a==='cdstart'){beep(150,880);x.end=now+st.t*1000;setVal('0')}
+  if(a!=='reset'&&a!=='sw'&&!useTimer()){drawWid();return}
+  if(a==='plus'){setVal(String((parseInt(S.v[S.cur])||0)+1))}
+  else if(a==='minus'){const n=Math.max(0,(parseInt(S.v[S.cur])||0)-1);setVal(n?String(n):'')}
+  else if(a==='reset'){if(arm!=='reset'){arm='reset';drawWid();return}arm=null;S.x[S.cur]={};setVal('');$('stVal').readOnly=false;drawTimer()}
   else if(a==='sw'){if(x.t0){x.acc=(x.acc||0)+now-x.t0;x.t0=null;setVal(fmtSec(x.acc))}else{x.t0=now;saveS()}}
   else if(a==='hit'||a==='miss'||a==='undo'){x.hh=x.hh||[];if(a==='undo')x.hh.pop();else x.hh.push(a==='hit'?1:0);setVal(x.hh.length?x.hh.filter(Boolean).length+'/'+x.hh.length:'')}
   else if(a==='lv'){setVal(b.dataset.l)}
@@ -453,18 +486,21 @@ $('newTeamYes').onclick=()=>{const c={id:S.id,st:S.st};gotConfig(c)};
 /* ---------- TEACHER ---------- */
 let T=load('teacher',null)||{id:null,st:Array.from({length:6},defSt),res:{}};
 let draft=T.st.map(x=>({...x}));
+let TM=load('timer',{on:true,s:30});
+function drawTM(){$('tmOn').checked=!!TM.on;$('tmSec').value=TM.s;$('tmSec').disabled=!TM.on}
+$('tmOn').onchange=()=>{TM.on=$('tmOn').checked;save('timer',TM);drawTM()};
+$('tmSec').oninput=()=>{const v=parseInt($('tmSec').value);if(v>=5&&v<=600){TM.s=v;save('timer',TM)}};
 const saveT=()=>save('teacher',T);
 function tab(n){[['Res','res'],['Start','start'],['Setup','setup']].forEach(([a,b])=>{$('tab'+a).setAttribute('aria-pressed',String(b===n));$('t-'+b).classList.toggle('hidden',b!==n)});
   if(n==='start')renderStart();if(n==='setup')renderSetup();if(n==='res')renderRes()}
 $('tabRes').onclick=()=>tab('res');$('tabStart').onclick=()=>tab('start');$('tabSetup').onclick=()=>tab('setup');
 function renderSetup(){
-  $('nSt').textContent=draft.length;
+  $('nSt').textContent=draft.length;drawTM();
   $('stRows').innerHTML=draft.map((s,i)=>{const m=s.m||'num';
     const mid=m==='num'||m==='click'?`<input data-i="${i}" data-f="u" placeholder="Einheit, z. B. Wdh." value="${esc(s.u)}" maxlength="15" aria-label="Einheit Station ${i+1}">`
-      :m==='cd'?`<input data-i="${i}" data-f="t" type="number" inputmode="numeric" min="5" max="600" value="${esc(s.t||30)}" aria-label="Sekunden Station ${i+1}" title="Sekunden">`
       :`<span class="fix">${esc(unitOf({m,u:''})||'–')}</span>`;
     const dsel=m==='num'?`<select data-i="${i}" data-f="d" aria-label="Wertung Station ${i+1}"><option value="1"${s.d===1?' selected':''}>Mehr ist besser</option><option value="-1"${s.d===-1?' selected':''}>Weniger ist besser</option></select>`
-      :`<span class="fix">${m==='cd'?'Sekunden · ':''}${dirOf({m,d:s.d})===-1?'weniger ist besser':'mehr ist besser'}</span>`;
+      :`<span class="fix">${dirOf({m,d:s.d})===-1?'weniger ist besser':'mehr ist besser'}</span>`;
     return `<div class="st-row"><span class="n">${i+1}</span><input data-i="${i}" data-f="n" placeholder="Station ${i+1}" value="${esc(s.n)}" maxlength="40" aria-label="Name Station ${i+1}">${mid}<select data-i="${i}" data-f="m" aria-label="Bewertungsart Station ${i+1}">${MODES.map(([k,l])=>`<option value="${k}"${m===k?' selected':''}>${l}</option>`).join('')}</select>${dsel}</div>`}).join('');
 }
 $('stRows').oninput=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;const v=e.target.value;draft[+i][f]=f==='d'?+v:f==='t'?(parseInt(v)||30):v};
@@ -477,7 +513,7 @@ $('startYes').onclick=newRound;
 async function newRound(){
   $('startConfirm').classList.add('hidden');
   const old=T.id;
-  T={id:newId(),st:draft.map(s=>normSt({...s,n:s.n.trim(),u:(s.m==='num'||s.m==='click')?s.u.trim():''})),res:{}};saveT();tab('start');
+  T={id:newId(),st:draft.map(s=>normSt({...s,n:s.n.trim(),u:(s.m==='num'||s.m==='click')?s.u.trim():'',t:TM.on&&!noTimer(s.m)?TM.s:0})),res:{}};saveT();tab('start');
   await withDb();
   if(db){try{await db.setRound(T.id,T.st);$('liveErr').textContent=''}catch(e){console.warn(e);$('liveErr').textContent='Runde konnte nicht gespeichert werden: '+(e&&(e.code||e.message))}
     if(old){db.delRound(old).catch(()=>{})}}
@@ -488,7 +524,7 @@ function renderStart(){
   if(!T.id){$('codeTxt').textContent='–';$('startQr').innerHTML='<p style="color:#0d1530;padding:20px">Noch keine Runde. Richte zuerst die Stationen ein.</p>';$('stList').innerHTML='';$('roundInfo').textContent='';return}
   qrSvg($('startQr'),joinUrl());
   $('codeTxt').textContent=T.id+'-'+T.st.length;$('roundInfo').textContent=`${T.st.length} Stationen. Beim Abtippen erscheinen die Stationsnamen nur mit Live-Verbindung.`;
-  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}${s.m&&s.m!=='num'?` <span class="mute">· ${esc(MODE_LABEL[s.m])}${s.m==='cd'?' '+s.t+' s':''}</span>`:''}</li>`).join('');
+  $('stList').innerHTML=T.st.map((s,i)=>`<li>${esc(stLabel(s,i))}${s.u?` <span class="mute">(${esc(s.u)})</span>`:''}${s.m&&s.m!=='num'?` <span class="mute">· ${esc(MODE_LABEL[s.m])}</span>`:''}${tOf(s)?` <span class="mute">· Timer ${s.t} s</span>`:''}</li>`).join('');
 }
 function addResult(t,v,quiet){
   t=String(t||'').slice(0,30).trim();if(!t)return false;
