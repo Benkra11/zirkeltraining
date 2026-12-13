@@ -2,7 +2,7 @@
    Jede Spielart (game-*.js) meldet sich mit Z.register({...}) an. */
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[]};
-const VERSION='Spiele 5';
+const VERSION='Spiele 6';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -104,6 +104,13 @@ function seedItems(){const out=[];
   if(Array.isArray(old))old.forEach(c=>out.push({type:'quiz',name:c.name,d:{qs:c.qs}}));
   Z.ORDER.forEach(t=>(Z.GAMES[t].samples||[]).forEach(s=>{if(!out.some(o=>o.type===t&&o.name===s.name))out.push({type:t,name:s.name,d:JSON.parse(JSON.stringify(s.d))})}));
   return out}
+/* Beispiele, die nach dem Anlegen einer Sammlung dazukamen, einmal ergänzen */
+const LATE=[['quiz','Großer Fragenpool']];
+function addLate(){if(!lib||!lib.key)return;const done=load('late.'+lib.key,[]);let ch=false;
+  LATE.forEach(([t,name])=>{if(done.includes(name))return;done.push(name);ch=true;
+    if(lib.items.some(i=>i.type===t&&i.name===name))return;
+    const s=(Z.GAMES[t].samples||[]).find(x=>x&&x.name===name);if(s)Z.addItem(t,name,JSON.parse(JSON.stringify(s.d)))});
+  if(ch)save('late.'+lib.key,done)}
 
 /* ---------- LEHRER ---------- */
 const T=Z.T={where:''};
@@ -124,16 +131,16 @@ acts.login=async()=>{const pin=app.querySelector('#pin').value;if(pin.length<6){
   setMsg('#m','Prüfe Kennwort …',true);
   try{const key=await pinKey(pin);if(!await dbReady){setMsg('#m',fbErr);return}
     const items=await fetchLib(key);
-    if(items.length){lib={key,items};saveLib();T.home();return}
+    if(items.length){lib={key,items};saveLib();addLate();T.home();return}
     pendingKey=key;app.querySelector('#m').innerHTML=`<div class="msg ok">Zu diesem Kennwort gibt es noch keine Spiele.</div>
       <div class="row" style="margin-top:12px"><button class="go" data-act="newLib">Neue Sammlung anlegen</button><button data-act="relogin">Kennwort nochmal eingeben</button></div>`}
   catch(e){setMsg('#m',errText(e))}};
 acts.relogin=()=>T.login();
 acts.newLib=async(d,b)=>{if(!pendingKey)return;b.disabled=true;lib={key:pendingKey,items:[]};
-  seedItems().forEach(s=>Z.addItem(s.type,s.name,s.d));saveLib();T.home('Sammlung angelegt. Beispiele sind schon drin.')};
+  seedItems().forEach(s=>Z.addItem(s.type,s.name,s.d));save('late.'+lib.key,LATE.map(x=>x[1]));saveLib();T.home('Sammlung angelegt. Beispiele sind schon drin.')};
 acts.logout=(d,b)=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Wirklich abmelden?';return}lib=null;saveLib();T.login('Abgemeldet. Ihre Spiele bleiben in Firebase gespeichert.')};
 
-T.home=(note)=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='home';const run=G&&G.ph!=='end'&&G.id;
+T.home=(note)=>{Z.stop();if(!lib||!lib.key)return T.login();addLate();T.where='home';const run=G&&G.ph!=='end'&&G.id;
   const COLS=['var(--c1)','var(--c4)','var(--c2)','var(--c3)'];
   page(`<div class="top"><h2>Spielesammlung</h2><span class="pill">👩‍🏫 Lehrer-iPad</span></div>
   ${run?`<div class="card row" style="background:#ffcf3326;margin-bottom:18px"><div class="grow"><h3>Laufende Runde ${esc(G.id)}</h3><span class="mute">${esc(G.name)}</span></div><button class="gold" data-act="resume">Fortsetzen</button></div>`:''}
@@ -167,9 +174,12 @@ acts.dupItem=d=>{const it=Z.item(d.id);const n=Z.addItem(it.type,it.name+' (Kopi
 Z.editMsg=t=>{const b=app.querySelector('#editMsg')||app.querySelector('#m');if(b){b.innerHTML=msg(t);b.scrollIntoView({block:'center'})}};
 
 /* ---------- Runde ---------- */
-acts.startGame=async d=>{const it=Z.item(d.id);if(!it)return;const g=Z.GAMES[it.type];
+acts.startGame=d=>{const it=Z.item(d.id);if(!it)return;const g=Z.GAMES[it.type];
+  if(g.setup&&g.setup(it))return;Z.beginGame(it,it.d)};
+/* data: Spieldaten (bei Rubrikenwahl nur die gewählten Fragen) */
+Z.beginGame=async(it,data)=>{const g=Z.GAMES[it.type];
   if(!await dbReady){Z.editMsg(fbErr);return}
-  const id=newCode();const r=await g.prepare(it.d,id);
+  const id=newCode();const r=await g.prepare(data,id);
   if(r.errs&&r.errs.length){Z.editMsg(r.errs.slice(0,3).join(' '));return}
   const old=G&&G.id;
   const ng={id,type:it.type,itemId:it.id,name:it.name,d:r.d,n:-1,ph:'lobby',tot:{},last:{},prev:{},stMs:0,t0:0,view:''};

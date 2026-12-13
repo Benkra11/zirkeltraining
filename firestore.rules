@@ -94,7 +94,7 @@ service cloud.firestore {
         && freshExpiry(d);
     }
     function validAnswer(d) {
-      return d.keys().hasOnly(['t', 'e', 'n', 'a', 'ms', 'v', 'done', 'st', 'h', 'at', 'exp'])
+      return d.keys().hasOnly(['t', 'e', 'n', 'a', 'ms', 'v', 'done', 'st', 'h', 'w', 'num', 'pos', 'at', 'exp'])
         && d.t is string && d.t.size() >= 1 && d.t.size() <= 30
         && d.e is string && d.e.size() <= 8
         && d.n is int && d.n >= -1 && d.n < 100
@@ -104,6 +104,10 @@ service cloud.firestore {
         // v: Antworten bei Stadt-Land-Fluss
         && (!('v' in d) || (d.v is list && d.v.size() <= 10))
         && (!('done' in d) || d.done is bool)
+        // w: Wort (Konsonanten-Chaos), num: Schätzwert, pos: [Breite, Länge] (Ortung)
+        && (!('w' in d) || (d.w is string && d.w.size() <= 80))
+        && (!('num' in d) || d.num is number)
+        && (!('pos' in d) || (d.pos is list && d.pos.size() == 2))
         // st: gelöste Rätsel, h: benutzte Tipps (Escape-Room)
         && (!('st' in d) || (d.st is int && d.st >= 0 && d.st <= 30))
         && (!('h' in d) || (d.h is int && d.h >= 0 && d.h <= 30))
@@ -114,7 +118,9 @@ service cloud.firestore {
       let q = get(/databases/$(database)/documents/quiz/$(rid)).data;
       let g = q.get('g', 'quiz');
       return q.ph == 'q' && (
-        (g == 'quiz' && d.n > o.n && d.n == q.n && d.a >= 0 && d.a < q.qa.size()
+        (g == 'quiz' && d.n > o.n && d.n == q.n
+          // Farbfelder nur bei Auswahlfragen; Wort/Schätzwert/Ort brauchen keins
+          && (q.get('x', {}).get('t', 'mc') in ['mc', 'pic'] ? (d.a >= 0 && d.a < q.qa.size()) : true)
           && request.time <= q.st + duration.value(q.s + 8, 's'))
         // Stadt-Land-Fluss: nur zur laufenden Runde, bis kurz nach Ablauf
         || (g == 'slf' && d.n == q.n && d.n >= o.n

@@ -21,9 +21,44 @@ Quizfragen aus der früheren Version werden beim ersten Anmelden übernommen.
 ## Rubriken
 
 ### 🏆 Quiz
-Fragen mit 2 bis 4 Antworten. Richtig und sofort = 1000 Punkte, richtig kurz vor Schluss = 500, falsch = 0.
-Die Zeit zählt ab dem Moment, in dem die Felder auf dem jeweiligen Team-iPad erscheinen.
-Fragen lassen sich auch als Text einfügen: `?` vor die Frage, `*` vor die richtige, `-` vor falsche Antworten.
+Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Start wählen Sie die Rubriken aus, die Anzahl der Fragen und ob gemischt wird. So lassen sich alle Fragearten in einer Runde mischen.
+
+| Frageart | Was die Teams tun | Punkte |
+|---|---|---|
+| 🔤 Multiple Choice | eines von 2–4 Farbfeldern antippen (optional mit Flagge oder Emoji-Bild) | richtig und sofort 1000, kurz vor Schluss 500 |
+| 🖼️ Bilderrätsel | Bild wird langsam scharf (verpixelt) oder herausgezoomt, Antwort per Farbfeld | wie oben |
+| 🔡 Konsonanten-Chaos | nur die Vokale sind zu sehen, ganzen Begriff eintippen | richtig: 1000 bis 500 nach Tempo |
+| 📏 Schätzfrage | Zahl eintippen | nächster Wert 1000, zweiter 700, dritter 500, sonst 300 |
+| 📍 Ortung | Pin auf die Weltkarte setzen | wie Schätzfrage, nach Entfernung in km |
+
+Die Zeit zählt ab dem Moment, in dem die Frage auf dem jeweiligen Team-iPad erscheint.
+Die Sammlung **„Großer Fragenpool“** enthält 220 Fragen: je 20 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen und Ortung. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
+
+**Als Text einfügen** (Knopf „Als Text“ im Editor), Fragen durch Leerzeilen trennen:
+
+```
+? Wie hoch ist die Zugspitze?
+Rubrik: Schätzfragen
+Typ: Schätzfrage
+= 2962 m
+
+? Sportart
+Typ: Konsonanten-Chaos
+~ Fußball
+
+? Wo liegt der Eiffelturm?
+Typ: Ortung
+@ 48.8584, 2.2945
+
+? Zu welchem Land gehört diese Flagge?
+Rubrik: Flaggen
+Bild: flag:fr
+- Italien
+* Frankreich
+Zeit: 15
+```
+
+`*` = richtige, `-` = falsche Antwort. `~` = Lösung (weitere `~`-Zeilen = auch richtig). `Bild:` ein Emoji oder `flag:` mit Ländercode (de fr it jp at ch pl nl be ie se fi dk no ua es gr tr cz br). `Effekt: verpixelt` oder `Effekt: hineingezoomt` für Bilderrätsel. Ortskoordinaten finden Sie z. B. in Wikipedia, oder Sie tippen im Editor auf „Auf der Karte wählen“.
 
 ### 🔐 Escape-Room
 Die Teams lösen Rätsel nacheinander; jede richtige Lösung öffnet das nächste Schloss. Rätselarten:
