@@ -8,12 +8,16 @@ const DEF_LETTERS='ABCDEFGHIJKLMNOPRSTUVWZ';
 const SAMPLES=[
   {name:'Klassiker',d:{cats:['Stadt','Land','Fluss','Name','Tier','Beruf'],secs:120,rounds:3,letters:DEF_LETTERS,stop:true}},
   {name:'Sport-Edition',d:{cats:['Sportart','Sportler/in','Land','Tier','Essen','Körperteil'],secs:120,rounds:3,letters:DEF_LETTERS,stop:true}}];
+const SUGG=['Stadt','Land','Fluss','Name','Tier','Beruf','Pflanze','Obst','Gemüse','Essen','Getränk','Sportart','Sportler/in','Körperteil','Farbe','Kleidungsstück','Musikinstrument','Fahrzeug','Hobby','Schulfach','Marke','Film/Serie','Videospiel','Promi','Superheld/in','Spielzeug','Gegenstand im Klassenzimmer','Verb','Adjektiv','Mathebegriff','Computerbegriff','Berg','Insel','Hauptstadt'];
+const MAXC=10;
 const first=s=>{const n=norm(String(s||'').trim().replace(/^(der|die|das)\s+/i,''));return n.charAt(0)};
 
 /* ---------- Editor ---------- */
 let E=null;
 function editor(it){E=it;const d=it.d;Z.page(`${Z.editHead(it)}
-  <label style="margin-top:14px">Kategorien, eine pro Zeile (2 bis 10)</label><textarea data-sf="cats" rows="7" maxlength="400">${esc(d.cats.join('\n'))}</textarea>
+  <label style="margin-top:14px">Rubriken dieses Spiels (2 bis ${MAXC}) · antippen zum Entfernen</label><div id="catSel">${catSel(d)}</div>
+  <label style="margin-top:14px">Vorschläge · antippen zum Hinzufügen</label><div class="chips" id="catSug">${catSug(d)}</div>
+  <div class="row" style="margin-top:10px"><input id="catNew" maxlength="30" placeholder="Eigene Rubrik, z. B. Fußballverein" class="grow"><button class="violet" data-act="sCatAdd">+ Hinzufügen</button></div>
   <div class="row" style="margin-top:14px;gap:18px">
     <label class="radio" style="font-size:16px">⏱ Zeit pro Buchstabe <select data-sf="secs" style="min-height:44px;width:auto">${SECS.map(s=>`<option value="${s}"${s===d.secs?' selected':''}>${s>=60&&s%60===0?s/60+' Min':s+' s'}</option>`).join('')}</select></label>
     <label class="radio" style="font-size:16px">Runden <select data-sf="rounds" style="min-height:44px;width:auto">${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}"${n===d.rounds?' selected':''}>${n}</option>`).join('')}</select></label></div>
@@ -21,9 +25,16 @@ function editor(it){E=it;const d=it.d;Z.page(`${Z.editHead(it)}
   <label class="check" style="margin-top:14px"><input type="checkbox" data-sf="stop"${d.stop?' checked':''}> Ein Team darf „STOPP“ rufen, dann haben alle noch ${STOP_LEFT} Sekunden</label>
   <p class="mute" style="font-size:15px;margin-top:14px">Wertung: 20 Punkte, wenn nur ein Team in der Kategorie etwas Gültiges hat · 10 Punkte für eine eigene Antwort · 5 Punkte, wenn ein anderes Team dasselbe hat · 0 für leer oder ungültig.</p>
   ${Z.editFoot(it)}`)}
+function catSel(d){return `<div class="chips">${d.cats.map((c,i)=>`<button class="chip done" data-act="sCatDel" data-i="${i}" style="min-height:44px">${esc(c)} ✕</button>`).join('')||'<span class="mute">Noch keine Rubrik gewählt.</span>'}</div>`}
+function catSug(d){return SUGG.filter(c=>!d.cats.includes(c)).map(c=>`<button class="chip" data-act="sCatSug" data-c="${esc(c)}" style="min-height:44px">+ ${esc(c)}</button>`).join('')}
+function catRedraw(){app.querySelector('#catSel').innerHTML=catSel(E.d);app.querySelector('#catSug').innerHTML=catSug(E.d);Z.saveItem(E)}
+function catAdd(c){c=String(c||'').trim().slice(0,30);if(!c||E.d.cats.includes(c))return;if(E.d.cats.length>=MAXC){Z.editMsg('Höchstens '+MAXC+' Rubriken.');return}E.d.cats.push(c);catRedraw()}
+acts.sCatSug=d=>catAdd(d.c);
+acts.sCatDel=d=>{E.d.cats.splice(+d.i,1);catRedraw()};
+acts.sCatAdd=()=>{const i=app.querySelector('#catNew');catAdd(i.value);i.value='';i.focus()};
+app.addEventListener('keydown',e=>{if(e.target.id==='catNew'&&e.key==='Enter'){e.preventDefault();acts.sCatAdd()}});
 const onEdit=e=>{const el=e.target,f=el.dataset.sf;if(!f||!E||Z.T.where!=='edit')return;
-  if(f==='cats')E.d.cats=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,10).map(x=>x.slice(0,30));
-  else if(f==='secs'||f==='rounds')E.d[f]=+el.value;else if(f==='stop')E.d.stop=el.checked;
+  if(f==='secs'||f==='rounds')E.d[f]=+el.value;else if(f==='stop')E.d.stop=el.checked;
   else if(f==='letters')E.d.letters=el.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g,'');
   Z.saveItem(E)};
 app.addEventListener('input',onEdit);app.addEventListener('change',onEdit);
