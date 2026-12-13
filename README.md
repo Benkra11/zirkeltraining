@@ -4,6 +4,7 @@ Web-App für Zirkeltraining im Sportunterricht: Team-iPads tragen Werte pro Stat
 
 - **Einrichtung und Bedienung:** siehe [ANLEITUNG.md](ANLEITUNG.md)
 - `index.html` – die App
+- `quiz/` – **Live-Quiz** mit Team-Rangliste ([Anleitung](quiz/ANLEITUNG.md)), Adresse https://benkra11.github.io/zirkeltraining/quiz/
 - `firebase-config.js` – hier kommt die Firebase-Konfiguration hinein
-- `firestore.rules` – Sicherheitsregeln für Firestore
+- `firestore.rules` – Sicherheitsregeln für Firestore (Zirkeltraining und Quiz)
 - `lib/` – QR-Code-Erzeugung ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT) und QR-Scanner ([jsQR](https://github.com/cozmo/jsQR), Apache-2.0)
