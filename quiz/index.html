@@ -57,7 +57,7 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 .tile.c1{background:var(--c1)}.tile.c2{background:var(--c2)}.tile.c3{background:var(--c3);color:#2a1a00}.tile.c4{background:var(--c4)}
 .tile.dim{opacity:.25}.tile.right{outline:6px solid #fff;outline-offset:-6px}
 .tile .cnt{position:absolute;right:14px;bottom:12px;font-size:20px;background:#0003;border-radius:99px;padding:2px 12px}
-.tiles.small .tile{min-height:90px;font-size:clamp(28px,4.2vw,52px)}
+.tiles.small .tile{min-height:120px;font-size:clamp(40px,7vw,96px)}
 .q{font:700 clamp(26px,4.4vw,44px)/1.15 Fredoka;text-align:center;margin:4px 0 20px}
 
 /* Countdown-Ring */
@@ -118,7 +118,7 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 <script src="../lib/qrcode.js"></script>
 <script>
 (()=>{
-const VERSION='Quiz 2';
+const VERSION='Quiz 3';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -415,7 +415,6 @@ S.draw=()=>{if(role!=='student'||!St)return;clearInterval(tick);
     St.seen=St.seen||{};if(!St.seen[n]){St.seen[n]=Date.now();saveSt()}
     const end=St.seen[n]+R.s*1000;
     page(`<div style="display:flex;flex-direction:column;flex:1;padding-bottom:16px"><div class="top"><span class="pill">${esc(St.e)} ${esc(St.t)}</span><div class="ring" id="ring"><b id="rs">${R.s}</b></div><span class="pill">${n+1} / ${R.tot}</span></div>
-      <div class="q">${esc(R.qt)}</div>
       <div class="tiles">${R.qa.map((a,j)=>`<button class="tile ${COL[j][0]}" data-act="answer" data-j="${j}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</button>`).join('')}</div>
       <div id="live"></div></div>`,{foot:false});
     const upd=()=>{const left=end-Date.now(),r=app.querySelector('#ring');if(!r)return clearInterval(tick);r.style.setProperty('--p',Math.max(0,left/(R.s*1000)));
