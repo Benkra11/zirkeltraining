@@ -21,7 +21,7 @@ service cloud.firestore {
       }
     }
 
-    // ---------- Live-Quiz (Ordner quiz/) ----------
+    // ---------- Spielesammlung (Ordner quiz/): Quiz, Escape-Room, Stadt-Land-Fluss ----------
     // Gleiches Prinzip: lesen nur mit dem 6-Buchstaben-Code, kein Auflisten.
     match /quiz/{rid} {
       allow get: if validId(rid);
@@ -31,19 +31,29 @@ service cloud.firestore {
 
       match /teams/{tid} {
         allow read: if validId(rid);
-        // Beitreten (n = -1) oder Antwort zur laufenden Frage
+        // Beitreten (n = -1, noch nichts gelöst)
         allow create: if validId(rid) && tid.size() <= 40
           && validAnswer(request.resource.data)
           && exists(/databases/$(database)/documents/quiz/$(rid))
-          && (request.resource.data.n == -1 || answerInTime(rid, request.resource.data));
-        // Pro Frage nur eine Antwort, Teamname bleibt gleich
+          && request.resource.data.n == -1
+          && request.resource.data.get('st', 0) == 0
+          && request.resource.data.get('h', 0) == 0;
+        // Spielzug: nur während eine Frage/Runde läuft, Teamname bleibt gleich
         allow update: if validId(rid)
           && validAnswer(request.resource.data)
           && request.resource.data.t == resource.data.t
-          && request.resource.data.n > resource.data.n
-          && answerInTime(rid, request.resource.data);
+          && moveOk(rid, request.resource.data, resource.data);
         allow delete: if validId(rid);
       }
+    }
+
+    // Gespeicherte Spiele der Lehrkraft. Der Pfad ist aus dem Lehrer-Kennwort
+    // abgeleitet (64 Hex-Zeichen); ohne Kennwort findet niemand die Spiele.
+    match /lib/{key}/games/{gid} {
+      allow read: if key.matches('^[0-9a-f]{64}$');
+      allow create, update: if key.matches('^[0-9a-f]{64}$') && gid.size() <= 40
+        && validGame(request.resource.data);
+      allow delete: if key.matches('^[0-9a-f]{64}$');
     }
 
     function validId(rid) {
@@ -66,36 +76,61 @@ service cloud.firestore {
         && freshExpiry(d);
     }
     function validQuiz(d) {
-      return d.keys().hasOnly(['ph', 'n', 'tot', 'qt', 'qa', 's', 'st', 'r', 'sc', 'at', 'exp'])
+      return d.keys().hasOnly(['g', 'ph', 'n', 'tot', 'qt', 'qa', 's', 'st', 'r', 'sc', 'x', 'at', 'exp'])
+        && d.get('g', 'quiz') in ['quiz', 'esc', 'slf']
         && d.ph in ['lobby', 'q', 'rev', 'end']
         && d.n is int && d.n >= -1 && d.n < 100
         && d.tot is int && d.tot >= 1 && d.tot <= 100
         && d.qt is string && d.qt.size() <= 240
         && d.qa is list && d.qa.size() <= 4
-        && d.s is int && d.s >= 5 && d.s <= 120
+        && d.s is int && d.s >= 5 && d.s <= 3600
         && d.r is int && d.r >= -1 && d.r <= 3
         && d.sc is map && d.sc.size() <= 40
+        && (!('x' in d) || (d.x is map && d.x.size() <= 10))
         && d.st is timestamp
-        // Startzeit einer Frage = Serverzeit, damit niemand Zeit gewinnt
+        // Startzeit einer Frage/Runde = Serverzeit, damit niemand Zeit gewinnt
         && (d.ph != 'q' || d.st == request.time
             || (resource != null && resource.data.n == d.n && resource.data.st == d.st))
         && freshExpiry(d);
     }
     function validAnswer(d) {
-      return d.keys().hasOnly(['t', 'e', 'n', 'a', 'ms', 'at', 'exp'])
-        // ms: Antwortzeit ab Anzeige auf dem Team-iPad
-        && (!('ms' in d) || (d.ms is int && d.ms >= 0 && d.ms <= 130000))
+      return d.keys().hasOnly(['t', 'e', 'n', 'a', 'ms', 'v', 'done', 'st', 'h', 'at', 'exp'])
         && d.t is string && d.t.size() >= 1 && d.t.size() <= 30
         && d.e is string && d.e.size() <= 8
         && d.n is int && d.n >= -1 && d.n < 100
         && d.a is int && d.a >= -1 && d.a <= 3
+        // ms: Antwortzeit ab Anzeige auf dem Team-iPad (Quiz)
+        && (!('ms' in d) || (d.ms is int && d.ms >= 0 && d.ms <= 130000))
+        // v: Antworten bei Stadt-Land-Fluss
+        && (!('v' in d) || (d.v is list && d.v.size() <= 10))
+        && (!('done' in d) || d.done is bool)
+        // st: gelöste Rätsel, h: benutzte Tipps (Escape-Room)
+        && (!('st' in d) || (d.st is int && d.st >= 0 && d.st <= 30))
+        && (!('h' in d) || (d.h is int && d.h >= 0 && d.h <= 30))
         && d.at == request.time
         && freshExpiry(d);
     }
-    function answerInTime(rid, d) {
+    function moveOk(rid, d, o) {
       let q = get(/databases/$(database)/documents/quiz/$(rid)).data;
-      return q.ph == 'q' && d.n == q.n && d.a >= 0 && d.a < q.qa.size()
-        && request.time <= q.st + duration.value(q.s + 8, 's');
+      let g = q.get('g', 'quiz');
+      return q.ph == 'q' && (
+        (g == 'quiz' && d.n > o.n && d.n == q.n && d.a >= 0 && d.a < q.qa.size()
+          && request.time <= q.st + duration.value(q.s + 8, 's'))
+        // Stadt-Land-Fluss: nur zur laufenden Runde, bis kurz nach Ablauf
+        || (g == 'slf' && d.n == q.n && d.n >= o.n
+          && request.time <= q.st + duration.value(q.s + 5, 's'))
+        // Escape-Room: höchstens ein Rätsel weiter, Tipps nur mehr werden
+        || (g == 'esc' && d.get('st', 0) >= o.get('st', 0) && d.get('st', 0) <= o.get('st', 0) + 1
+          && d.get('h', 0) >= o.get('h', 0)
+          && request.time <= q.st + duration.value(q.s + 5, 's'))
+      );
+    }
+    function validGame(d) {
+      return d.keys().hasOnly(['type', 'name', 'data', 'at'])
+        && d.type in ['quiz', 'esc', 'slf']
+        && d.name is string && d.name.size() <= 80
+        && d.data is string && d.data.size() <= 300000
+        && d.at is timestamp;
     }
   }
 }
