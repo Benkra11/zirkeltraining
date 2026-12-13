@@ -1,7 +1,7 @@
 /* Spielart Quiz mit fünf Fragearten:
    mc  = Multiple Choice (optional mit Bild, z. B. Flagge)
    pic = Bilderrätsel (Bild verpixelt oder hineingezoomt, dann 4 Antworten)
-   vow = Konsonanten-Chaos (nur Vokale sichtbar, Begriff eintippen)
+   vow = Konsonanten-Chaos (nur Konsonanten sichtbar, Begriff eintippen)
    est = Schätzfrage (Zahl eintippen, nächster Wert gewinnt)
    map = Ortung (Pin auf der Weltkarte, kürzeste Entfernung gewinnt) */
 (()=>{
@@ -21,9 +21,9 @@ const RANKPTS=[1000,700,500];const RESTPTS=300;
 const isMC=t=>!t||t==='mc'||t==='pic';
 const tOf=q=>q.t||'mc';
 const VOW='aeiouäöüAEIOUÄÖÜ';
-const pattern=s=>Array.from(String(s||'')).map(ch=>/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?ch.toUpperCase():'_'):ch).join('');
-const patHtml=(p,full)=>`<div class="pat">${String(p).split(' ').map(w=>`<span class="word">${Array.from(w).map((ch,i)=>ch==='_'?`<span class="ch gap">${full?esc(Array.from(full.split(' ').join(''))[0]):''}</span>`:/[A-ZÄÖÜ]/.test(ch)?`<span class="ch">${esc(ch)}</span>`:`<span class="ch pun">${esc(ch)}</span>`).join('')}</span>`).join('')}</div>`;
-const fullHtml=s=>`<div class="pat">${String(s).split(' ').map(w=>`<span class="word">${Array.from(w).map(ch=>`<span class="ch${/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?'':' con'):' pun'}">${esc(ch.toUpperCase())}</span>`).join('')}</span>`).join('')}</div>`;
+const pattern=s=>Array.from(String(s||'')).map(ch=>/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?'_':(ch==='ß'?'ß':ch.toUpperCase())):ch).join('');
+const patHtml=(p,full)=>`<div class="pat">${String(p).split(' ').map(w=>`<span class="word">${Array.from(w).map((ch,i)=>ch==='_'?`<span class="ch gap">${full?esc(Array.from(full.split(' ').join(''))[0]):''}</span>`:/[A-ZÄÖÜß]/.test(ch)?`<span class="ch">${esc(ch)}</span>`:`<span class="ch pun">${esc(ch)}</span>`).join('')}</span>`).join('')}</div>`;
+const fullHtml=s=>`<div class="pat">${String(s).split(' ').map(w=>`<span class="word">${Array.from(w).map(ch=>`<span class="ch${/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?' con':''):' pun'}">${esc(ch==='ß'?'ß':ch.toUpperCase())}</span>`).join('')}</span>`).join('')}</div>`;
 const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:null};
 const fmtNum=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:3});
 const blankQ=t=>{t=t||'mc';const b={t,cat:'',q:'',s:DEF_S[t]};
@@ -223,7 +223,7 @@ function tDraw(G){stopPic();stopPic=()=>{};const q=qs(G)[G.n],t=tOf(q),teams=Z.t
       ${isMC(t)?`<div class="tiles small"${q.img?' style="min-height:220px"':''}>${q.a.map((a,j)=>`<div class="tile ${COL[j][0]}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</div>`).join('')}</div>`:''}
       ${t==='map'?`<div class="center" style="font-size:24px;margin:10px 0">📍 Setzt auf eurem iPad einen Pin auf die Weltkarte!</div><div class="mapstatic" id="mapq"></div>`:''}
       ${t==='est'?`<div class="center" style="font-size:24px;margin:10px 0">🤔 Schätzt und tippt eure Zahl ein. Der nächste Wert gewinnt!</div>`:''}
-      ${t==='vow'?`<div class="center mute" style="font-size:20px;margin:10px 0">Nur die Vokale sind zu sehen. Tippt den ganzen Begriff ein!</div>`:''}
+      ${t==='vow'?`<div class="center mute" style="font-size:20px;margin:10px 0">Nur die Konsonanten sind zu sehen. Tippt den ganzen Begriff ein!</div>`:''}
       <div class="chips" id="chips" style="margin-top:18px"></div><div id="live"></div>
       <div class="row" style="margin-top:18px"><span class="grow mute">${t==='est'||t==='map'?'Nächster Tipp: 1000 · zweiter 700 · dritter 500 · sonst 300':'Schnell sein lohnt sich: bis zu 1000 Punkte'}</span><button class="gold" data-act="qReveal">Jetzt auflösen</button></div></div>`,{foot:false});
       const pic=app.querySelector('#pic');if(pic)stopPic=Z.picture(pic,q.img,q.fx,()=>(Date.now()-G.t0)/(q.s*1000*0.75),G.n+1);

@@ -27,7 +27,7 @@ Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Sta
 |---|---|---|
 | 🔤 Multiple Choice | eines von 2–4 Farbfeldern antippen (optional mit Flagge oder Emoji-Bild) | richtig und sofort 1000, kurz vor Schluss 500 |
 | 🖼️ Bilderrätsel | Bild wird langsam scharf (verpixelt) oder herausgezoomt, Antwort per Farbfeld | wie oben |
-| 🔡 Konsonanten-Chaos | nur die Vokale sind zu sehen, ganzen Begriff eintippen | richtig: 1000 bis 500 nach Tempo |
+| 🔡 Konsonanten-Chaos | nur die Konsonanten sind zu sehen, die Vokale fehlen, ganzen Begriff eintippen | richtig: 1000 bis 500 nach Tempo |
 | 📏 Schätzfrage | Zahl eintippen | nächster Wert 1000, zweiter 700, dritter 500, sonst 300 |
 | 📍 Ortung | Pin auf die Weltkarte setzen | wie Schätzfrage, nach Entfernung in km |
 
