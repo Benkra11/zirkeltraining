@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live-Quiz</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#120c28">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c28;--bg2:#3b1f8f;--card:#ffffff12;--card2:#ffffff1f;--ink:#fff;--mute:#c9c2ea;
+--c1:#ff4d6d;--c2:#2ec4b6;--c3:#ffb703;--c4:#7b61ff;--gold:#ffcf33;--ok:#5dffa0;--bad:#ff6b81}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 30% 0,var(--bg2),var(--bg) 70%) fixed;background-color:var(--bg);color:var(--ink);
+  font:18px/1.4 Fredoka,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+#app{min-height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px 0}
+.wrap{width:100%;max-width:1100px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}
+h1{font-size:clamp(34px,6vw,54px)}h2{font-size:clamp(26px,4vw,38px)}h3{font-size:22px}
+p{margin:.4em 0}
+.mute{color:var(--mute)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 16px;flex-wrap:wrap}
+.pill{background:#ffffff1a;border-radius:99px;padding:6px 16px;font-weight:600;white-space:nowrap}
+button,.btn{font:inherit;font-weight:600;color:#fff;background:var(--card2);border:0;border-radius:16px;min-height:52px;padding:10px 20px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 5px 0 #0004;transition:transform .06s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0004}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--c2)}button.gold{background:var(--gold);color:#2a1a00}button.red{background:var(--c1)}button.violet{background:var(--c4)}
+button.big{min-height:72px;font-size:24px;padding:12px 30px;border-radius:20px}
+button.s{min-height:42px;padding:6px 14px;font-size:16px;border-radius:12px}
+button.ghost{background:transparent;box-shadow:none;color:var(--mute);text-decoration:underline}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{font:inherit;color:#fff;background:#0d0820aa;border:2px solid #ffffff2e;border-radius:14px;padding:10px 14px;min-height:52px;width:100%}
+textarea{resize:vertical;line-height:1.35}
+select option{color:#000}
+label{font-weight:600;color:var(--mute);font-size:15px;display:block;margin-bottom:4px}
+.card{background:var(--card);border-radius:22px;padding:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.stack>*+*{margin-top:14px}
+.center{text-align:center}
+.hidden{display:none!important}
+.msg{padding:12px 16px;border-radius:14px;margin-top:12px;font-weight:600}
+.msg.err{background:#ff4d6d33;color:#ffd0d8}.msg.ok{background:#2ec4b633;color:#c8fff7}
+footer{text-align:center;color:#ffffff70;font-size:14px;padding:22px 0 max(14px,env(safe-area-inset-bottom))}
+footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
+
+/* Antwortfelder */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:340px}
+.tile{border-radius:24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:18px 20px;
+  font:700 clamp(24px,4vw,40px)/1.15 Fredoka;box-shadow:0 8px 0 #0005;color:#fff;min-height:140px}
+.tile .sym{font-size:22px;opacity:.9;font-weight:600}
+.tile.c1{background:var(--c1)}.tile.c2{background:var(--c2)}.tile.c3{background:var(--c3);color:#2a1a00}.tile.c4{background:var(--c4)}
+.tile.dim{opacity:.25}.tile.right{outline:6px solid #fff;outline-offset:-6px}
+.tile .cnt{align-self:flex-end;font-size:20px;background:#0003;border-radius:99px;padding:2px 12px}
+.tiles.small .tile{min-height:90px;font-size:clamp(20px,2.6vw,30px)}
+.q{font:700 clamp(26px,4.4vw,44px)/1.15 Fredoka;text-align:center;margin:4px 0 20px}
+
+/* Countdown-Ring */
+.ring{--p:1;width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*360deg),#ffffff22 0);display:grid;place-items:center;flex:none}
+.ring b{width:62px;height:62px;border-radius:50%;background:#1d1240;display:grid;place-items:center;font-size:30px}
+.ring.over{background:#ff4d6d55}
+
+/* Treppchen */
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:16px;min-height:380px;padding-top:20px}
+.pod>div{text-align:center;width:min(220px,30%)}
+.pod .blk{border-radius:20px 20px 0 0;display:flex;justify-content:center;padding-top:12px;font:700 54px Fredoka}
+.pod .nm{font:700 clamp(20px,2.6vw,30px) Fredoka;margin-bottom:2px;overflow-wrap:anywhere}.pod .pt{font-size:20px;color:var(--mute);margin-bottom:8px}
+.pod .crown{font-size:44px;line-height:1}
+.rest{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.rest div{background:#ffffff14;border-radius:16px;padding:10px 20px;font-size:20px}
+.up{color:var(--ok);font-size:16px}.down{color:var(--bad);font-size:16px}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pod .blk{transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
+.pod>div:nth-child(1) .blk{animation-delay:.25s}.pod>div:nth-child(3) .blk{animation-delay:.5s}
+
+/* Lehrer */
+.code{font:700 clamp(54px,9vw,96px)/1 Fredoka;letter-spacing:8px;color:var(--gold)}
+.qr{background:#fff;border-radius:18px;padding:10px;width:210px;height:210px}
+.qr svg{width:100%;height:100%;display:block}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:#ffffff1a;border-radius:99px;padding:8px 16px;font-size:20px;font-weight:600}
+.chip.done{background:var(--c2)}
+.cat{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qe{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
+.qe .ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.qe .a{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 8px;background:#ffffff0d}
+.qe .a .m{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:700}
+.qe .a input[type=text]{min-height:44px;padding:6px 10px}
+.qe .a.right{outline:3px solid var(--ok)}
+.radio{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute);white-space:nowrap;cursor:pointer;margin:0}
+.radio{border-radius:10px;padding:6px 8px}.radio input{-webkit-appearance:radio;appearance:auto;width:22px;height:22px;min-height:0;padding:0;border:0;margin:0;accent-color:var(--ok)}
+.radio:has(input:checked){background:var(--ok);color:#06210f;font-weight:700}
+.m.c1{background:var(--c1)}.m.c2{background:var(--c2)}.m.c3{background:var(--c3);color:#2a1a00}.m.c4{background:var(--c4)}
+.bars{display:flex;flex-direction:column;gap:10px}
+
+/* Schüler */
+.big-emo{font-size:84px;line-height:1}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.emos button{font-size:34px;min-height:60px;padding:0;background:#ffffff12}
+.emos button.on{background:var(--c4);outline:3px solid #fff}
+.result{border-radius:28px;padding:28px;text-align:center}
+.result.yes{background:#2ec4b6}.result.no{background:#ff4d6d}.result.none{background:#ffffff1a}
+.result b{font-size:clamp(40px,8vw,64px);display:block;line-height:1.05}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
+@media (max-width:640px){.tiles{gap:10px}.tile{padding:14px;min-height:120px}.qe .ans{grid-template-columns:1fr}.emos{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../firebase-config.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script>
+(()=>{
+const VERSION='Quiz 1';
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='quiz.v1.';
+const load=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{v==null?localStorage.removeItem(K+k):localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const newCode=()=>{const a='ABCDEFGHJKLMNPRSTUVWXYZ';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const newTid=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<12;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const COL=[['c1','▲'],['c2','●'],['c3','■'],['c4','◆']];
+const LET='ABCD';
+const EMO=['🦅','🦈','⚡','🐯','🚀','🐺','🦊','🐼','🐙','🦁','🐝','🐬','🔥','🌵','🐉','🦖','🏀','⚽'];
+const TIMES=[10,15,20,30,45,60,90];
+const MAXQ=100;
+let tick=null,unsubs=[];
+const stop=()=>{clearInterval(tick);tick=null;unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
+const fmt=n=>Number(n||0).toLocaleString('de-DE');
+const plural=(n,a,b)=>n===1?a:b;
+
+/* ---------- Firebase ---------- */
+const EXP_MS=3*24*3600*1000;
+let F=null,fs=null,fbErr='';
+const dbReady=(async()=>{
+  const cfg=window.FIREBASE_CONFIG;
+  if(!(cfg&&cfg.apiKey&&cfg.projectId)){fbErr='Firebase ist nicht eingerichtet (firebase-config.js).';return false}
+  try{const V='13.4.0',B='https://www.gstatic.com/firebasejs/'+V+'/';
+    const [{initializeApp},Fx]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
+    F=Fx;fs=F.getFirestore(initializeApp(cfg,'quiz'));if(cfg.emulator)F.connectFirestoreEmulator(fs,cfg.emulator[0],cfg.emulator[1]);
+    return true}catch(e){fbErr='Keine Verbindung zu Firebase ('+(e&&e.message||e)+').';return false}})();
+const rDoc=id=>F.doc(fs,'quiz',id);
+const tDoc=(id,t)=>F.doc(fs,'quiz',id,'teams',t);
+const tCol=id=>F.collection(fs,'quiz',id,'teams');
+const expTs=()=>F.Timestamp.fromMillis(Date.now()+EXP_MS);
+const errText=e=>{const c=e&&e.code||'';if(c.includes('permission'))return 'Firebase hat die Anfrage abgelehnt. Sind die Quiz-Regeln aus firestore.rules veröffentlicht?';if(c.includes('unavailable'))return 'Keine Verbindung. Ist das iPad im WLAN?';return (e&&e.message)||String(e)};
+async function delRound(id){try{const q=await F.getDocs(tCol(id));await Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)));await F.deleteDoc(rDoc(id))}catch(e){}}
+
+/* ---------- Rahmen ---------- */
+let role=load('role',null);
+function page(html,{foot=true}={}){app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
+const msg=(text,ok)=>text?`<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`:'';
+function setMsg(sel,text,ok){const el=app.querySelector(sel);if(el)el.innerHTML=msg(text,ok)}
+const acts={};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=acts[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
+acts.role=()=>{stop();role=null;save('role',null);startView()};
+let wake=null;const keepAwake=async()=>{try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>wake=null}}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&role==='teacher')keepAwake()});
+
+function startView(){stop();page(`
+  <div class="center stack" style="margin:auto 0;padding:30px 0">
+    <div style="font-size:64px">🏆</div>
+    <h1>Live-Quiz</h1>
+    <p class="mute">Teams beantworten Fragen auf ihren iPads. Wer schneller richtig liegt, bekommt mehr Punkte.</p>
+    <div class="row" style="justify-content:center;margin-top:26px">
+      <button class="big gold" data-act="beTeacher">👩‍🏫 Lehrer-iPad<br><small style="font-size:16px;font-weight:500">Fragen &amp; Rangliste</small></button>
+      <button class="big violet" data-act="beStudent">🙋 Team-iPad<br><small style="font-size:16px;font-weight:500">Mitspielen</small></button>
+    </div>
+  </div>`)}
+acts.beTeacher=()=>{role='teacher';save('role',role);T.home()};
+acts.beStudent=()=>{role='student';save('role',role);S.join()};
+
+/* ---------- Fragenkataloge ---------- */
+const SAMPLE={name:'Beispiel: Sport',qs:[
+  {q:'Wie viele Spieler stehen beim Volleyball pro Team auf dem Feld?',a:['4','6','7','11'],c:1,s:20},
+  {q:'Wie lang ist ein Marathon?',a:['21,1 km','38,5 km','42,195 km','50 km'],c:2,s:20},
+  {q:'Wie viele Punkte zählt ein Korb von außerhalb der Dreierlinie?',a:['1','2','3','4'],c:2,s:15},
+  {q:'Welcher Muskel streckt das Kniegelenk?',a:['Bizeps','Quadrizeps','Wadenmuskel','Trapezmuskel'],c:1,s:20},
+  {q:'Wie hoch ist ein Fußballtor?',a:['2,00 m','2,44 m','2,75 m','3,05 m'],c:1,s:20}]};
+let cats=load('cats',null);if(!Array.isArray(cats)){cats=[JSON.parse(JSON.stringify(SAMPLE))];save('cats',cats)}
+const saveCats=()=>save('cats',cats);
+const blankQ=()=>({q:'',a:['','','',''],c:0,s:20});
+function toText(cat){return '# '+cat.name+'\n\n'+cat.qs.map(q=>'? '+q.q+'\n'+q.a.map((a,i)=>a.trim()?(i===q.c?'* ':'- ')+a:'').filter(Boolean).join('\n')+(q.s!==20?'\nZeit: '+q.s:'')).join('\n\n')+'\n'}
+function parseText(txt){let name='',qs=[],cur=null;const errs=[];
+  txt.split(/\r?\n/).forEach((raw,ln)=>{const l=raw.trim();if(!l)return;
+    if(l.startsWith('#')){name=l.replace(/^#+\s*/,'');return}
+    if(/^\?/.test(l)||/^\d+[.)]\s/.test(l)){cur={q:l.replace(/^\?\s*|^\d+[.)]\s*/,''),a:[],c:-1,s:20};qs.push(cur);return}
+    if(!cur){errs.push('Zeile '+(ln+1)+': Eine Frage beginnt mit „?“.');return}
+    const tm=l.match(/^(zeit|t)\s*:?\s*(\d+)/i);if(tm){const v=+tm[2];cur.s=TIMES.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);return}
+    const am=l.match(/^([*+\-–]|[A-Da-d][).:])\s*(.*)$/);
+    if(am){const right=am[1]==='*'||am[1]==='+';const t=am[2].replace(/\s*\(richtig\)\s*$/i,'');const isR=right||/\(richtig\)\s*$/i.test(am[2]);
+      if(cur.a.length>=4){errs.push('Zeile '+(ln+1)+': Höchstens 4 Antworten pro Frage.');return}
+      if(isR)cur.c=cur.a.length;cur.a.push(t.slice(0,90));return}
+    cur.q+=(cur.q?' ':'')+l});
+  qs.forEach((q,i)=>{q.q=q.q.slice(0,240);if(q.a.length<2)errs.push('Frage '+(i+1)+': mindestens 2 Antworten.');if(q.c<0)errs.push('Frage '+(i+1)+': richtige Antwort mit * markieren.');while(q.a.length<4)q.a.push('');if(q.c<0)q.c=0});
+  if(!qs.length)errs.push('Keine Frage gefunden.');
+  return {name,qs,errs}}
+/* Für das Spiel: leere Antworten entfernen, Fehler melden */
+function cleanQs(cat){const errs=[];const qs=cat.qs.map((q,i)=>{const a=[];let c=-1;q.a.forEach((t,j)=>{t=String(t).trim();if(!t)return;if(j===q.c)c=a.length;a.push(t)});
+  if(!q.q.trim())errs.push('Frage '+(i+1)+' hat keinen Text.');else if(a.length<2)errs.push('Frage '+(i+1)+' braucht mindestens 2 Antworten.');else if(c<0)errs.push('Bei Frage '+(i+1)+' ist die richtige Antwort leer.');
+  return {q:q.q.trim(),a,c,s:q.s||20}});if(!qs.length)errs.push('Der Katalog hat noch keine Fragen.');return {qs,errs}}
+
+/* ---------- LEHRER ---------- */
+let G=load('game',null);const saveG=()=>save('game',G);
+let teams={};
+const T={};
+const rankOf=tot=>{const ids=Object.keys(teams);const arr=ids.map(id=>({id,p:tot[id]||0})).sort((a,b)=>b.p-a.p);const r={};arr.forEach((x,i)=>{r[x.id]=i&&arr[i-1].p===x.p?r[arr[i-1].id]:i+1});return {arr,r}};
+const tName=id=>teams[id]?`${esc(teams[id].e||'')} ${esc(teams[id].t)}`:'?';
+
+T.home=(note)=>{stop();const run=G&&G.ph!=='end'&&G.id;
+  page(`<div class="top"><h2>Fragenkataloge</h2><span class="pill">👩‍🏫 Lehrer-iPad</span></div>
+  ${run?`<div class="card row" style="background:#ffcf3326;margin-bottom:16px"><div class="grow"><h3>Laufende Runde ${esc(G.id)}</h3><span class="mute">${esc(G.name)} · ${G.n<0?'noch nicht gestartet':'Frage '+(G.n+1)+' von '+G.qs.length}</span></div><button class="gold" data-act="resume">Fortsetzen</button></div>`:''}
+  <div class="stack">${cats.map((c,i)=>`<div class="card cat"><div class="grow"><h3>${esc(c.name||'Ohne Namen')}</h3><span class="mute">${c.qs.length} ${plural(c.qs.length,'Frage','Fragen')}</span></div>
+    <button class="s" data-act="edit" data-i="${i}">✏️ Bearbeiten</button><button class="go" data-act="startCat" data-i="${i}">▶ Runde starten</button></div>`).join('')||'<p class="mute">Noch kein Katalog.</p>'}</div>
+  <div id="m">${msg(note)}</div>
+  <div class="row" style="margin-top:20px"><button class="violet" data-act="newCat">+ Neuer Katalog</button><button data-act="textCat" data-i="-1">📋 Katalog aus Text einfügen</button></div>
+  <p class="mute" style="margin-top:22px;font-size:15px">Die Kataloge werden auf diesem iPad gespeichert. Tipp: Seite über „Teilen → Zum Home-Bildschirm“ als App ablegen und Kataloge ab und zu über „Als Text“ sichern.</p>`)};
+acts.resume=()=>T.live();
+acts.newCat=()=>{cats.push({name:'Neuer Katalog',qs:[blankQ()]});saveCats();T.edit(cats.length-1)};
+acts.edit=d=>T.edit(+d.i);
+
+let E=-1,armDel=false;
+T.edit=i=>{stop();E=i;armDel=false;const c=cats[i];
+  page(`<div class="top"><button class="s" data-act="home">← Kataloge</button><span class="pill">${c.qs.length} ${plural(c.qs.length,'Frage','Fragen')}</span></div>
+  <label for="cname">Name des Katalogs</label><input id="cname" data-f="name" value="${esc(c.name)}" maxlength="60">
+  <div id="qs">${c.qs.map((q,k)=>qCard(q,k)).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="violet" data-act="addQ">+ Frage</button><button data-act="textCat" data-i="${i}">📋 Als Text</button><span class="grow"></span><button class="go" data-act="startCat" data-i="${i}">▶ Runde starten</button></div>
+  <div class="row" style="margin-top:28px"><button class="s red" data-act="delCat" id="delCat">Katalog löschen</button></div>`)};
+function qCard(q,k){return `<div class="qe" data-k="${k}"><div class="row"><b style="font-size:22px">${k+1}.</b><span class="grow"></span>
+  <label class="radio" style="font-size:15px">⏱ <select data-f="s" style="min-height:40px;padding:4px 8px;width:auto">${TIMES.map(t=>`<option value="${t}"${t===q.s?' selected':''}>${t} s</option>`).join('')}</select></label>
+  <button class="s" data-act="mvQ" data-d="-1"${k?'':' disabled'} aria-label="Nach oben">↑</button><button class="s" data-act="mvQ" data-d="1" aria-label="Nach unten">↓</button><button class="s" data-act="delQ" aria-label="Frage löschen">🗑</button></div>
+  <textarea data-f="q" rows="2" maxlength="240" placeholder="Frage eingeben" style="margin-top:10px">${esc(q.q)}</textarea>
+  <div class="ans">${q.a.map((a,j)=>`<div class="a${j===q.c?' right':''}"><span class="m ${COL[j][0]}">${COL[j][1]}</span><input type="text" data-f="a" data-j="${j}" value="${esc(a)}" maxlength="90" placeholder="Antwort ${LET[j]}${j>1?' (optional)':''}">
+    <label class="radio"><input type="radio" name="c${k}" data-f="c" data-j="${j}"${j===q.c?' checked':''}>richtig</label></div>`).join('')}</div></div>`}
+app.addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f||E<0||!cats[E])return;const c=cats[E];
+  if(f==='name'){c.name=el.value;saveCats();return}
+  const card=el.closest('.qe');if(!card)return;const q=c.qs[+card.dataset.k];
+  if(f==='q')q.q=el.value;else if(f==='a')q.a[+el.dataset.j]=el.value;else if(f==='s')q.s=+el.value;
+  else if(f==='c'){q.c=+el.dataset.j;card.querySelectorAll('.a').forEach((a,j)=>a.classList.toggle('right',j===q.c))}
+  saveCats()});
+app.addEventListener('change',e=>{if(e.target.dataset.f==='c'||e.target.dataset.f==='s')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+acts.addQ=()=>{const c=cats[E];if(c.qs.length>=MAXQ)return;c.qs.push(blankQ());saveCats();T.edit(E);const l=app.querySelectorAll('.qe textarea');const t=l[l.length-1];if(t){t.scrollIntoView({block:'center'});t.focus()}};
+acts.mvQ=(d,b)=>{const k=+b.closest('.qe').dataset.k,n=k+(+d.d),qs=cats[E].qs;if(n<0||n>=qs.length)return;[qs[k],qs[n]]=[qs[n],qs[k]];saveCats();T.edit(E)};
+acts.delQ=(d,b)=>{const k=+b.closest('.qe').dataset.k;cats[E].qs.splice(k,1);saveCats();const y=window.scrollY;T.edit(E);window.scrollTo(0,y)};
+acts.delCat=(d,b)=>{if(!armDel){armDel=true;b.textContent='Wirklich löschen?';return}cats.splice(E,1);saveCats();E=-1;T.home('Katalog gelöscht.')};
+acts.home=()=>{E=-1;T.home()};
+acts.textCat=d=>{const i=+d.i;E=-1;stop();const c=cats[i];
+  page(`<div class="top"><button class="s" data-act="${i<0?'home':'edit'}" data-i="${i}">← Zurück</button><span class="pill">📋 Als Text</span></div>
+  <p class="mute">So sieht das Format aus: <b>?</b> vor die Frage, <b>*</b> vor die richtige Antwort, <b>-</b> vor falsche Antworten (2 bis 4 Antworten). Optional <b>Zeit: 30</b> für Sekunden. Eine Zeile mit <b>#</b> gibt dem Katalog einen Namen. Sie können den Text kopieren, sichern und auf einem anderen iPad wieder einfügen.</p>
+  <textarea id="txt" rows="18" spellcheck="false" placeholder="# Mathe 7b&#10;&#10;? Was ist 7 · 8?&#10;- 54&#10;* 56&#10;- 64&#10;Zeit: 15">${c?esc(toText(c)):''}</textarea>
+  <div id="m"></div>
+  <div class="row" style="margin-top:14px"><button class="go" data-act="applyText" data-i="${i}">${i<0?'Als neuen Katalog anlegen':'Übernehmen (ersetzt die Fragen)'}</button>${c?'<button data-act="copyText">In die Zwischenablage</button>':''}</div>`)};
+acts.copyText=async()=>{const t=app.querySelector('#txt');try{await navigator.clipboard.writeText(t.value);setMsg('#m','Kopiert.',true)}catch(e){t.select();setMsg('#m','Text ist markiert. Jetzt „Kopieren“ wählen.',true)}};
+acts.applyText=d=>{const i=+d.i,r=parseText(app.querySelector('#txt').value);
+  if(r.errs.length){setMsg('#m',r.errs.slice(0,4).join(' '));return}
+  if(r.qs.length>MAXQ){setMsg('#m','Höchstens '+MAXQ+' Fragen.');return}
+  if(i<0){cats.push({name:r.name||'Neuer Katalog',qs:r.qs});saveCats();T.edit(cats.length-1)}else{cats[i].qs=r.qs;if(r.name)cats[i].name=r.name;saveCats();T.edit(i)}};
+
+acts.startCat=async d=>{const i=+d.i,c=cats[i];const r=cleanQs(c);
+  const show=t=>{if(E===i)alertBox(t);else setMsg('#m',t)};
+  if(r.errs.length){show(r.errs.slice(0,3).join(' '));return}
+  if(!await dbReady){show(fbErr);return}
+  const old=G&&G.id;const id=newCode();
+  const g={id,name:c.name,qs:r.qs,n:-1,ph:'lobby',ans:{},tot:{},last:{},prev:{},stMs:0,t0:0};
+  try{await F.setDoc(rDoc(id),roundData(g,{}))}catch(e){show(errText(e));return}
+  if(old)delRound(old);
+  G=g;saveG();T.live()};
+function alertBox(t){let b=app.querySelector('#editMsg');if(!b){b=document.createElement('div');b.id='editMsg';app.querySelector('.wrap').appendChild(b)}b.innerHTML=msg(t);b.scrollIntoView({block:'center'})}
+function scMap(){const o={};Object.keys(teams).slice(0,40).forEach(id=>o[id]=[G.tot[id]||0,G.last[id]||0]);return o}
+function roundData(g,sc){const q=g.qs[g.n];const base={ph:g.ph,n:g.n,tot:g.qs.length,qt:'',qa:[],s:20,st:F.Timestamp.fromMillis(g.stMs||Date.now()),r:-1,sc,at:F.serverTimestamp(),exp:expTs()};
+  if(q&&g.ph!=='lobby'){base.qt=q.q;base.qa=q.a;base.s=q.s}
+  if(g.ph==='q')base.st=F.serverTimestamp();
+  if(g.ph==='rev'||g.ph==='end'){base.r=q?q.c:-1}
+  return base}
+const pushRound=()=>F.setDoc(rDoc(G.id),roundData(G,scMap()));
+
+let tv='';// Ansicht während 'rev': 'rev' oder 'rank'
+T.live=async()=>{stop();keepAwake();
+  if(!await dbReady){T.home(fbErr);return}
+  teams={};
+  unsubs.push(F.onSnapshot(tCol(G.id),qs=>{teams={};qs.docs.forEach(d=>{const x=d.data();teams[d.id]=x;
+      if(G.ph==='q'&&x.n===G.n&&x.at&&!(G.ans[G.n]&&G.ans[G.n][d.id])){(G.ans[G.n]=G.ans[G.n]||{})[d.id]={a:x.a,at:x.at.toMillis()};saveG()}});
+    if(G.ph==='q'&&Object.keys(teams).length&&Object.keys(teams).every(id=>G.ans[G.n]&&G.ans[G.n][id]))T.reveal();else T.draw()},
+    e=>{const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}));
+  tv=G.ph==='rev'?'rank':'';T.draw()};
+T.draw=()=>{if(role!=='teacher'||!G)return;
+  if(G.ph==='lobby')return T.lobby();if(G.ph==='q')return T.question();if(G.ph==='rev')return tv==='rank'?T.rank(false):T.rev();return T.rank(true)};
+const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
+T.lobby=()=>{const ids=Object.keys(teams);
+  if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${esc(G.name)}</h2><span class="pill">${G.qs.length} Fragen</span></div>
+    <div class="card row" style="gap:28px;align-items:center"><div class="qr" id="qr"></div><div class="grow stack">
+      <div class="mute">Auf den Team-iPads die Kamera auf den QR-Code halten oder hier öffnen:</div><div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(location.host+location.pathname)}</b></div>
+      <div class="mute">Runden-Code</div><div class="code">${esc(G.id)}</div></div></div>
+    <div class="top" style="margin-top:18px"><h3 id="cnt"></h3></div><div class="chips" id="chips"></div><div id="live"></div>
+    <div class="row" style="margin-top:24px"><button class="big gold" data-act="next" id="go">Los geht's ▶</button><span class="grow"></span><button class="s" data-act="abort">Runde beenden</button></div></div>`);
+    const el=app.querySelector('#qr');try{const q=qrcode(0,'M');q.addData(joinUrl());q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){el.textContent='QR nicht verfügbar'}}
+  app.querySelector('#cnt').textContent=ids.length?`${ids.length} ${plural(ids.length,'Team ist','Teams sind')} dabei`:'Warte auf Teams …';
+  app.querySelector('#chips').innerHTML=ids.map(id=>`<span class="chip pop">${tName(id)}</span>`).join('');
+  app.querySelector('#go').disabled=!ids.length};
+acts.abort=async(d,b)=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Wirklich beenden?';return}const id=G.id;stop();G=null;saveG();await delRound(id);T.home('Runde beendet und gelöscht.')};
+acts.next=async(d,b)=>{if(b)b.disabled=true;
+  if(G.n+1>=G.qs.length){G.ph='end';saveG();try{await pushRound()}catch(e){}tv='';T.draw();return}
+  G.prev=G.n>=0?rankOf(G.tot).r:{};G.n++;G.ph='q';G.stMs=0;G.t0=Date.now();G.ans[G.n]={};saveG();T.draw();
+  try{await pushRound();const s=await F.getDoc(rDoc(G.id));const st=s.data().st;G.stMs=st.toMillis();
+    // Zeitversatz: falls das iPad-Uhr abweicht, Timer an Serverzeit ausrichten
+    saveG()}catch(e){const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}};
+T.question=()=>{const q=G.qs[G.n],ids=Object.keys(teams),got=G.ans[G.n]||{},nGot=ids.filter(id=>got[id]).length;
+  if(!app.querySelector('#tq')||+app.querySelector('#tq').dataset.n!==G.n){page(`<div id="tq" data-n="${G.n}" style="display:flex;flex-direction:column;flex:1">
+    <div class="top"><span class="pill">Frage ${G.n+1} / ${G.qs.length}</span><div class="ring" id="ring"><b id="rs">${q.s}</b></div><span class="pill" id="cnt"></span></div>
+    <div class="q">${esc(q.q)}</div>
+    <div class="tiles small">${q.a.map((a,j)=>`<div class="tile ${COL[j][0]}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</div>`).join('')}</div>
+    <div class="chips" id="chips" style="margin-top:18px"></div><div id="live"></div>
+    <div class="row" style="margin-top:18px"><span class="grow mute">Schnell sein lohnt sich: bis zu 1000 Punkte</span><button class="gold" data-act="reveal">Jetzt auflösen</button></div></div>`,{foot:false});
+    clearInterval(tick);tick=setInterval(()=>{const left=G.t0+q.s*1000-Date.now(),r=app.querySelector('#ring');if(!r){clearInterval(tick);return}
+      r.style.setProperty('--p',Math.max(0,left/(q.s*1000)));app.querySelector('#rs').textContent=Math.max(0,Math.ceil(left/1000));
+      if(left<-1500){clearInterval(tick);T.reveal()}},200)}
+  app.querySelector('#cnt').textContent=`${nGot} von ${ids.length} ${plural(ids.length,'Team','Teams')} ${plural(nGot,'hat','haben')} geantwortet`;
+  app.querySelector('#chips').innerHTML=ids.map(id=>`<span class="chip${got[id]?' done':''}">${tName(id)}${got[id]?' ✓':''}</span>`).join('')};
+acts.reveal=()=>T.reveal();
+T.reveal=async()=>{if(G.ph!=='q')return;clearInterval(tick);
+  const q=G.qs[G.n],got=G.ans[G.n]||{};
+  if(!G.stMs){try{const s=await F.getDoc(rDoc(G.id));G.stMs=s.data().st.toMillis()}catch(e){G.stMs=G.t0}}
+  Object.keys(teams).forEach(id=>{const a=got[id];let p=0;
+    if(a&&a.a===q.c){const ms=Math.max(0,a.at-G.stMs);p=Math.round(1000-500*Math.min(1,ms/(q.s*1000)))}
+    G.last[id]=p;G.tot[id]=(G.tot[id]||0)+p});
+  G.ph='rev';tv='';saveG();T.draw();beep(220,660);
+  try{await pushRound()}catch(e){const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}};
+T.rev=()=>{const q=G.qs[G.n],got=G.ans[G.n]||{},cnt=q.a.map(()=>0);Object.values(got).forEach(a=>{if(cnt[a.a]!=null)cnt[a.a]++});
+  const nRight=cnt[q.c]||0,n=Object.keys(teams).length;
+  page(`<div class="top"><span class="pill">Frage ${G.n+1} / ${G.qs.length}</span><span class="pill">${nRight} von ${n} richtig</span></div>
+    <div class="q">${esc(q.q)}</div>
+    <div class="tiles small">${q.a.map((a,j)=>`<div class="tile ${COL[j][0]} ${j===q.c?'right pop':'dim'}"><span class="sym">${COL[j][1]} ${LET[j]}${j===q.c?' ✓ richtig':''}</span>${esc(a)}<span class="cnt">${cnt[j]} ${plural(cnt[j],'Team','Teams')}</span></div>`).join('')}</div>
+    <div id="live"></div>
+    <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="big gold" data-act="showRank">Rangliste 🏆</button></div>`,{foot:false})};
+acts.showRank=()=>{tv='rank';T.draw()};
+T.rank=fin=>{const {arr,r}=rankOf(G.tot);const prev=G.prev||{};
+  const mv=id=>{if(fin||!prev[id])return '';const d=prev[id]-r[id];return d>0?` <span class="up">▲${d}</span>`:d<0?` <span class="down">▼${-d}</span>`:''};
+  const gain=id=>!fin&&G.last[id]?` <span class="up">+${fmt(G.last[id])}</span>`:'';
+  const p=[arr[1],arr[0],arr[2]];const H=[220,290,160],C=['var(--c2)','var(--gold)','var(--c1)'];
+  page(`<div class="top"><h2>${fin?'Endergebnis 🎉':'Rangliste'}</h2><span class="pill">${fin?esc(G.name):'nach Frage '+(G.n+1)+' von '+G.qs.length}</span></div>
+    ${arr.length?`<div class="pod">${p.map((x,k)=>x?`<div>${k===1?'<div class="crown">👑</div>':''}<div class="nm">${tName(x.id)}</div><div class="pt">${fmt(x.p)}${gain(x.id)}${mv(x.id)}</div>
+      <div class="blk" style="height:${H[k]}px;background:${C[k]};${k===1?'color:#2a1a00':''}">${r[x.id]}</div></div>`:'<div></div>').join('')}</div>
+    <div class="rest">${arr.slice(3).map(x=>`<div>${r[x.id]} · ${tName(x.id)} ${fmt(x.p)}${gain(x.id)}${mv(x.id)}</div>`).join('')}</div>`:'<p class="mute center">Keine Teams.</p>'}
+    <div id="live"></div>
+    <div class="row" style="margin-top:26px;justify-content:flex-end">${fin?`<button data-act="home">Zu den Katalogen</button><button class="gold" data-act="again">Nochmal spielen</button>`
+      :`<button class="s" data-act="backRev">← Auflösung</button><span class="grow"></span><button class="big gold" data-act="next">${G.n+1>=G.qs.length?'Endergebnis zeigen 🏁':'Nächste Frage ▶'}</button>`}</div>`,{foot:fin});
+  if(fin)beep(400,880)};
+acts.backRev=()=>{tv='';T.draw()};
+acts.again=()=>{const i=cats.findIndex(c=>c.name===G.name);if(i>=0)acts.startCat({i});else T.home()};
+let actx=null;function beep(ms,f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.15;o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+
+/* ---------- SCHÜLER ---------- */
+let St=load('st',null);const saveSt=()=>save('st',St);
+const S={};
+S.join=(code,note)=>{stop();page(`<div class="center stack" style="margin:auto 0;padding:24px 0;max-width:520px;align-self:center;width:100%">
+  <div style="font-size:56px">🙋</div><h1>Mitspielen</h1>
+  <p class="mute">Runden-Code vom Lehrer-iPad eingeben</p>
+  <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code||'')}" placeholder="ABCDEF" style="text-align:center;font-size:40px;letter-spacing:8px;font-weight:700;text-transform:uppercase">
+  <button class="big gold" data-act="joinGo" style="width:100%">Weiter ▶</button><div id="m">${msg(note)}</div></div>`);
+  const i=app.querySelector('#code');i.onkeydown=e=>{if(e.key==='Enter')acts.joinGo()};if(code)acts.joinGo();else setTimeout(()=>i.focus(),50)};
+acts.joinGo=async()=>{const code=app.querySelector('#code').value.trim().toUpperCase().replace(/\s/g,'');
+  if(!/^[A-Z]{6}$/.test(code)){setMsg('#m','Der Code hat sechs Buchstaben.');return}
+  setMsg('#m','Suche Runde …',true);if(!await dbReady){setMsg('#m',fbErr);return}
+  try{const s=await F.getDoc(rDoc(code));if(!s.exists()){setMsg('#m','Diese Runde gibt es nicht. Code am Lehrer-iPad prüfen.');return}
+    if(St&&St.id===code&&St.tid){S.play();return}
+    S.team(code)}catch(e){setMsg('#m',errText(e))}};
+let emo='';
+S.team=code=>{emo=EMO[Math.floor(Math.random()*EMO.length)];page(`<div class="stack" style="margin:auto 0;padding:24px 0;max-width:620px;align-self:center;width:100%">
+  <div class="center"><span class="pill">Runde ${esc(code)}</span></div><h2 class="center">Wie heißt euer Team?</h2>
+  <input id="tn" maxlength="24" autocomplete="off" placeholder="z. B. Die Blitze" style="font-size:26px;text-align:center">
+  <p class="mute center" style="font-size:15px">Bitte keine echten Namen verwenden.</p>
+  <label class="center">Teamzeichen</label><div class="emos">${EMO.map(e=>`<button data-act="emo" data-e="${e}" class="${e===emo?'on':''}">${e}</button>`).join('')}</div>
+  <button class="big gold" data-act="teamGo" data-c="${esc(code)}" style="width:100%">Mitspielen ▶</button><div id="m"></div>
+  <button class="ghost" data-act="rejoin">Anderer Code</button></div>`);
+  const i=app.querySelector('#tn');i.onkeydown=e=>{if(e.key==='Enter')app.querySelector('[data-act=teamGo]').click()};setTimeout(()=>i.focus(),50)};
+acts.emo=(d,b)=>{emo=d.e;app.querySelectorAll('.emos button').forEach(x=>x.classList.toggle('on',x===b))};
+acts.rejoin=()=>{stop();St=null;saveSt();S.join()};
+acts.teamGo=async(d,b)=>{const t=app.querySelector('#tn').value.trim().replace(/\s+/g,' ');if(!t){app.querySelector('#tn').focus();return}
+  b.disabled=true;const st={id:d.c,tid:newTid(),t,e:emo,ans:{},seen:{}};
+  try{await F.setDoc(tDoc(st.id,st.tid),{t,e:emo,n:-1,a:-1,at:F.serverTimestamp(),exp:expTs()});St=st;saveSt();S.play()}
+  catch(e){b.disabled=false;setMsg('#m',errText(e))}};
+let R=null;
+S.play=async()=>{stop();if(!await dbReady){S.join('',fbErr);return}R=undefined;S.draw();
+  unsubs.push(F.onSnapshot(rDoc(St.id),s=>{R=s.exists()?s.data():null;S.draw()},e=>{const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}))};
+const myTop=()=>`<div class="top"><span class="pill">${esc(St.e)} ${esc(St.t)}</span>${R&&R.n>=0&&R.ph!=='end'?`<span class="pill">${R.n+1} / ${R.tot}</span>`:''}</div>`;
+function myRank(){const sc=R.sc||{};const ids=Object.keys(sc);const me=sc[St.tid]?sc[St.tid][0]:0;return {rank:1+ids.filter(id=>sc[id][0]>me).length,of:ids.length,pts:me,last:sc[St.tid]?sc[St.tid][1]:0}}
+S.draw=()=>{if(role!=='student'||!St)return;clearInterval(tick);
+  if(R===undefined){page(`${myTop()}<div class="center mute" style="margin:auto">Verbinde …</div><div id="live"></div>`);return}
+  if(R===null){page(`${myTop()}<div class="center stack" style="margin:auto"><h2>Diese Runde ist beendet.</h2><button class="gold" data-act="rejoin">Neuen Code eingeben</button></div>`);return}
+  if(R.ph==='lobby'){page(`${myTop()}<div class="center stack" style="margin:auto"><div class="big-emo pop">${esc(St.e)}</div><h1>Ihr seid dabei!</h1><p class="mute">Gleich geht's los. Schaut nach vorne.</p></div><div id="live"></div>`);return}
+  if(R.ph==='q'){const n=R.n,mine=St.ans[n];
+    if(mine!=null){const j=mine;page(`${myTop()}<div class="center stack" style="margin:auto;width:100%;max-width:520px;align-self:center">
+      <div class="tile ${COL[j][0]} pop" style="min-height:160px;width:100%"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(R.qa[j])}</div>
+      <h2>Antwort gesendet ✓</h2><p class="mute" id="late">Warte auf die Auflösung …</p></div><div id="live"></div>`);return}
+    St.seen=St.seen||{};if(!St.seen[n]){St.seen[n]=Date.now();saveSt()}
+    const end=St.seen[n]+R.s*1000;
+    page(`<div style="display:flex;flex-direction:column;flex:1;padding-bottom:16px"><div class="top"><span class="pill">${esc(St.e)} ${esc(St.t)}</span><div class="ring" id="ring"><b id="rs">${R.s}</b></div><span class="pill">${n+1} / ${R.tot}</span></div>
+      <div class="q">${esc(R.qt)}</div>
+      <div class="tiles">${R.qa.map((a,j)=>`<button class="tile ${COL[j][0]}" data-act="answer" data-j="${j}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</button>`).join('')}</div>
+      <div id="live"></div></div>`,{foot:false});
+    const upd=()=>{const left=end-Date.now(),r=app.querySelector('#ring');if(!r)return clearInterval(tick);r.style.setProperty('--p',Math.max(0,left/(R.s*1000)));
+      app.querySelector('#rs').textContent=Math.max(0,Math.ceil(left/1000));
+      if(left<=0){clearInterval(tick);r.classList.add('over');app.querySelectorAll('[data-act=answer]').forEach(b=>{b.disabled=true;b.classList.add('dim')});
+        const l=app.querySelector('#live');if(l)l.innerHTML='<div class="msg err center">Zeit um!</div>'}};
+    upd();tick=setInterval(upd,200);return}
+  if(R.ph==='rev'){const n=R.n,mine=St.ans[n],m=myRank(),ok=mine!=null&&mine===R.r;
+    const cls=mine==null?'none':ok?'yes':'no';
+    page(`${myTop()}<div class="stack" style="margin:auto 0;width:100%;max-width:620px;align-self:center">
+      <div class="result ${cls} pop"><b>${mine==null?'Keine Antwort':ok?'Richtig! 🎉':'Leider falsch'}</b>${ok?`<div style="font-size:30px;font-weight:700;margin-top:8px">+${fmt(m.last)} Punkte</div>`:''}</div>
+      ${ok?'':`<div class="mute center">Richtig war:</div><div class="tile ${COL[R.r]?COL[R.r][0]:'c1'}" style="min-height:100px;width:100%"><span class="sym">${COL[R.r]?COL[R.r][1]+' '+LET[R.r]:''}</span>${esc(R.qa[R.r])}</div>`}
+      <div class="row" style="justify-content:center;gap:16px"><span class="pill" style="font-size:24px">Platz ${m.rank} von ${m.of}</span><span class="pill" style="font-size:24px">${fmt(m.pts)} Punkte</span></div></div><div id="live"></div>`);return}
+  if(R.ph==='end'){const m=myRank();
+    page(`${myTop()}<div class="center stack" style="margin:auto"><div style="font-size:84px" class="pop">${m.rank===1?'🏆':m.rank<=3?'🥇🥈🥉'.slice((m.rank-1)*2,(m.rank)*2):'💪'}</div>
+      <h1>Platz ${m.rank} von ${m.of}</h1><h2 class="mute">${fmt(m.pts)} Punkte</h2><p class="mute">Danke fürs Mitspielen!</p></div>`);return}};
+acts.answer=async d=>{const n=R.n,j=+d.j;if(St.ans[n]!=null)return;St.ans[n]=j;saveSt();S.draw();
+  try{await F.setDoc(tDoc(St.id,St.tid),{t:St.t,e:St.e,n,a:j,at:F.serverTimestamp(),exp:expTs()})}
+  catch(e){const l=app.querySelector('#late');if(l){l.textContent=e&&e.code&&e.code.includes('permission')?'Zu spät: Diese Antwort zählt leider nicht.':errText(e);l.style.color='var(--bad)'}}};
+
+/* ---------- Start ---------- */
+function route(){const m=location.hash.match(/join=([A-Za-z]{6})/);
+  if(m){history.replaceState(null,'',location.pathname+location.search);role='student';save('role',role);const code=m[1].toUpperCase();
+    if(St&&St.id===code&&St.tid)S.play();else S.join(code);return}
+  if(role==='teacher')T.home();else if(role==='student'){if(St&&St.tid)S.play();else S.join()}else startView()}
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+</body>
+</html>
