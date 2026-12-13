@@ -1,59 +1,137 @@
-/* Spielart Quiz: Fragen mit 2–4 Antworten, schnelle richtige Antworten bringen mehr Punkte */
+/* Spielart Quiz mit fünf Fragearten:
+   mc  = Multiple Choice (optional mit Bild, z. B. Flagge)
+   pic = Bilderrätsel (Bild verpixelt oder hineingezoomt, dann 4 Antworten)
+   vow = Konsonanten-Chaos (nur Vokale sichtbar, Begriff eintippen)
+   est = Schätzfrage (Zahl eintippen, nächster Wert gewinnt)
+   map = Ortung (Pin auf der Weltkarte, kürzeste Entfernung gewinnt) */
 (()=>{
-const {esc,fmt,plural,acts,app}=Z;
+const {esc,fmt,plural,acts,app,norm}=Z;
 const COL=[['c1','▲'],['c2','●'],['c3','■'],['c4','◆']];
 const LET='ABCD';
-const TIMES=[10,15,20,30,45,60,90];
-const MAXQ=100;
+const TIMES=[10,15,20,30,45,60,90,120];
+const MAXQ=400;
 const GRACE=3000;// so lange wartet das Lehrer-iPad nach Ablauf auf verspätete iPads
 const SLACK=4000;// so viel Übertragungsverzögerung wird bei der Wertung herausgerechnet
-const blankQ=()=>({q:'',a:['','','',''],c:0,s:20});
+const CAT_IC={'Allgemeinwissen':'🧠','Gaming':'🎮','Social Media':'📱','Mathematik':'➗','Geografie':'🌍','Flaggen':'🏳️','Logos':'🏷️','Sport':'⚽'};
+const TYPES={mc:['🔤','Multiple Choice'],pic:['🖼️','Bilderrätsel'],vow:['🔡','Konsonanten-Chaos'],est:['📏','Schätzfrage'],map:['📍','Ortung']};
+const TXT_TYPE={'multiple choice':'mc',mc:'mc',bilderrätsel:'pic',bild:'pic','konsonanten-chaos':'vow',konsonanten:'vow',vokale:'vow','schätzfrage':'est','schätzen':'est',ortung:'map',karte:'map',ort:'map'};
+const DEF_S={mc:20,pic:30,vow:45,est:30,map:45};
+const FX={'':'kein Effekt',pix:'verpixelt',zoom:'hineingezoomt'};
+const RANKPTS=[1000,700,500];const RESTPTS=300;
+const isMC=t=>!t||t==='mc'||t==='pic';
+const tOf=q=>q.t||'mc';
+const VOW='aeiouäöüAEIOUÄÖÜ';
+const pattern=s=>Array.from(String(s||'')).map(ch=>/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?ch.toUpperCase():'_'):ch).join('');
+const patHtml=(p,full)=>`<div class="pat">${String(p).split(' ').map(w=>`<span class="word">${Array.from(w).map((ch,i)=>ch==='_'?`<span class="ch gap">${full?esc(Array.from(full.split(' ').join(''))[0]):''}</span>`:/[A-ZÄÖÜ]/.test(ch)?`<span class="ch">${esc(ch)}</span>`:`<span class="ch pun">${esc(ch)}</span>`).join('')}</span>`).join('')}</div>`;
+const fullHtml=s=>`<div class="pat">${String(s).split(' ').map(w=>`<span class="word">${Array.from(w).map(ch=>`<span class="ch${/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?'':' con'):' pun'}">${esc(ch.toUpperCase())}</span>`).join('')}</span>`).join('')}</div>`;
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:null};
+const fmtNum=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:3});
+const blankQ=t=>{t=t||'mc';const b={t,cat:'',q:'',s:DEF_S[t]};
+  if(isMC(t))Object.assign(b,{a:['','','',''],c:0,img:'',fx:t==='pic'?'pix':''});
+  if(t==='vow')b.sol=[''];if(t==='est')Object.assign(b,{v:'',u:''});if(t==='map')Object.assign(b,{lat:'',lon:''});return b};
 const SAMPLE={name:'Beispiel: Sport',d:{qs:[
-  {q:'Wie viele Spieler stehen beim Volleyball pro Team auf dem Feld?',a:['4','6','7','11'],c:1,s:20},
-  {q:'Wie lang ist ein Marathon?',a:['21,1 km','38,5 km','42,195 km','50 km'],c:2,s:20},
-  {q:'Wie viele Punkte zählt ein Korb von außerhalb der Dreierlinie?',a:['1','2','3','4'],c:2,s:15},
-  {q:'Welcher Muskel streckt das Kniegelenk?',a:['Bizeps','Quadrizeps','Wadenmuskel','Trapezmuskel'],c:1,s:20},
-  {q:'Wie hoch ist ein Fußballtor?',a:['2,00 m','2,44 m','2,75 m','3,05 m'],c:1,s:20}]}};
+  {t:'mc',cat:'Sport',q:'Wie viele Spieler stehen beim Volleyball pro Team auf dem Feld?',a:['4','6','7','11'],c:1,s:20},
+  {t:'mc',cat:'Sport',q:'Wie lang ist ein Marathon?',a:['21,1 km','38,5 km','42,195 km','50 km'],c:2,s:20},
+  {t:'mc',cat:'Sport',q:'Wie viele Punkte zählt ein Korb von außerhalb der Dreierlinie?',a:['1','2','3','4'],c:2,s:15},
+  {t:'mc',cat:'Sport',q:'Welcher Muskel streckt das Kniegelenk?',a:['Bizeps','Quadrizeps','Wadenmuskel','Trapezmuskel'],c:1,s:20},
+  {t:'mc',cat:'Sport',q:'Wie hoch ist ein Fußballtor?',a:['2,00 m','2,44 m','2,75 m','3,05 m'],c:1,s:20}]}};
 
-function toText(it){return '# '+it.name+'\n\n'+it.d.qs.map(q=>'? '+q.q+'\n'+q.a.map((a,i)=>a.trim()?(i===q.c?'* ':'- ')+a:'').filter(Boolean).join('\n')+(q.s!==20?'\nZeit: '+q.s:'')).join('\n\n')+'\n'}
+/* ---------- Text-Format ---------- */
+function toText(it){return '# '+it.name+'\n\n'+it.d.qs.map(q=>{const t=tOf(q),L=['? '+q.q];
+  if(q.cat)L.push('Rubrik: '+q.cat);if(t!=='mc')L.push('Typ: '+TYPES[t][1]);
+  if(isMC(t)){if(q.img)L.push('Bild: '+q.img);if(q.fx)L.push('Effekt: '+FX[q.fx]);q.a.forEach((a,i)=>{if(String(a).trim())L.push((i===q.c?'* ':'- ')+a)})}
+  if(t==='vow')(q.sol||[]).filter(Boolean).forEach(s=>L.push('~ '+s));
+  if(t==='est')L.push('= '+q.v+(q.u?' '+q.u:''));
+  if(t==='map')L.push('@ '+q.lat+', '+q.lon);
+  if(q.s!==DEF_S[t])L.push('Zeit: '+q.s);return L.join('\n')}).join('\n\n')+'\n'}
 function parseText(txt){let name='',qs=[],cur=null;const errs=[];
-  txt.split(/\r?\n/).forEach((raw,ln)=>{const l=raw.trim();if(!l)return;
+  const nq=q=>{cur={t:'mc',cat:'',q,a:[],c:-1,s:0,img:'',fx:'',sol:[],v:'',u:'',lat:'',lon:''};qs.push(cur)};
+  txt.split(/\r?\n/).forEach((raw,ln)=>{const l=raw.trim();if(!l)return;const z='Zeile '+(ln+1)+': ';
     if(l.startsWith('#')){name=l.replace(/^#+\s*/,'');return}
-    if(/^\?/.test(l)||/^\d+[.)]\s/.test(l)){cur={q:l.replace(/^\?\s*|^\d+[.)]\s*/,''),a:[],c:-1,s:20};qs.push(cur);return}
-    if(!cur){errs.push('Zeile '+(ln+1)+': Eine Frage beginnt mit „?“.');return}
-    const tm=l.match(/^(zeit|t)\s*:?\s*(\d+)/i);if(tm){const v=+tm[2];cur.s=TIMES.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);return}
+    if(/^\?/.test(l)||/^\d+[.)]\s/.test(l)){nq(l.replace(/^\?\s*|^\d+[.)]\s*/,''));return}
+    if(!cur){errs.push(z+'Eine Frage beginnt mit „?“.');return}
+    let m;
+    if((m=l.match(/^(zeit|t)\s*:\s*(\d+)/i))){const v=+m[2];cur.s=TIMES.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);return}
+    if((m=l.match(/^rubrik\s*:\s*(.*)$/i))){cur.cat=m[1].trim().slice(0,40);return}
+    if((m=l.match(/^typ\s*:\s*(.*)$/i))){const t=TXT_TYPE[m[1].trim().toLowerCase()];if(!t)errs.push(z+'Unbekannter Typ.');else cur.t=t;return}
+    if((m=l.match(/^bild\s*:\s*(.*)$/i))){cur.img=m[1].trim().slice(0,20);return}
+    if((m=l.match(/^effekt\s*:\s*(.*)$/i))){const e=m[1].toLowerCase();cur.fx=e.includes('pix')?'pix':e.includes('zoom')?'zoom':'';if(cur.fx&&cur.t==='mc')cur.t='pic';return}
+    if((m=l.match(/^~\s*(.*)$/))){cur.t='vow';cur.sol.push(m[1].trim().slice(0,60));return}
+    if((m=l.match(/^=\s*([-\d.,\s]+)(.*)$/))){cur.t='est';cur.v=num(m[1]);cur.u=m[2].trim().slice(0,20);return}
+    if((m=l.match(/^@\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)/))){cur.t='map';cur.lat=+m[1];cur.lon=+m[2];return}
     const am=l.match(/^([*+\-–]|[A-Da-d][).:])\s*(.*)$/);
     if(am){const right=am[1]==='*'||am[1]==='+';const t=am[2].replace(/\s*\(richtig\)\s*$/i,'');const isR=right||/\(richtig\)\s*$/i.test(am[2]);
-      if(cur.a.length>=4){errs.push('Zeile '+(ln+1)+': Höchstens 4 Antworten pro Frage.');return}
+      if(cur.a.length>=4){errs.push(z+'Höchstens 4 Antworten pro Frage.');return}
       if(isR)cur.c=cur.a.length;cur.a.push(t.slice(0,90));return}
     cur.q+=(cur.q?' ':'')+l});
-  qs.forEach((q,i)=>{q.q=q.q.slice(0,240);if(q.a.length<2)errs.push('Frage '+(i+1)+': mindestens 2 Antworten.');if(q.c<0)errs.push('Frage '+(i+1)+': richtige Antwort mit * markieren.');while(q.a.length<4)q.a.push('');if(q.c<0)q.c=0});
+  qs=qs.map((q,i)=>{const t=q.t,o={t,cat:q.cat,q:q.q.slice(0,240),s:q.s||DEF_S[t]},F='Frage '+(i+1)+': ';
+    if(isMC(t)){if(q.a.length<2)errs.push(F+'mindestens 2 Antworten.');if(q.c<0)errs.push(F+'richtige Antwort mit * markieren.');
+      while(q.a.length<4)q.a.push('');Object.assign(o,{a:q.a,c:Math.max(0,q.c),img:q.img,fx:q.fx})}
+    if(t==='vow'){if(!q.sol.length)errs.push(F+'Lösung mit ~ angeben.');o.sol=q.sol}
+    if(t==='est'){if(q.v==null||q.v==='')errs.push(F+'Wert mit = angeben.');o.v=q.v;o.u=q.u}
+    if(t==='map')Object.assign(o,{lat:q.lat,lon:q.lon});
+    return o});
   if(!qs.length)errs.push('Keine Frage gefunden.');
   return {name,qs,errs}}
 
-let E=null;
-function editor(it){E=it;Z.page(`${Z.editHead(it)}
-  <div id="qs">${it.d.qs.map((q,k)=>qCard(q,k)).join('')}</div>
+/* ---------- Editor ---------- */
+let E=null,filt='';
+function cats(d){return Array.from(new Set((d.qs||[]).map(q=>q.cat).filter(Boolean)))}
+function editor(it){E=it;const cs=cats(it.d);if(filt&&!cs.includes(filt))filt='';
+  Z.page(`${Z.editHead(it)}
+  <datalist id="catList">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  ${cs.length>1?`<div class="row" style="margin-top:14px"><label class="radio" style="font-size:16px">Rubrik anzeigen <select id="qFilt" style="min-height:44px;width:auto"><option value="">alle (${it.d.qs.length})</option>${cs.map(c=>`<option${c===filt?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`:''}
+  <div id="qs">${it.d.qs.map((q,k)=>!filt||q.cat===filt?qCard(q,k):'').join('')}</div>
   <div class="row" style="margin-top:16px"><button class="violet" data-act="qAdd">+ Frage</button><button data-act="qText" data-id="${it.id}">📋 Als Text</button></div>
-  ${Z.editFoot(it)}`)}
-function qCard(q,k){return `<div class="qe" data-k="${k}"><div class="row"><b style="font-size:22px">${k+1}.</b><span class="grow"></span>
-  <label class="radio" style="font-size:15px">⏱ <select data-qf="s" style="min-height:40px;padding:4px 8px;width:auto">${TIMES.map(t=>`<option value="${t}"${t===q.s?' selected':''}>${t} s</option>`).join('')}</select></label>
+  ${Z.editFoot(it)}`);
+  const f=app.querySelector('#qFilt');if(f)f.onchange=()=>{filt=f.value;editor(E)}}
+function qCard(q,k){const t=tOf(q),lab={mc:'Frage',pic:'Frage',vow:'Hinweis, z. B. Redewendung oder Sportart',est:'Frage',map:'Frage, z. B. Wo liegt der Eiffelturm?'}[t];
+  let body='';
+  if(isMC(t))body=`<div class="row" style="margin-top:10px"><input data-qf="img" value="${esc(q.img||'')}" maxlength="20" placeholder="${t==='pic'?'Bild: ein Emoji, z. B. 🦒':'Bild (optional): Emoji oder flag:de'}" class="grow" style="min-height:44px">
+      <select data-qf="fx" style="min-height:44px;width:auto">${Object.entries(FX).map(([v,l])=>`<option value="${v}"${(q.fx||'')===v?' selected':''}>${l}</option>`).join('')}</select>
+      <span class="thumb">${thumb(q.img)}</span></div>
+    <div class="ans">${q.a.map((a,j)=>`<div class="a${j===q.c?' right':''}"><span class="m ${COL[j][0]}">${COL[j][1]}</span><input type="text" data-qf="a" data-j="${j}" value="${esc(a)}" maxlength="90" placeholder="Antwort ${LET[j]}${j>1?' (optional)':''}">
+      <label class="radio"><input type="radio" name="c${k}" data-qf="c" data-j="${j}"${j===q.c?' checked':''}>richtig</label></div>`).join('')}</div>`;
+  if(t==='vow')body=`<label style="margin-top:10px">Lösung (weitere erlaubte Schreibweisen in neue Zeilen)</label><textarea data-qf="sol" rows="2" maxlength="300">${esc((q.sol||[]).join('\n'))}</textarea>
+    <div class="mute" style="margin-top:6px">So sehen es die Teams: <b class="patprev" style="letter-spacing:2px">${esc(pattern((q.sol||[''])[0]))}</b></div>`;
+  if(t==='est')body=`<div class="row" style="margin-top:10px"><label class="radio" style="font-size:16px">Richtiger Wert <input data-qf="v" value="${esc(q.v)}" inputmode="decimal" style="width:160px;min-height:44px"></label>
+    <label class="radio" style="font-size:16px">Einheit <input data-qf="u" value="${esc(q.u||'')}" maxlength="20" placeholder="z. B. m" style="width:140px;min-height:44px"></label></div>`;
+  if(t==='map')body=`<div class="row" style="margin-top:10px"><label class="radio" style="font-size:16px">Breite <input data-qf="lat" value="${esc(q.lat)}" inputmode="decimal" style="width:130px;min-height:44px"></label>
+    <label class="radio" style="font-size:16px">Länge <input data-qf="lon" value="${esc(q.lon)}" inputmode="decimal" style="width:130px;min-height:44px"></label><button class="s" data-act="qMapOpen">🗺️ Auf der Karte wählen</button></div><div class="qmap"></div>`;
+  return `<div class="qe" data-k="${k}"><div class="row"><b style="font-size:22px">${k+1}.</b>
+  <select data-qf="t" style="min-height:40px;width:auto">${Object.entries(TYPES).map(([v,[i,l]])=>`<option value="${v}"${v===t?' selected':''}>${i} ${l}</option>`).join('')}</select>
+  <input data-qf="cat" list="catList" value="${esc(q.cat||'')}" maxlength="40" placeholder="Rubrik" style="width:230px;min-height:40px">
+  <span class="grow"></span>
+  <label class="radio" style="font-size:15px">⏱ <select data-qf="s" style="min-height:40px;padding:4px 8px;width:auto">${TIMES.map(s=>`<option value="${s}"${s===q.s?' selected':''}>${s} s</option>`).join('')}</select></label>
   <button class="s" data-act="qMv" data-d="-1"${k?'':' disabled'} aria-label="Nach oben">↑</button><button class="s" data-act="qMv" data-d="1" aria-label="Nach unten">↓</button><button class="s" data-act="qDel" aria-label="Frage löschen">🗑</button></div>
-  <textarea data-qf="q" rows="2" maxlength="240" placeholder="Frage eingeben" style="margin-top:10px">${esc(q.q)}</textarea>
-  <div class="ans">${q.a.map((a,j)=>`<div class="a${j===q.c?' right':''}"><span class="m ${COL[j][0]}">${COL[j][1]}</span><input type="text" data-qf="a" data-j="${j}" value="${esc(a)}" maxlength="90" placeholder="Antwort ${LET[j]}${j>1?' (optional)':''}">
-    <label class="radio"><input type="radio" name="c${k}" data-qf="c" data-j="${j}"${j===q.c?' checked':''}>richtig</label></div>`).join('')}</div></div>`}
+  <label style="margin-top:10px">${lab}</label><textarea data-qf="q" rows="2" maxlength="240">${esc(q.q)}</textarea>${body}</div>`}
+const thumb=img=>{img=String(img||'');if(!img)return '';if(img.startsWith('flag:'))return Z.FLAGS[img.slice(5)]||'?';return `<span style="font-size:34px">${esc(img)}</span>`};
+function redrawCard(k){const old=app.querySelector(`.qe[data-k="${k}"]`);if(!old)return;old.outerHTML=qCard(E.d.qs[k],k)}
 const onEdit=e=>{const el=e.target,f=el.dataset.qf;if(!f||!E||Z.T.where!=='edit')return;
-  const card=el.closest('.qe');if(!card)return;const q=E.d.qs[+card.dataset.k];
-  if(f==='q')q.q=el.value;else if(f==='a')q.a[+el.dataset.j]=el.value;else if(f==='s')q.s=+el.value;
+  const card=el.closest('.qe');if(!card)return;const k=+card.dataset.k,q=E.d.qs[k];
+  if(f==='t'){if(e.type!=='change')return;const nq=Object.assign(blankQ(el.value),{cat:q.cat,q:q.q});if(isMC(el.value)&&isMC(tOf(q)))Object.assign(nq,{a:q.a,c:q.c,img:q.img,fx:el.value==='pic'?(q.fx||'pix'):q.fx});E.d.qs[k]=nq;Z.saveItem(E);redrawCard(k);return}
+  if(f==='q')q.q=el.value;else if(f==='cat')q.cat=el.value.trim();else if(f==='a')q.a[+el.dataset.j]=el.value;else if(f==='s')q.s=+el.value;
+  else if(f==='img'){q.img=el.value.trim();card.querySelector('.thumb').innerHTML=thumb(q.img)}else if(f==='fx')q.fx=el.value;
+  else if(f==='sol'){q.sol=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const p=card.querySelector('.patprev');if(p)p.textContent=pattern(q.sol[0]||'')}
+  else if(f==='v')q.v=num(el.value);else if(f==='u')q.u=el.value;
+  else if(f==='lat'||f==='lon'){q[f]=num(el.value)}
   else if(f==='c'){q.c=+el.dataset.j;card.querySelectorAll('.a').forEach((a,j)=>a.classList.toggle('right',j===q.c))}
   Z.saveItem(E)};
 app.addEventListener('input',onEdit);app.addEventListener('change',onEdit);
-acts.qAdd=()=>{if(E.d.qs.length>=MAXQ)return;E.d.qs.push(blankQ());Z.saveItem(E);editor(E);const l=app.querySelectorAll('.qe textarea');const t=l[l.length-1];if(t){t.scrollIntoView({block:'center'});t.focus()}};
+acts.qMapOpen=(d,b)=>{const card=b.closest('.qe'),k=+card.dataset.k,q=E.d.qs[k];const el=card.querySelector('.qmap');
+  if(el.innerHTML){el.innerHTML='';return}
+  Z.mapPicker(el,{height:'340px',pin:q.lat!==''&&q.lat!=null?[q.lat,q.lon]:null,onPick:(lat,lon)=>{q.lat=lat;q.lon=lon;card.querySelector('[data-qf=lat]').value=lat;card.querySelector('[data-qf=lon]').value=lon;Z.saveItem(E)}})};
+acts.qAdd=()=>{if(E.d.qs.length>=MAXQ)return;const q=blankQ(),last=E.d.qs[E.d.qs.length-1];if(filt)q.cat=filt;else if(last&&last.cat)q.cat=last.cat;E.d.qs.push(q);Z.saveItem(E);editor(E);const l=app.querySelectorAll('.qe textarea');const t=l[l.length-1];if(t){t.scrollIntoView({block:'center'});t.focus()}};
 acts.qMv=(d,b)=>{const k=+b.closest('.qe').dataset.k,n=k+(+d.d),qs=E.d.qs;if(n<0||n>=qs.length)return;[qs[k],qs[n]]=[qs[n],qs[k]];Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)};
-acts.qDel=(d,b)=>{const k=+b.closest('.qe').dataset.k;E.d.qs.splice(k,1);Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)};
+acts.qDel=(d,b)=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Löschen?';return}const k=+b.closest('.qe').dataset.k;E.d.qs.splice(k,1);Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)};
 acts.qText=d=>{const it=d.id?Z.item(d.id):null;Z.T.where='text';Z.stop();
   Z.page(`<div class="top"><button class="s" data-act="${it?'edit':'cat'}" data-id="${it?it.id:''}" data-t="quiz">← Zurück</button><span class="pill">📋 Als Text</span></div>
-  <p class="mute">So sieht das Format aus: <b>?</b> vor die Frage, <b>*</b> vor die richtige Antwort, <b>-</b> vor falsche Antworten (2 bis 4 Antworten). Optional <b>Zeit: 30</b> für Sekunden. Eine Zeile mit <b>#</b> gibt dem Quiz einen Namen. Sie können den Text kopieren, sichern und woanders wieder einfügen.</p>
+  <details class="card" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">So sieht das Format aus</summary><div class="mute" style="margin-top:8px;line-height:1.6">
+  <b>?</b> vor die Frage · <b>*</b> richtige Antwort · <b>-</b> falsche Antwort (2 bis 4) · <b>Rubrik: Mathematik</b> · <b>Zeit: 30</b><br>
+  Bild: <b>Bild: 🦒</b> oder <b>Bild: flag:de</b>, dazu <b>Effekt: verpixelt</b> oder <b>Effekt: gezoomt</b><br>
+  Konsonanten-Chaos: <b>~ Lösung</b> (weitere Schreibweisen in weitere ~-Zeilen)<br>
+  Schätzfrage: <b>= 330 m</b> (Wert und Einheit) · Ortung: <b>@ 48.858, 2.294</b> (Breite, Länge)<br>
+  Eine Zeile mit <b>#</b> gibt dem Quiz einen Namen.</div></details>
   <textarea id="txt" rows="18" spellcheck="false" placeholder="# Mathe 7b&#10;&#10;? Was ist 7 · 8?&#10;- 54&#10;* 56&#10;- 64&#10;Zeit: 15">${it?esc(toText(it)):''}</textarea>
   <div id="m"></div>
   <div class="row" style="margin-top:14px"><button class="go" data-act="qApply" data-id="${it?it.id:''}">${it?'Übernehmen (ersetzt die Fragen)':'Als neues Quiz anlegen'}</button>${it?'<button data-act="qCopy">In die Zwischenablage</button>':''}</div>`)};
@@ -65,85 +143,174 @@ acts.qApply=d=>{const r=parseText(app.querySelector('#txt').value);
   if(!it)it=Z.addItem('quiz',r.name||'Neues Quiz',{qs:r.qs});else{it.d.qs=r.qs;if(r.name)it.name=r.name;Z.saveItem(it,true)}
   Z.T.edit(it.id)};
 
-/* Für das Spiel: leere Antworten entfernen, Fehler melden */
-function prepare(d){const errs=[];const qs=(d.qs||[]).map((q,i)=>{const a=[];let c=-1;q.a.forEach((t,j)=>{t=String(t).trim();if(!t)return;if(j===q.c)c=a.length;a.push(t)});
-  if(!q.q.trim())errs.push('Frage '+(i+1)+' hat keinen Text.');else if(a.length<2)errs.push('Frage '+(i+1)+' braucht mindestens 2 Antworten.');else if(c<0)errs.push('Bei Frage '+(i+1)+' ist die richtige Antwort leer.');
-  return {q:q.q.trim(),a,c,s:q.s||20}});if(!qs.length)errs.push('Das Quiz hat noch keine Fragen.');return {errs,d:{qs}}}
+/* ---------- Rubrikenwahl vor dem Start ---------- */
+function setup(it){const cs=cats(it.d);if(cs.length<2&&it.d.qs.length<=25)return false;
+  Z.stop();Z.T.where='setup';const all=it.d.qs.length;const last=Z.load('setup.'+it.id,null);
+  const sel=new Set(last&&last.cats?last.cats.filter(c=>cs.includes(c)):cs);
+  const cnt=c=>it.d.qs.filter(q=>q.cat===c).length;
+  const icon=c=>{if(CAT_IC[c])return CAT_IC[c];const ts=new Set(it.d.qs.filter(q=>q.cat===c).map(tOf));return ts.size===1?TYPES[[...ts][0]][0]:'🔀'};
+  const N=[5,10,15,20,30,40];
+  Z.page(`<div class="top"><button class="s" data-act="edit" data-id="${it.id}">← Bearbeiten</button><span class="pill">🏆 ${esc(it.name)}</span></div>
+    <h2>Runde zusammenstellen</h2><p class="mute">Rubriken antippen. Ausgewählte Rubriken werden gemischt.</p>
+    <div class="hub small" id="cats">${cs.map(c=>`<button data-act="qCat" data-c="${esc(c)}" class="${sel.has(c)?'on':''}"><span class="ic">${icon(c)}</span>${esc(c)}<small>${cnt(c)} Fragen</small></button>`).join('')}
+      ${it.d.qs.some(q=>!q.cat)?`<button data-act="qCat" data-c="" class="${sel.has('')?'on':''}"><span class="ic">❔</span>Ohne Rubrik<small>${it.d.qs.filter(q=>!q.cat).length} Fragen</small></button>`:''}</div>
+    <div class="row" style="margin-top:18px;gap:18px"><button class="s" data-act="qCatAll">Alle</button><button class="s" data-act="qCatNone">Keine</button><span class="grow"></span>
+      <label class="radio" style="font-size:18px">Anzahl Fragen <select id="qN" style="min-height:48px;width:auto">${N.map(n=>`<option value="${n}"${n===((last&&last.n)||10)?' selected':''}>${n}</option>`).join('')}<option value="0"${last&&last.n===0?' selected':''}>alle</option></select></label>
+      <label class="check"><input type="checkbox" id="qMix"${!last||last.mix?' checked':''}> mischen</label></div>
+    <div id="m"></div>
+    <div class="row" style="margin-top:22px;justify-content:flex-end"><span class="mute grow" id="qSum"></span><button class="big gold" data-act="qGo" data-id="${it.id}">▶ Runde starten</button></div>`);
+  const upd=()=>{const on=[...app.querySelectorAll('#cats [data-act=qCat].on')].map(b=>b.dataset.c);const n=it.d.qs.filter(q=>on.includes(q.cat||'')).length,k=+app.querySelector('#qN').value;
+    app.querySelector('#qSum').textContent=`${Math.min(n,k||n)} von ${n} Fragen aus ${on.length} ${plural(on.length,'Rubrik','Rubriken')}`};
+  upd();app.querySelector('#qN').onchange=upd;app._qUpd=upd;return true}
+acts.qCat=(d,b)=>{b.classList.toggle('on');app._qUpd&&app._qUpd()};
+acts.qCatAll=()=>{app.querySelectorAll('#cats [data-act=qCat]').forEach(b=>b.classList.add('on'));app._qUpd()};
+acts.qCatNone=()=>{app.querySelectorAll('#cats [data-act=qCat]').forEach(b=>b.classList.remove('on'));app._qUpd()};
+acts.qGo=d=>{const it=Z.item(d.id);const on=[...app.querySelectorAll('#cats [data-act=qCat].on')].map(b=>b.dataset.c);
+  const n=+app.querySelector('#qN').value,mix=app.querySelector('#qMix').checked;Z.save('setup.'+it.id,{cats:on,n,mix});
+  let qs=it.d.qs.filter(q=>on.includes(q.cat||''));if(!qs.length){Z.setMsg('#m','Bitte mindestens eine Rubrik wählen.');return}
+  if(mix)qs=Z.shuffle(qs);if(n)qs=qs.slice(0,n);Z.beginGame(it,{qs})};
+
+/* ---------- Für das Spiel prüfen ---------- */
+function prepare(d){const errs=[];const qs=(d.qs||[]).map((q,i)=>{const t=tOf(q),F='Frage '+(i+1)+(q.cat?' ('+q.cat+')':'')+': ',o={t,cat:q.cat||'',q:String(q.q||'').trim(),s:q.s||DEF_S[t]};
+  if(!o.q&&t!=='vow')errs.push(F+'Der Fragetext fehlt.');
+  if(isMC(t)){const a=[];let c=-1;(q.a||[]).forEach((x,j)=>{x=String(x).trim();if(!x)return;if(j===q.c)c=a.length;a.push(x)});
+    if(a.length<2)errs.push(F+'mindestens 2 Antworten.');else if(c<0)errs.push(F+'Die richtige Antwort ist leer.');
+    if(t==='pic'&&!q.img)errs.push(F+'Das Bild fehlt.');Object.assign(o,{a,c,img:String(q.img||''),fx:q.fx||''})}
+  if(t==='vow'){const sol=(q.sol||[]).map(s=>String(s).trim()).filter(Boolean);if(!sol.length)errs.push(F+'Die Lösung fehlt.');o.sol=sol;o.pat=pattern(sol[0]||'')}
+  if(t==='est'){if(typeof q.v!=='number'||!isFinite(q.v))errs.push(F+'Der richtige Wert fehlt.');o.v=q.v;o.u=String(q.u||'')}
+  if(t==='map'){if(typeof q.lat!=='number'||typeof q.lon!=='number')errs.push(F+'Der Ort fehlt (Karte oder Breite/Länge).');o.lat=q.lat;o.lon=q.lon}
+  return o});if(!qs.length)errs.push('Das Quiz hat noch keine Fragen.');return {errs,d:{qs}}}
 
 /* ---------- Lehrer ---------- */
 const qs=G=>G.d.qs;
+let stopPic=()=>{};
 function next(G){if(G.ph!=='lobby'&&G.n+1>=qs(G).length)return Z.finish();
   if(G.n>=0)Z.rememberRanks();else G.prev={};
-  G.n++;G.ph='q';G.view='';G.t0=Date.now();G.ans=G.ans||{};G.ans[G.n]={};Z.saveG();Z.T.draw();Z.pushSafe(true)}
+  G.n++;G.ph='q';G.view='';G.t0=Date.now();G.ans=G.ans||{};G.ans[G.n]={};G.det=G.det||{};Z.saveG();Z.T.draw();Z.pushSafe(true)}
 function onTeams(G,teams){if(G.ph!=='q')return false;G.ans=G.ans||{};
-  Object.entries(teams).forEach(([id,x])=>{if(x.n===G.n&&x.at&&!(G.ans[G.n]&&G.ans[G.n][id])){(G.ans[G.n]=G.ans[G.n]||{})[id]={a:x.a,at:x.at.toMillis(),ms:typeof x.ms==='number'?x.ms:null};Z.saveG()}});
+  Object.entries(teams).forEach(([id,x])=>{if(x.n===G.n&&x.at&&!(G.ans[G.n]&&G.ans[G.n][id])){(G.ans[G.n]=G.ans[G.n]||{})[id]={a:x.a,w:x.w,num:x.num,pos:x.pos,at:x.at.toMillis(),ms:typeof x.ms==='number'?x.ms:null};Z.saveG()}});
   const ids=Object.keys(teams);if(ids.length&&ids.every(id=>G.ans[G.n]&&G.ans[G.n][id])){reveal(G);return true}return false}
+const okVow=(q,w)=>w!=null&&q.sol.some(s=>norm(s)===norm(w));
+const diffOf=(q,a)=>{if(!a)return null;if(tOf(q)==='est')return typeof a.num==='number'?Math.abs(a.num-q.v):null;
+  if(tOf(q)==='map')return Array.isArray(a.pos)?Z.dist(q.lat,q.lon,a.pos[0],a.pos[1]):null;return null};
 async function reveal(G){if(G.ph!=='q')return;Z.clearTick();
-  const q=qs(G)[G.n],got=G.ans[G.n]||{},teams=Z.teams();
+  const q=qs(G)[G.n],got=G.ans[G.n]||{},teams=Z.teams(),t=tOf(q);
   if(!G.stMs){try{const s=await Z.F.getDoc(Z.rDoc(G.id));const st=s.data().st;G.stMs=st.toMillis();G.stSec=st.seconds;G.stNs=st.nanoseconds}catch(e){G.stMs=G.t0}}
+  const det={};
+  if(t==='est'||t==='map'){const arr=Object.keys(teams).map(id=>({id,d:diffOf(q,got[id])})).filter(x=>x.d!=null).sort((a,b)=>a.d-b.d);
+    arr.forEach((x,i)=>{const rk=i&&arr[i-1].d===x.d?det[arr[i-1].id].rk:i+1;det[x.id]={d:x.d,rk,p:RANKPTS[rk-1]||RESTPTS}})}
   Object.keys(teams).forEach(id=>{const a=got[id];let p=0;
-    if(a&&a.a===q.c){const srv=Math.max(0,a.at-G.stMs);
+    if(t==='est'||t==='map')p=det[id]?det[id].p:0;
+    else if(a&&(isMC(t)?a.a===q.c:okVow(q,a.w))){const srv=Math.max(0,a.at-G.stMs);
       /* Zeit ab Anzeige auf dem Team-iPad; Verzögerung der Übertragung zählt so nicht, höchstens SLACK wird abgezogen */
       const ms=a.ms==null?srv:Math.min(srv,Math.max(a.ms,srv-SLACK));
       p=Math.round(1000-500*Math.min(1,ms/(q.s*1000)))}
     G.last[id]=p;G.tot[id]=(G.tot[id]||0)+p});
-  G.ph='rev';G.view='';Z.saveG();Z.T.draw();Z.beep(220,660);Z.pushSafe(false)}
+  G.det[G.n]=det;G.ph='rev';G.view='';Z.saveG();Z.T.draw();Z.beep(220,660);Z.pushSafe(false)}
 acts.qReveal=()=>reveal(Z.G());
-function tDraw(G){const q=qs(G)[G.n],teams=Z.teams(),ids=Object.keys(teams);
+const catPill=q=>`<span class="pill">${CAT_IC[q.cat]||TYPES[tOf(q)][0]} ${esc(q.cat||TYPES[tOf(q)][1])}</span>`;
+function questionBlock(q,G,rev){const t=tOf(q);
+  if(t==='vow')return `<div class="q" style="margin-bottom:8px">${esc(q.q||'Begriff')}</div>${rev?fullHtml(q.sol[0]):patHtml(q.pat)}`;
+  let h=`<div class="q">${esc(q.q)}</div>`;
+  if(isMC(t)&&q.img)h+=`<div class="picbox" id="pic"></div>`;
+  if(t==='est'&&q.u&&!rev)h+=`<div class="center mute" style="font-size:22px">Antwort in: <b>${esc(q.u)}</b></div>`;
+  return h}
+function tDraw(G){stopPic();stopPic=()=>{};const q=qs(G)[G.n],t=tOf(q),teams=Z.teams(),ids=Object.keys(teams);
   if(G.ph==='q'){const got=G.ans[G.n]||{},nGot=ids.filter(id=>got[id]).length;
     if(!app.querySelector('#tq')||+app.querySelector('#tq').dataset.n!==G.n){Z.page(`<div id="tq" data-n="${G.n}" style="display:flex;flex-direction:column;flex:1">
-      <div class="top"><span class="pill">Frage ${G.n+1} / ${qs(G).length}</span><div class="ring" id="ring"><b id="rs">${q.s}</b></div><span class="pill" id="cnt"></span></div>
-      <div class="q">${esc(q.q)}</div>
-      <div class="tiles small">${q.a.map((a,j)=>`<div class="tile ${COL[j][0]}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</div>`).join('')}</div>
+      <div class="top"><span class="pill">Frage ${G.n+1} / ${qs(G).length}</span>${catPill(q)}<div class="ring" id="ring"><b id="rs">${q.s}</b></div><span class="pill" id="cnt"></span></div>
+      ${questionBlock(q,G,false)}
+      ${isMC(t)?`<div class="tiles small"${q.img?' style="min-height:220px"':''}>${q.a.map((a,j)=>`<div class="tile ${COL[j][0]}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</div>`).join('')}</div>`:''}
+      ${t==='map'?`<div class="center" style="font-size:24px;margin:10px 0">📍 Setzt auf eurem iPad einen Pin auf die Weltkarte!</div><div class="mapstatic" id="mapq"></div>`:''}
+      ${t==='est'?`<div class="center" style="font-size:24px;margin:10px 0">🤔 Schätzt und tippt eure Zahl ein. Der nächste Wert gewinnt!</div>`:''}
+      ${t==='vow'?`<div class="center mute" style="font-size:20px;margin:10px 0">Nur die Vokale sind zu sehen. Tippt den ganzen Begriff ein!</div>`:''}
       <div class="chips" id="chips" style="margin-top:18px"></div><div id="live"></div>
-      <div class="row" style="margin-top:18px"><span class="grow mute">Schnell sein lohnt sich: bis zu 1000 Punkte</span><button class="gold" data-act="qReveal">Jetzt auflösen</button></div></div>`,{foot:false});
+      <div class="row" style="margin-top:18px"><span class="grow mute">${t==='est'||t==='map'?'Nächster Tipp: 1000 · zweiter 700 · dritter 500 · sonst 300':'Schnell sein lohnt sich: bis zu 1000 Punkte'}</span><button class="gold" data-act="qReveal">Jetzt auflösen</button></div></div>`,{foot:false});
+      const pic=app.querySelector('#pic');if(pic)stopPic=Z.picture(pic,q.img,q.fx,()=>(Date.now()-G.t0)/(q.s*1000*0.75),G.n+1);
+      const mq=app.querySelector('#mapq');if(mq)Z.mapView(mq,[]);
       Z.setTick(()=>{const left=G.t0+q.s*1000-Date.now(),r=app.querySelector('#ring');if(!r)return Z.clearTick();
         r.style.setProperty('--p',Math.max(0,left/(q.s*1000)));app.querySelector('#rs').textContent=Math.max(0,Math.ceil(left/1000));
         if(left<-GRACE)reveal(G)})}
     app.querySelector('#cnt').textContent=`${nGot} von ${ids.length} ${plural(ids.length,'Team','Teams')} ${plural(nGot,'hat','haben')} geantwortet`;
     app.querySelector('#chips').innerHTML=ids.map(id=>`<span class="chip${got[id]?' done':''}">${Z.tName(id)}${got[id]?' ✓':''}</span>`).join('');return}
   /* Auflösung */
-  const got=G.ans[G.n]||{},cnt=q.a.map(()=>0);Object.values(got).forEach(a=>{if(cnt[a.a]!=null)cnt[a.a]++});
-  Z.page(`<div class="top"><span class="pill">Frage ${G.n+1} / ${qs(G).length}</span><span class="pill">${cnt[q.c]||0} von ${ids.length} richtig</span></div>
-    <div class="q">${esc(q.q)}</div>
-    <div class="tiles small">${q.a.map((a,j)=>`<div class="tile ${COL[j][0]} ${j===q.c?'right pop':'dim'}"><span class="sym">${COL[j][1]} ${LET[j]}${j===q.c?' ✓ richtig':''}</span>${esc(a)}<span class="cnt">${cnt[j]} ${plural(cnt[j],'Team','Teams')}</span></div>`).join('')}</div>
+  const got=G.ans[G.n]||{},det=(G.det||{})[G.n]||{};let body='';
+  if(isMC(t)){const cnt=q.a.map(()=>0);Object.values(got).forEach(a=>{if(cnt[a.a]!=null)cnt[a.a]++});
+    body=`<div class="tiles small">${q.a.map((a,j)=>`<div class="tile ${COL[j][0]} ${j===q.c?'right pop':'dim'}"><span class="sym">${COL[j][1]} ${LET[j]}${j===q.c?' ✓ richtig':''}</span>${esc(a)}<span class="cnt">${cnt[j]} ${plural(cnt[j],'Team','Teams')}</span></div>`).join('')}</div>`}
+  if(t==='vow')body=`<div class="anslist">${ids.map(id=>{const a=got[id],ok=a&&okVow(q,a.w);return `<div class="trow"><span class="nm">${Z.tName(id)}</span><span class="grow" style="font-size:22px">${a?esc(a.w):'<span class="mute">keine Antwort</span>'}</span><b>${ok?'✓ +'+G.last[id]:'✗'}</b></div>`}).join('')}</div>`;
+  if(t==='est'||t==='map'){const rows=ids.map(id=>({id,a:got[id],x:det[id]})).sort((a,b)=>(a.x?a.x.d:1e15)-(b.x?b.x.d:1e15));
+    body=`${t==='est'?`<div class="center" style="margin:6px 0 14px"><span class="mute">Richtig:</span> <b class="clock" style="font-size:64px">${fmtNum(q.v)} ${esc(q.u||'')}</b></div>`:'<div class="mapstatic" id="mapr" style="height:44vh"></div>'}
+      <div class="anslist">${rows.map(r=>`<div class="trow"><span class="nm">${r.x?r.x.rk+'. ':''}${Z.tName(r.id)}</span><span class="grow" style="font-size:20px">${r.a?(t==='est'?fmtNum(r.a.num)+' '+esc(q.u||''):'📍'):'<span class="mute">keine Antwort</span>'}</span>
+        <span class="mute">${r.x?(t==='est'?'Abstand '+fmtNum(Math.round(r.x.d*1000)/1000):Z.km(r.x.d)+' daneben'):''}</span><b style="min-width:70px;text-align:right">${r.x?'+'+r.x.p:''}</b></div>`).join('')}</div>`}
+  Z.page(`<div class="top"><span class="pill">Frage ${G.n+1} / ${qs(G).length}</span>${catPill(q)}${isMC(t)?`<span class="pill">${Object.values(got).filter(a=>a.a===q.c).length} von ${ids.length} richtig</span>`:''}</div>
+    ${t==='map'?`<div class="q">${esc(q.q)}</div>`:questionBlock(q,G,true)}${body}
     <div id="live"></div>
-    <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="big gold" data-act="showRank">Rangliste 🏆</button></div>`,{foot:false})}
+    <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="big gold" data-act="showRank">Rangliste 🏆</button></div>`,{foot:false});
+  const pic=app.querySelector('#pic');if(pic)stopPic=Z.picture(pic,q.img,q.fx,()=>1,G.n+1);
+  const mr=app.querySelector('#mapr');if(mr)Z.mapView(mr,[{lat:q.lat,lon:q.lon,star:true}].concat(ids.filter(id=>got[id]&&Array.isArray(got[id].pos)).map(id=>({lat:got[id].pos[0],lon:got[id].pos[1],label:teams[id].e}))))}
 
 /* ---------- Schüler ---------- */
-function sDraw(R,St){const n=R.n;
+function sDraw(R,St){const n=R.n,x=R.x||{},t=x.t||'mc';
   if(R.ph==='q'){const mine=St.ans[n];
-    if(mine!=null){const j=mine;Z.page(`${Z.myTop()}<div class="center stack" style="margin:auto;width:100%;max-width:520px;align-self:center">
-      <div class="tile ${COL[j][0]} pop" style="min-height:160px;width:100%"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(R.qa[j])}</div>
-      <h2>Antwort gesendet ✓</h2><p class="mute" id="late">Warte auf die Auflösung …</p></div><div id="live"></div>`);return}
+    if(mine!=null){let shown='';
+      if(isMC(t)){const j=mine;shown=`<div class="tile ${COL[j][0]} pop" style="min-height:160px;width:100%"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(R.qa[j])}</div>`}
+      else if(t==='vow')shown=`<div class="card pop" style="font-size:30px;font-weight:700">${esc(mine)}</div>`;
+      else if(t==='est')shown=`<div class="card pop" style="font-size:40px;font-weight:700">${fmtNum(mine)} ${esc(x.u||'')}</div>`;
+      else if(t==='map')shown=`<div class="card pop" style="font-size:24px">📍 Pin gesetzt</div>`;
+      Z.page(`${Z.myTop()}<div class="center stack" style="margin:auto;width:100%;max-width:520px;align-self:center">${shown}
+        <h2>Antwort gesendet ✓</h2><p class="mute" id="late">Warte auf die Auflösung …</p></div><div id="live"></div>`);return}
     St.seen=St.seen||{};if(!St.seen[n]){St.seen[n]=Date.now();Z.saveSt()}
-    const end=St.seen[n]+R.s*1000;
+    const end=St.seen[n]+R.s*1000;let body='';
+    if(isMC(t))body=`<div class="tiles">${R.qa.map((a,j)=>`<button class="tile ${COL[j][0]}" data-act="qAnswer" data-j="${j}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</button>`).join('')}</div>`;
+    if(t==='vow')body=`<div class="stack" style="margin:auto 0"><div class="center mute" style="font-size:22px">${esc(R.qt||'')}</div>${patHtml(x.pat)}
+      <div class="row"><input id="qIn" class="grow" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ganzer Begriff" style="font-size:28px"><button class="gold" data-act="qSend" data-k="w">Senden ▶</button></div></div>`;
+    if(t==='est')body=`<div class="stack" style="margin:auto 0;max-width:560px;align-self:center;width:100%"><div class="center" style="font-size:26px">Euer Schätzwert${x.u?' in <b>'+esc(x.u)+'</b>':''}</div>
+      <input id="qIn" inputmode="decimal" autocomplete="off" placeholder="z. B. 1500" style="font-size:44px;text-align:center;font-weight:700"><button class="big gold" data-act="qSend" data-k="num">Senden ▶</button></div>`;
+    if(t==='map')body=`<div class="stack" style="flex:1"><div class="center" style="font-size:20px">Tippt auf die Stelle. Mit ＋ und − zoomen, mit dem Finger verschieben.</div><div id="qMap"></div>
+      <button class="big gold" data-act="qSend" data-k="pos" id="qPosBtn" disabled>📍 Hier ist es!</button></div>`;
     Z.page(`<div style="display:flex;flex-direction:column;flex:1;padding-bottom:16px"><div class="top"><span class="pill">${esc(St.e)} ${esc(St.t)}</span><div class="ring" id="ring"><b id="rs">${R.s}</b></div><span class="pill">${n+1} / ${R.tot}</span></div>
-      <div class="tiles">${R.qa.map((a,j)=>`<button class="tile ${COL[j][0]}" data-act="qAnswer" data-j="${j}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</button>`).join('')}</div>
-      <div id="live"></div></div>`,{foot:false});
+      ${body}<div id="live"></div></div>`,{foot:false});
+    if(t==='map'){St.pick=null;Z.mapPicker(app.querySelector('#qMap'),{height:'58vh',onPick:(lat,lon)=>{St.pick=[lat,lon];const b=app.querySelector('#qPosBtn');if(b)b.disabled=false}})}
+    const inp=app.querySelector('#qIn');if(inp){inp.onkeydown=e=>{if(e.key==='Enter')app.querySelector('[data-act=qSend]').click()};setTimeout(()=>inp.focus(),50)}
     const upd=()=>{const left=end-Date.now(),r=app.querySelector('#ring');if(!r)return Z.clearTick();r.style.setProperty('--p',Math.max(0,left/(R.s*1000)));
       app.querySelector('#rs').textContent=Math.max(0,Math.ceil(left/1000));
-      if(left<=0){Z.clearTick();r.classList.add('over');app.querySelectorAll('[data-act=qAnswer]').forEach(b=>{b.disabled=true;b.classList.add('dim')});
+      if(left<=0){Z.clearTick();r.classList.add('over');app.querySelectorAll('[data-act=qAnswer],[data-act=qSend]').forEach(b=>{b.disabled=true;b.classList.add('dim')});
         const l=app.querySelector('#live');if(l)l.innerHTML='<div class="msg err center">Zeit um!</div>'}};
     upd();Z.setTick(upd);return}
-  if(R.ph==='rev'){const mine=St.ans[n],m=Z.myRank(),ok=mine!=null&&mine===R.r;
-    const cls=mine==null?'none':ok?'yes':'no';
-    Z.page(`${Z.myTop()}<div class="stack" style="margin:auto 0;width:100%;max-width:620px;align-self:center">
-      <div class="result ${cls} pop"><b>${mine==null?'Keine Antwort':ok?'Richtig! 🎉':'Leider falsch'}</b>${ok?`<div style="font-size:30px;font-weight:700;margin-top:8px">+${fmt(m.last)} Punkte</div>`:''}</div>
-      ${ok?'':`<div class="mute center">Richtig war:</div><div class="tile ${COL[R.r]?COL[R.r][0]:'c1'}" style="min-height:100px;width:100%"><span class="sym">${COL[R.r]?COL[R.r][1]+' '+LET[R.r]:''}</span>${esc(R.qa[R.r])}</div>`}
-      <div class="row" style="justify-content:center;gap:16px"><span class="pill" style="font-size:24px">Platz ${m.rank} von ${m.of}</span><span class="pill" style="font-size:24px">${fmt(m.pts)} Punkte</span></div></div><div id="live"></div>`)}}
-acts.qAnswer=async d=>{const R=Z.R(),St=Z.St(),n=R.n,j=+d.j;if(St.ans[n]!=null)return;
+  if(R.ph==='rev'){const mine=St.ans[n],m=Z.myRank();let ok=false,res='',extra='';
+    if(isMC(t)){ok=mine!=null&&mine===R.r;res=mine==null?'Keine Antwort':ok?'Richtig! 🎉':'Leider falsch';
+      if(!ok)extra=`<div class="mute center">Richtig war:</div><div class="tile ${COL[R.r]?COL[R.r][0]:'c1'}" style="min-height:100px;width:100%"><span class="sym">${COL[R.r]?COL[R.r][1]+' '+LET[R.r]:''}</span>${esc(R.qa[R.r])}</div>`}
+    if(t==='vow'){ok=m.last>0;res=mine==null?'Keine Antwort':ok?'Richtig! 🎉':'Leider falsch';extra=`<div class="mute center">Lösung:</div>${fullHtml(x.sol||'')}`}
+    if(t==='est'||t==='map'){const d=(x.p||{})[St.tid];ok=m.last>0;res=mine==null?'Keine Antwort':m.last>=1000?'Am nächsten dran! 🎯':'Gut geschätzt!';
+      extra=t==='est'?`<div class="center" style="font-size:24px">Richtig: <b>${fmtNum(x.v)} ${esc(x.u||'')}</b>${mine!=null?`<br><span class="mute">Euer Tipp: ${fmtNum(mine)}${d!=null?' · Abstand '+fmtNum(Math.round(d*1000)/1000):''}</span>`:''}</div>`
+        :`<div class="center" style="font-size:24px">${d!=null?`Euer Pin lag <b>${Z.km(d)}</b> daneben.`:''}</div><div class="mapstatic" id="mapr" style="height:34vh"></div>`}
+    Z.page(`${Z.myTop()}<div class="stack" style="margin:auto 0;width:100%;max-width:640px;align-self:center">
+      <div class="result ${mine==null?'none':ok?'yes':'no'} pop"><b>${res}</b>${m.last?`<div style="font-size:30px;font-weight:700;margin-top:8px">+${fmt(m.last)} Punkte</div>`:''}</div>${extra}
+      <div class="row" style="justify-content:center;gap:16px"><span class="pill" style="font-size:24px">Platz ${m.rank} von ${m.of}</span><span class="pill" style="font-size:24px">${fmt(m.pts)} Punkte</span></div></div><div id="live"></div>`);
+    const mr=app.querySelector('#mapr');if(mr&&x.lat!=null)Z.mapView(mr,[{lat:x.lat,lon:x.lon,star:true}].concat(Array.isArray(mine)?[{lat:mine[0],lon:mine[1],label:St.e}]:[]))}}
+async function send(val,extra){const R=Z.R(),St=Z.St(),n=R.n;if(St.ans[n]!=null)return;
   const ms=Math.max(0,Math.min(130000,Math.round(Date.now()-((St.seen&&St.seen[n])||Date.now()))));
-  St.ans[n]=j;Z.saveSt();Z.S.draw();
-  try{try{await Z.teamWrite({n,a:j,ms})}
-    catch(e){if(e&&e.code&&e.code.includes('permission'))await Z.teamWrite({n,a:j});else throw e}}// ältere Regeln ohne ms
-  catch(e){const l=app.querySelector('#late');if(l){l.textContent=e&&e.code&&e.code.includes('permission')?'Zu spät: Diese Antwort zählt leider nicht.':Z.errText(e);l.style.color='var(--bad)'}}};
+  St.ans[n]=val;Z.saveSt();Z.S.draw();
+  try{try{await Z.teamWrite(Object.assign({n,ms},extra))}
+    catch(e){if(e&&e.code&&e.code.includes('permission')&&extra.a>=0){const o=Object.assign({n},extra);await Z.teamWrite(o)}else throw e}}// ältere Regeln ohne ms
+  catch(e){const l=app.querySelector('#late');if(l){l.textContent=e&&e.code&&e.code.includes('permission')?'Zu spät: Diese Antwort zählt leider nicht.':Z.errText(e);l.style.color='var(--bad)'}}}
+acts.qAnswer=d=>send(+d.j,{a:+d.j});
+acts.qSend=d=>{const St=Z.St();
+  if(d.k==='w'){const v=(app.querySelector('#qIn').value||'').trim().slice(0,60);if(!v)return;send(v,{w:v})}
+  if(d.k==='num'){const v=num(app.querySelector('#qIn').value);if(v==null){app.querySelector('#qIn').focus();return}send(v,{num:v})}
+  if(d.k==='pos'){if(!St.pick)return;send(St.pick,{pos:St.pick})}};
 
-Z.register({type:'quiz',label:'Quiz',icon:'🏆',desc:'Fragen mit vier Antworten, schnell sein lohnt sich',newName:'Neues Quiz',
-  samples:[SAMPLE],blank:()=>({qs:[blankQ()]}),summary:d=>{const n=(d.qs||[]).length;return n+' '+plural(n,'Frage','Fragen')},
+Z.register({type:'quiz',label:'Quiz',icon:'🏆',desc:'Multiple Choice, Bilderrätsel, Konsonanten-Chaos, Schätzen, Ortung',newName:'Neues Quiz',
+  samples:[SAMPLE,window.QUIZ_POOL].filter(Boolean),blank:()=>({qs:[blankQ()]}),
+  summary:d=>{const n=(d.qs||[]).length,c=cats(d).length;return n+' '+plural(n,'Frage','Fragen')+(c>1?' · '+c+' Rubriken':'')},
   extraCatButtons:()=>'<button data-act="qText" data-id="">📋 Quiz aus Text einfügen</button>',
-  editor,prepare:async d=>prepare(d),count:G=>G.d.qs.length,
-  round:G=>{const q=qs(G)[G.n];const o={};if(q&&G.ph!=='lobby'){o.qt=q.q;o.qa=q.a;o.s=q.s}if((G.ph==='rev'||G.ph==='end')&&q)o.r=q.c;return o},
+  editor,setup,prepare:async d=>prepare(d),count:G=>G.d.qs.length,
+  round:G=>{const q=qs(G)[G.n];const o={};if(!q||G.ph==='lobby')return o;const t=tOf(q);
+    o.qt=q.q;o.s=q.s;o.qa=isMC(t)?q.a:[];o.x={t};
+    if(t==='vow')o.x.pat=q.pat;if(t==='est')o.x.u=q.u;
+    if(G.ph==='rev'||G.ph==='end'){if(isMC(t))o.r=q.c;if(t==='vow')o.x.sol=q.sol[0];if(t==='est')o.x.v=q.v;if(t==='map'){o.x.lat=q.lat;o.x.lon=q.lon}
+      if(t==='est'||t==='map'){const det=(G.det||{})[G.n]||{};o.x.p={};Object.keys(det).slice(0,40).forEach(id=>o.x.p[id]=Math.round(det[id].d*1000)/1000)}}
+    return o},
   next,onTeams,tDraw,isLast:G=>G.n+1>=qs(G).length,progressText:G=>'nach Frage '+(G.n+1)+' von '+qs(G).length,nextLabel:'Nächste Frage ▶',backLabel:'← Auflösung',
   sDraw,busy:(R,St)=>St.ans[R.n]==null});
 })();
