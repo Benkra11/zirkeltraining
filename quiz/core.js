@@ -2,7 +2,7 @@
    Jede Spielart (game-*.js) meldet sich mit Z.register({...}) an. */
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[]};
-const VERSION='Spiele 6';
+const VERSION='Spiele 7';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
