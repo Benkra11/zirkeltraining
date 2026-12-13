@@ -82,7 +82,9 @@ service cloud.firestore {
         && freshExpiry(d);
     }
     function validAnswer(d) {
-      return d.keys().hasOnly(['t', 'e', 'n', 'a', 'at', 'exp'])
+      return d.keys().hasOnly(['t', 'e', 'n', 'a', 'ms', 'at', 'exp'])
+        // ms: Antwortzeit ab Anzeige auf dem Team-iPad
+        && (!('ms' in d) || (d.ms is int && d.ms >= 0 && d.ms <= 130000))
         && d.t is string && d.t.size() >= 1 && d.t.size() <= 30
         && d.e is string && d.e.size() <= 8
         && d.n is int && d.n >= -1 && d.n < 100
@@ -93,7 +95,7 @@ service cloud.firestore {
     function answerInTime(rid, d) {
       let q = get(/databases/$(database)/documents/quiz/$(rid)).data;
       return q.ph == 'q' && d.n == q.n && d.a >= 0 && d.a < q.qa.size()
-        && request.time <= q.st + duration.value(q.s + 3, 's');
+        && request.time <= q.st + duration.value(q.s + 8, 's');
     }
   }
 }

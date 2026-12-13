@@ -2,6 +2,7 @@
 
 Teams beantworten auf den Schul-iPads Fragen, das Lehrer-iPad zeigt die Frage, die Auflösung und eine Rangliste mit Siegertreppchen.
 Je schneller eine richtige Antwort kommt, desto mehr Punkte: 1000 bei sofortiger Antwort, 500 kurz vor Ablauf der Zeit, falsch oder keine Antwort 0.
+Die Zeit zählt ab dem Moment, in dem die Felder auf dem jeweiligen Team-iPad erscheinen. Ein iPad, das die Frage etwas später bekommt, hat also keinen Nachteil.
 
 **Adresse:** https://benkra11.github.io/zirkeltraining/quiz/
 

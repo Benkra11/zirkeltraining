@@ -51,13 +51,13 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 
 /* Antwortfelder */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:340px}
-.tile{border-radius:24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:18px 20px;
-  font:700 clamp(24px,4vw,40px)/1.15 Fredoka;box-shadow:0 8px 0 #0005;color:#fff;min-height:140px}
-.tile .sym{font-size:22px;opacity:.9;font-weight:600}
+.tile{position:relative;border-radius:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:44px 20px;
+  font:700 clamp(34px,7vw,72px)/1.1 Fredoka;box-shadow:0 8px 0 #0005;color:#fff;min-height:140px;overflow-wrap:anywhere}
+.tile .sym{position:absolute;left:18px;top:14px;font-size:24px;opacity:.9;font-weight:600}
 .tile.c1{background:var(--c1)}.tile.c2{background:var(--c2)}.tile.c3{background:var(--c3);color:#2a1a00}.tile.c4{background:var(--c4)}
 .tile.dim{opacity:.25}.tile.right{outline:6px solid #fff;outline-offset:-6px}
-.tile .cnt{align-self:flex-end;font-size:20px;background:#0003;border-radius:99px;padding:2px 12px}
-.tiles.small .tile{min-height:90px;font-size:clamp(20px,2.6vw,30px)}
+.tile .cnt{position:absolute;right:14px;bottom:12px;font-size:20px;background:#0003;border-radius:99px;padding:2px 12px}
+.tiles.small .tile{min-height:90px;font-size:clamp(28px,4.2vw,52px)}
 .q{font:700 clamp(26px,4.4vw,44px)/1.15 Fredoka;text-align:center;margin:4px 0 20px}
 
 /* Countdown-Ring */
@@ -108,7 +108,7 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 .result b{font-size:clamp(40px,8vw,64px);display:block;line-height:1.05}
 @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
-@media (max-width:640px){.tiles{gap:10px}.tile{padding:14px;min-height:120px}.qe .ans{grid-template-columns:1fr}.emos{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px){.tiles{gap:10px}.tile{padding:40px 12px;min-height:120px}.qe .ans{grid-template-columns:1fr}.emos{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -118,7 +118,7 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 <script src="../lib/qrcode.js"></script>
 <script>
 (()=>{
-const VERSION='Quiz 1';
+const VERSION='Quiz 2';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -131,6 +131,8 @@ const LET='ABCD';
 const EMO=['🦅','🦈','⚡','🐯','🚀','🐺','🦊','🐼','🐙','🦁','🐝','🐬','🔥','🌵','🐉','🦖','🏀','⚽'];
 const TIMES=[10,15,20,30,45,60,90];
 const MAXQ=100;
+const GRACE=3000;// so lange wartet das Lehrer-iPad nach Ablauf auf verspätete iPads
+const SLACK=4000;// so viel Übertragungsverzögerung wird bei der Wertung herausgerechnet
 let tick=null,unsubs=[];
 const stop=()=>{clearInterval(tick);tick=null;unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 const fmt=n=>Number(n||0).toLocaleString('de-DE');
@@ -144,7 +146,7 @@ const dbReady=(async()=>{
   if(!(cfg&&cfg.apiKey&&cfg.projectId)){fbErr='Firebase ist nicht eingerichtet (firebase-config.js).';return false}
   try{const V='13.4.0',B='https://www.gstatic.com/firebasejs/'+V+'/';
     const [{initializeApp},Fx]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
-    F=Fx;fs=F.getFirestore(initializeApp(cfg,'quiz'));if(cfg.emulator)F.connectFirestoreEmulator(fs,cfg.emulator[0],cfg.emulator[1]);
+    F=Fx;fs=F.initializeFirestore(initializeApp(cfg,'quiz'),{experimentalForceLongPolling:true});if(cfg.emulator)F.connectFirestoreEmulator(fs,cfg.emulator[0],cfg.emulator[1]);
     return true}catch(e){fbErr='Keine Verbindung zu Firebase ('+(e&&e.message||e)+').';return false}})();
 const rDoc=id=>F.doc(fs,'quiz',id);
 const tDoc=(id,t)=>F.doc(fs,'quiz',id,'teams',t);
@@ -286,7 +288,7 @@ T.live=async()=>{stop();keepAwake();
   if(!await dbReady){T.home(fbErr);return}
   teams={};
   unsubs.push(F.onSnapshot(tCol(G.id),qs=>{teams={};qs.docs.forEach(d=>{const x=d.data();teams[d.id]=x;
-      if(G.ph==='q'&&x.n===G.n&&x.at&&!(G.ans[G.n]&&G.ans[G.n][d.id])){(G.ans[G.n]=G.ans[G.n]||{})[d.id]={a:x.a,at:x.at.toMillis()};saveG()}});
+      if(G.ph==='q'&&x.n===G.n&&x.at&&!(G.ans[G.n]&&G.ans[G.n][d.id])){(G.ans[G.n]=G.ans[G.n]||{})[d.id]={a:x.a,at:x.at.toMillis(),ms:typeof x.ms==='number'?x.ms:null};saveG()}});
     if(G.ph==='q'&&Object.keys(teams).length&&Object.keys(teams).every(id=>G.ans[G.n]&&G.ans[G.n][id]))T.reveal();else T.draw()},
     e=>{const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}));
   tv=G.ph==='rev'?'rank':'';T.draw()};
@@ -320,7 +322,7 @@ T.question=()=>{const q=G.qs[G.n],ids=Object.keys(teams),got=G.ans[G.n]||{},nGot
     <div class="row" style="margin-top:18px"><span class="grow mute">Schnell sein lohnt sich: bis zu 1000 Punkte</span><button class="gold" data-act="reveal">Jetzt auflösen</button></div></div>`,{foot:false});
     clearInterval(tick);tick=setInterval(()=>{const left=G.t0+q.s*1000-Date.now(),r=app.querySelector('#ring');if(!r){clearInterval(tick);return}
       r.style.setProperty('--p',Math.max(0,left/(q.s*1000)));app.querySelector('#rs').textContent=Math.max(0,Math.ceil(left/1000));
-      if(left<-1500){clearInterval(tick);T.reveal()}},200)}
+      if(left<-GRACE){clearInterval(tick);T.reveal()}},200)}
   app.querySelector('#cnt').textContent=`${nGot} von ${ids.length} ${plural(ids.length,'Team','Teams')} ${plural(nGot,'hat','haben')} geantwortet`;
   app.querySelector('#chips').innerHTML=ids.map(id=>`<span class="chip${got[id]?' done':''}">${tName(id)}${got[id]?' ✓':''}</span>`).join('')};
 acts.reveal=()=>T.reveal();
@@ -328,7 +330,9 @@ T.reveal=async()=>{if(G.ph!=='q')return;clearInterval(tick);
   const q=G.qs[G.n],got=G.ans[G.n]||{};
   if(!G.stMs){try{const s=await F.getDoc(rDoc(G.id));G.stMs=s.data().st.toMillis()}catch(e){G.stMs=G.t0}}
   Object.keys(teams).forEach(id=>{const a=got[id];let p=0;
-    if(a&&a.a===q.c){const ms=Math.max(0,a.at-G.stMs);p=Math.round(1000-500*Math.min(1,ms/(q.s*1000)))}
+    if(a&&a.a===q.c){const srv=Math.max(0,a.at-G.stMs);
+      /* Zeit ab Anzeige auf dem Team-iPad; Verzögerung der Übertragung zählt so nicht, höchstens SLACK wird abgezogen */
+      const ms=a.ms==null?srv:Math.min(srv,Math.max(a.ms,srv-SLACK));p=Math.round(1000-500*Math.min(1,ms/(q.s*1000)))}
     G.last[id]=p;G.tot[id]=(G.tot[id]||0)+p});
   G.ph='rev';tv='';saveG();T.draw();beep(220,660);
   try{await pushRound()}catch(e){const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}};
@@ -387,8 +391,17 @@ acts.teamGo=async(d,b)=>{const t=app.querySelector('#tn').value.trim().replace(/
   try{await F.setDoc(tDoc(st.id,st.tid),{t,e:emo,n:-1,a:-1,at:F.serverTimestamp(),exp:expTs()});St=st;saveSt();S.play()}
   catch(e){b.disabled=false;setMsg('#m',errText(e))}};
 let R=null;
-S.play=async()=>{stop();if(!await dbReady){S.join('',fbErr);return}R=undefined;S.draw();
-  unsubs.push(F.onSnapshot(rDoc(St.id),s=>{R=s.exists()?s.data():null;S.draw()},e=>{const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}))};
+const sig=d=>d?[d.ph,d.n,d.r,JSON.stringify(d.sc||{})].join('|'):'x';
+function gotRound(d){if(sig(d)===sig(R))return;R=d;S.draw()}
+let pollBusy=false;
+/* Rückfallebene: falls die Live-Verbindung im Schul-WLAN hängt, alle 2 s direkt nachfragen */
+async function pollRound(){if(pollBusy||!St||role!=='student'||document.visibilityState!=='visible')return;
+  if(R&&R.ph==='q'&&St.ans[R.n]==null)return;// Felder sind schon da
+  pollBusy=true;try{const s=await F.getDocFromServer(rDoc(St.id));gotRound(s.exists()?s.data():null)}catch(e){}pollBusy=false}
+S.play=async()=>{stop();if(!await dbReady){S.join('',fbErr);return}R=undefined;S.draw();keepAwake();
+  unsubs.push(F.onSnapshot(rDoc(St.id),s=>gotRound(s.exists()?s.data():null),e=>{const m=app.querySelector('#live');if(m)m.innerHTML=msg(errText(e))}));
+  const iv=setInterval(pollRound,2000);unsubs.push(()=>clearInterval(iv))};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&role==='student'){keepAwake();pollRound()}});
 const myTop=()=>`<div class="top"><span class="pill">${esc(St.e)} ${esc(St.t)}</span>${R&&R.n>=0&&R.ph!=='end'?`<span class="pill">${R.n+1} / ${R.tot}</span>`:''}</div>`;
 function myRank(){const sc=R.sc||{};const ids=Object.keys(sc);const me=sc[St.tid]?sc[St.tid][0]:0;return {rank:1+ids.filter(id=>sc[id][0]>me).length,of:ids.length,pts:me,last:sc[St.tid]?sc[St.tid][1]:0}}
 S.draw=()=>{if(role!=='student'||!St)return;clearInterval(tick);
@@ -419,8 +432,12 @@ S.draw=()=>{if(role!=='student'||!St)return;clearInterval(tick);
   if(R.ph==='end'){const m=myRank();
     page(`${myTop()}<div class="center stack" style="margin:auto"><div style="font-size:84px" class="pop">${m.rank===1?'🏆':m.rank<=3?'🥇🥈🥉'.slice((m.rank-1)*2,(m.rank)*2):'💪'}</div>
       <h1>Platz ${m.rank} von ${m.of}</h1><h2 class="mute">${fmt(m.pts)} Punkte</h2><p class="mute">Danke fürs Mitspielen!</p></div>`);return}};
-acts.answer=async d=>{const n=R.n,j=+d.j;if(St.ans[n]!=null)return;St.ans[n]=j;saveSt();S.draw();
-  try{await F.setDoc(tDoc(St.id,St.tid),{t:St.t,e:St.e,n,a:j,at:F.serverTimestamp(),exp:expTs()})}
+acts.answer=async d=>{const n=R.n,j=+d.j;if(St.ans[n]!=null)return;
+  const ms=Math.max(0,Math.min(130000,Math.round(Date.now()-((St.seen&&St.seen[n])||Date.now()))));
+  St.ans[n]=j;saveSt();S.draw();
+  const base={t:St.t,e:St.e,n,a:j,at:F.serverTimestamp(),exp:expTs()};
+  try{try{await F.setDoc(tDoc(St.id,St.tid),{...base,ms})}
+    catch(e){if(e&&e.code&&e.code.includes('permission'))await F.setDoc(tDoc(St.id,St.tid),base);else throw e}}// ältere Regeln ohne ms
   catch(e){const l=app.querySelector('#late');if(l){l.textContent=e&&e.code&&e.code.includes('permission')?'Zu spät: Diese Antwort zählt leider nicht.':errText(e);l.style.color='var(--bad)'}}};
 
 /* ---------- Start ---------- */
