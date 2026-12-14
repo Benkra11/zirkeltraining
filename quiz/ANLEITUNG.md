@@ -87,6 +87,15 @@ Danach sehen Sie alle Antworten in einer Tabelle. Antworten, die nicht mit dem B
 
 Eine neue Runde löscht die vorige aus Firebase. Lädt das Lehrer-iPad versehentlich neu, geht es über **Fortsetzen** weiter.
 
+## Vollbild auf dem Lehrer-iPad
+
+Unten rechts gibt es auf dem Lehrer-iPad den Knopf **⛶ Vollbild**. Damit verschwinden Adressleiste und Tabs, gut für den Beamer.
+Nochmal tippen (**✕ Vollbild**) beendet das Vollbild.
+
+Am zuverlässigsten auf dem iPad: die Spielesammlung als eigenes Symbol ablegen. In Safari auf **Teilen** tippen,
+**„Zum Home-Bildschirm“** wählen, **Hinzufügen**. Über dieses Symbol startet die Spielesammlung immer ohne Adressleiste
+(dann wird der Vollbild-Knopf nicht gebraucht und ausgeblendet).
+
 ## Datenschutz
 
 In einer Runde werden nur Teamname, Teamzeichen und die Spielzüge gespeichert (höchstens 3 Tage). Lesen kann eine Runde nur,
