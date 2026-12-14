@@ -22,8 +22,9 @@ const isMC=t=>!t||t==='mc'||t==='pic';
 const tOf=q=>q.t||'mc';
 const VOW='aeiouäöüAEIOUÄÖÜ';
 const pattern=s=>Array.from(String(s||'')).map(ch=>/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?'_':(ch==='ß'?'ß':ch.toUpperCase())):ch).join('');
-const patHtml=(p,full)=>`<div class="pat">${String(p).split(' ').map(w=>`<span class="word">${Array.from(w).map((ch,i)=>ch==='_'?`<span class="ch gap">${full?esc(Array.from(full.split(' ').join(''))[0]):''}</span>`:/[A-ZÄÖÜß]/.test(ch)?`<span class="ch">${esc(ch)}</span>`:`<span class="ch pun">${esc(ch)}</span>`).join('')}</span>`).join('')}</div>`;
-const fullHtml=s=>`<div class="pat">${String(s).split(' ').map(w=>`<span class="word">${Array.from(w).map(ch=>`<span class="ch${/[a-zA-ZäöüÄÖÜß]/.test(ch)?(VOW.includes(ch)?' con':''):' pun'}">${esc(ch==='ß'?'ß':ch.toUpperCase())}</span>`).join('')}</span>`).join('')}</div>`;
+const patHtml=p=>`<div class="pat">${String(p).split(' ').map(w=>`<span class="word">${Array.from(w).map(ch=>ch==='_'?'<span class="ch gap"></span>':/[A-ZÄÖÜß]/.test(ch)?`<span class="ch">${esc(ch)}</span>`:`<span class="ch pun">${esc(ch)}</span>`).join('')}</span>`).join('')}</div>`;
+/* Auflösung: gleiches Raster wie in der Frage, die Vokale erscheinen nacheinander gelb in ihren Lücken */
+const fullHtml=s=>{let k=0;return `<div class="pat">${String(s).split(' ').map(w=>`<span class="word">${Array.from(w).map(ch=>!/[a-zA-ZäöüÄÖÜß]/.test(ch)?`<span class="ch pun">${esc(ch)}</span>`:VOW.includes(ch)?`<span class="ch gap fill" style="animation-delay:${(0.3+0.18*k++).toFixed(2)}s">${esc(ch.toUpperCase())}</span>`:`<span class="ch">${esc(ch==='ß'?'ß':ch.toUpperCase())}</span>`).join('')}</span>`).join('')}</div>`};
 const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:null};
 const fmtNum=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:3});
 const blankQ=t=>{t=t||'mc';const b={t,cat:'',q:'',s:DEF_S[t]};
