@@ -2,7 +2,7 @@
    Jede Spielart (game-*.js) meldet sich mit Z.register({...}) an. */
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[]};
-const VERSION='Spiele 7';
+const VERSION='Spiele 8';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -53,7 +53,25 @@ async function pinKey(pin){const k=await crypto.subtle.importKey('raw',enc(pin),
 /* ---------- Rahmen ---------- */
 let role=load('role',null);
 Z.role=()=>role;
-function page(html,{foot=true}={}){app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
+function page(html,{foot=true}={}){document.body.classList.toggle('isT',role==='teacher');fsSync();app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
+/* ---------- Vollbild (Lehrer-iPad) ---------- */
+const de=document.documentElement;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsCan=()=>!!(de.requestFullscreen||de.webkitRequestFullscreen);
+const isApp=()=>navigator.standalone||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches;
+const fsBtn=document.createElement('button');fsBtn.id='fsBtn';fsBtn.type='button';
+const fsTip=document.createElement('div');fsTip.id='fsTip';fsTip.className='hidden';
+fsTip.innerHTML=`<div class="h">Vollbild auf dem iPad</div><p>Dieser Browser erlaubt kein Vollbild per Knopf. So geht es trotzdem:</p><ol><li>In Safari oben auf <b>Teilen</b> (Quadrat mit Pfeil) tippen.</li><li><b>„Zum Home-Bildschirm“</b> wählen und <b>Hinzufügen</b>.</li><li>Die Spielesammlung ab jetzt über das neue Symbol öffnen – sie startet dann ohne Adressleiste.</li></ol><button class="s" type="button">Verstanden</button>`;
+function fsSync(){const on=!!fsEl();fsBtn.textContent=on?'✕ Vollbild':'⛶ Vollbild';fsBtn.setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');
+  fsBtn.classList.toggle('hidden',isApp()&&!on)}
+fsBtn.addEventListener('click',async()=>{
+  if(fsEl()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
+  if(fsCan()){try{await(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):de.webkitRequestFullscreen());return}catch(e){}}
+  fsTip.classList.remove('hidden')});
+fsTip.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'||e.target===fsTip)fsTip.classList.add('hidden')});
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+document.body.append(fsBtn,fsTip);
+Z.fsSync=fsSync;
 const msg=(text,ok)=>text?`<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`:'';
 function setMsg(sel,text,ok){const el=app.querySelector(sel);if(el)el.innerHTML=msg(text,ok)}
 const acts={};
