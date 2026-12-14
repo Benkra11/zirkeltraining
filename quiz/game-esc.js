@@ -18,6 +18,30 @@ const SAMPLE={name:'Der verschlossene Geräteraum',d:{mins:15,
   {ti:'Das Wettrennen',k:'choice',sol:'* Anna\nBen\nCem\nDana',tx:'Auf der Stoppuhr klebt ein Zettel:\n\nAnna ist schneller als Ben. Cem ist langsamer als Ben. Dana ist schneller als Anna.\n\nWer ist am zweitschnellsten?',hi:'Schreibt alle vier in eine Reihe, vom schnellsten zum langsamsten.'},
   {ti:'Die Anzeigetafel',k:'code',sol:'33',tx:'Die Anzeigetafel zeigt eine Zahlenreihe:\n\n2 · 3 · 5 · 9 · 17 · ?\n\nWelche Zahl kommt als Nächstes?',hi:'Schaut euch die Abstände zwischen den Zahlen an: 1, 2, 4, 8, …'},
   {ti:'Die letzte Tür',k:'text',sol:'Loch\nein Loch\ndas Loch\nGrube\nGraben',tx:'Auf der letzten Tür steht in großen Buchstaben:\n\n„Je mehr man davon wegnimmt, desto größer wird es.“\n\nWas ist gemeint?',hi:'Denkt an eine Schaufel und einen Sandkasten.'}]}};
+/* Mathe-Escape-Rooms (Kategorie Mathe-Spiele) */
+const MATH=[{name:'Der Tresor von Professor Pi',d:{mins:15,
+  intro:'Professor Pi hat seinen Tresor mit sieben Matheschlössern gesichert. Darin liegt die Lösung für die nächste Klassenarbeit … Knackt alle Schlösser, bevor die Zeit abläuft!',
+  outro:'Der Tresor springt auf! Darin liegt ein Zettel: „Wer so gut rechnet, braucht keine Lösungen.“ 😄',
+  stages:[
+  {ti:'Das erste Schloss',k:'code',sol:'217',tx:'Drei Ziffern:\n• Die erste ist die kleinste Primzahl.\n• Die zweite ist 3² − 2³.\n• Die dritte ist die Hälfte von 14.',hi:'Die kleinste Primzahl ist 2. 3² = 9 und 2³ = 8.'},
+  {ti:'Die Tafel',k:'text',sol:'sechs\n6',tx:'An der Tafel steht: 4x + 7 = 31\n\nDas Lösungswort ist x – als Zahl oder als Wort.',hi:'Zieht erst 7 ab, dann teilt durch 4.'},
+  {ti:'Der Preis',k:'choice',sol:'* 75 €\n80 €\n70 €\n85 €',tx:'Eine Jacke kostet 80 €. Im Schlussverkauf wird sie um 25 % billiger. Danach wird der neue Preis wieder um 25 % erhöht.\n\nWas kostet die Jacke jetzt?',hi:'25 % von 80 € sind 20 €. Rechnet dann 25 % vom neuen Preis.'},
+  {ti:'Die Zahlenleiter',k:'order',sol:'−2,5\n1/3\n0,4\n3/4\n1,2',tx:'Die Leiter fährt nur aus, wenn ihr die Zahlen vom kleinsten zum größten Wert antippt.',hi:'1/3 ist ungefähr 0,33 und 3/4 ist 0,75.'},
+  {ti:'Das Dreieck',k:'code',sol:'65',tx:'Auf dem Tresor ist ein Dreieck eingraviert. Der Winkel α ist 47° groß, β ist 68° groß.\n\nWie groß ist γ (in Grad)?',hi:'Die Winkelsumme im Dreieck beträgt 180°.'},
+  {ti:'Die Folge',k:'code',sol:'21',tx:'1 · 1 · 2 · 3 · 5 · 8 · 13 · ?\n\nWelche Zahl kommt als Nächstes?',hi:'Jede Zahl ist die Summe der beiden Zahlen davor.'},
+  {ti:'Die letzte Tür',k:'code',sol:'12',tx:'„Multipliziert man mich mit mir selbst, erhält man 144. Teilt man mich durch 3, erhält man 4.“\n\nWelche Zahl bin ich?',hi:'Welche Zahl mal sich selbst ergibt 144?'}]}},
+ {name:'Flucht aus dem Zahlenlabor',d:{mins:15,
+  intro:'Ein Experiment im Zahlenlabor ist schiefgegangen, und alle Türen haben sich verriegelt! Nur wer die Matheschlösser knackt, kommt wieder heraus.',
+  outro:'Die Labortür gleitet auf. Ihr seid frei – und echte Mathe-Profis! 🎉',
+  stages:[
+  {ti:'Das Labor-Schloss',k:'code',sol:'671',tx:'Drei Ziffern:\n• Die erste: 7 · 8 − 50\n• Die zweite: 63 : 9\n• Die dritte: 2 + 3 · 2 − 7',hi:'Punkt vor Strich: erst malnehmen, dann plus und minus.'},
+  {ti:'Die Brüche',k:'choice',sol:'1/2\n* 3/4\n2/3\n5/8',tx:'Auf vier Reagenzgläsern stehen Brüche. Nur das Glas mit dem größten Bruch öffnet die Klappe.\n\nWelcher Bruch ist am größten?',hi:'Macht alle Brüche gleichnamig, zum Beispiel mit dem Nenner 24.'},
+  {ti:'Die Form',k:'text',sol:'Quadrat\nein Quadrat\ndas Quadrat',tx:'Auf dem Bildschirm blinkt:\n„Ich habe vier gleich lange Seiten und vier rechte Winkel.“\n\nWie heiße ich?',hi:'Ein besonderes Rechteck.'},
+  {ti:'Das Maßband',k:'order',sol:'5 mm\n3 cm\n1 dm\n50 cm\n2 m',tx:'Sortiert die Längen von kurz nach lang.',hi:'1 dm = 10 cm, 1 m = 100 cm.'},
+  {ti:'Der Zaun',k:'code',sol:'24',tx:'Das Versuchsbeet ist ein Rechteck: 7 cm lang und 5 cm breit.\n\nWie lang ist der Umfang in cm?',hi:'Umfang = 2 · Länge + 2 · Breite.'},
+  {ti:'Die Folge',k:'code',sol:'48',tx:'3 · 6 · 12 · 24 · ?\n\nWelche Zahl kommt als Nächstes?',hi:'Jede Zahl ist doppelt so groß wie die davor.'},
+  {ti:'Der Ausgang',k:'code',sol:'15',tx:'„Ich bin eine Zahl zwischen 10 und 20. Ich bin durch 3 und durch 5 teilbar.“\n\nWelche Zahl bin ich?',hi:'Die Zahl ist ein Vielfaches von 3 · 5.'}]}}];
+MATH.forEach(s=>Z.late('mesc',s.name));
 const lines=s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 
 /* ---------- Editor ---------- */
@@ -145,11 +169,15 @@ async function check(v){const R=Z.R(),St=Z.St(),es=ES(St),i=es.st,s=R.x.st[i];if
     const fb=app.querySelector('#fb');if(fb)fb.innerHTML='<div class="msg err">Leider falsch. In 5 Sekunden könnt ihr es nochmal versuchen.</div>'}}
 acts.eHint=()=>{const St=Z.St(),es=ES(St);if(es.hints[es.st])return;es.hints[es.st]=true;es.h++;Z.saveSt();Z.teamWrite({n:0,st:es.st,h:es.h}).catch(Z.liveMsg);sDraw(Z.R(),St)};
 
-Z.register({type:'esc',label:'Escape-Room',icon:'🔐',desc:'Rätsel lösen, Schlösser knacken, schneller als die anderen',newName:'Neuer Escape-Room',
+const ESC={type:'esc',label:'Escape-Room',icon:'🔐',desc:'Rätsel lösen, Schlösser knacken, schneller als die anderen',newName:'Neuer Escape-Room',
   samples:[SAMPLE],blank:()=>({mins:15,intro:'',outro:'Geschafft! Ihr seid frei! 🎉',stages:[blankStage()]}),
   summary:d=>{const n=(d.stages||[]).length;return n+' '+plural(n,'Rätsel','Rätsel')+' · '+(d.mins||15)+' Minuten'},
   editor,prepare,count:()=>1,
   round:G=>{const o={x:{intro:G.d.intro,outro:G.d.outro,st:G.d.st}};if(G.ph!=='lobby')o.s=G.d.mins*60;o.n=Math.max(0,G.n);return o},
   next,onTeams,tDraw,score,isLast:()=>true,progressText:G=>G.name,nextLabel:'Endergebnis',
-  sDraw,busy:()=>true,endLine:(R,St)=>{const es=St.es||{st:0},n=(R.x&&R.x.st||[]).length;return `<h2 class="mute">${es.st} von ${n} Rätseln gelöst</h2>`}});
+  sDraw,busy:()=>true,endLine:(R,St)=>{const es=St.es||{st:0},n=(R.x&&R.x.st||[]).length;return `<h2 class="mute">${es.st} von ${n} Rätseln gelöst</h2>`}};
+Z.register(ESC);
+/* Gleiche Spielart, eigene Kachel in den Mathe-Spielen */
+Z.register(Object.assign({},ESC,{ord:7,type:'mesc',group:'mathe',label:'Mathe-Escape-Room',icon:'🔢',desc:'Matherätsel knacken die Zahlenschlösser – live sieht man, wer wie weit ist',newName:'Neuer Mathe-Escape-Room',
+  intro:'Wie der Escape-Room, nur mit Matheaufgaben: Gleichungen, Brüche, Prozent, Geometrie und Zahlenfolgen.',samples:MATH}));
 })();

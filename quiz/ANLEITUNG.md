@@ -1,4 +1,4 @@
-# Spielesammlung (Quiz, Escape-Room, Stadt-Land-Fluss)
+# Spielesammlung (Quiz, Escape-Room, Stadt-Land-Fluss, Mathe-Spiele)
 
 Teams spielen auf den Schul-iPads, das Lehrer-iPad zeigt Code, Spielverlauf und die Rangliste mit Siegertreppchen.
 
@@ -78,6 +78,30 @@ Beispiel: **„Der verschlossene Geräteraum“** (6 Rätsel, 15 Minuten).
 Rubriken wählen Sie unter **Bearbeiten**: Vorschläge antippen oder eigene Rubriken eintippen (2 bis 10). Zeit, Anzahl Runden und Buchstaben sind ebenfalls einstellbar. Für verschiedene Klassen einfach mit **Kopie anlegen** mehrere Varianten speichern. Ein Team kann „STOPP“ rufen, dann haben alle noch 10 Sekunden.
 Danach sehen Sie alle Antworten in einer Tabelle. Antworten, die nicht mit dem Buchstaben beginnen, sind schon als ungültig markiert;
 **Antippen** schaltet zwischen gültig und ungültig um. Wertung: 20 (nur ein Team hat etwas), 10 (eigene Antwort), 5 (doppelt), 0.
+
+### 🧮 Mathe-Spiele
+Die Kachel **Mathe-Spiele** auf der Startseite enthält sechs Spielarten. Zu jeder gibt es fertige Beispiele.
+Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komma).
+
+| Spiel | Ablauf | Punkte |
+|---|---|---|
+| ⚡ Kopfrechen-Sprint | Alle Teams rechnen gleichzeitig dieselben Aufgaben, z. B. 60 Sekunden. Am Lehrer-iPad läuft ein Balkenrennen. Aufgabenbereiche wählbar (Einmaleins bis Gleichungen, Prozent, Potenzen …). | 1 Punkt je richtige Aufgabe |
+| 🎱 Mathe-Bingo | Vorne erscheint eine Aufgabe, jedes Team hat eine eigene Karte mit Ergebnissen und tippt das Ergebnis an. Falsch getippt = 4 Sekunden Pause. Am Lehrer-iPad sieht man alle Karten im Kleinen. | Bingo-Reihenfolge, dann Treffer |
+| 📊 Live-Statistik | Teams würfeln (echt oder virtuell), geben Messwerte ein oder zählen Kategorien. Das Säulendiagramm wächst live. Danach berechnen alle Mittelwert, Median, Modalwert oder Spannweite. | genau richtig 1000, knapp daneben 500 |
+| 📈 Graphen-Treffer | Graph → passende Gleichung wählen, Gleichung → passenden Graphen wählen, oder einen Punkt antippen (Nullstelle, Scheitelpunkt …). | richtig: 1000 bis 500 nach Tempo |
+| 🔢 Mathe-Escape-Room | Wie der Escape-Room, mit Matherätseln. Beispiele für Klasse 5/6 und 7/8. | wie Escape-Room |
+| ⚔️ Mathe-Duell | K.-o.-Turnier: Teams werden ausgelost, je zwei bekommen dieselbe Aufgabe. Die schnellste richtige Antwort holt den Punkt, wer zuerst 3 Punkte hat (einstellbar), kommt weiter. Ungerade Teamzahl: Freilos. | Turnierrunde, dann Punkte |
+
+**Eigene Aufgaben** (Bingo, Duell), eine pro Zeile, Ergebnis nach dem letzten `=`:
+
+```
+7 · 8 = 56
+25 % von 80 = 20
+3x = 27 → x = 9
+```
+
+Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
+Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
 
 ## Ablauf in der Stunde
 

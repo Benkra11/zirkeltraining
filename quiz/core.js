@@ -1,8 +1,9 @@
 /* Spielesammlung – gemeinsamer Unterbau: Firebase, Bibliothek, Runden-Code, Teams, Rangliste.
    Jede Spielart (game-*.js) meldet sich mit Z.register({...}) an. */
 (()=>{
-const Z=window.Z={GAMES:{},ORDER:[]};
-const VERSION='Spiele 8';
+const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
+  mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
+const VERSION='Spiele 9';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -116,7 +117,7 @@ async function fetchLib(key){const q=await F.getDocs(F.collection(fs,'lib',key,'
 async function refreshLib(){if(!lib||!lib.key||!await dbReady)return;try{const items=await fetchLib(lib.key);
   // Lokale, noch nicht gespeicherte Änderungen behalten
   Object.keys(pending).forEach(id=>{const loc=lib.items.find(i=>i.id===id);const k=items.findIndex(i=>i.id===id);if(loc){if(k>=0)items[k]=loc;else items.push(loc)}});
-  if(JSON.stringify(items)!==JSON.stringify(lib.items)){lib.items=items;saveLib();if(T.where==='home')T.home();else if(T.where&&T.where.startsWith('cat:'))T.cat(T.where.slice(4))}}catch(e){}}
+  if(JSON.stringify(items)!==JSON.stringify(lib.items)){lib.items=items;saveLib();if(T.where==='home')T.home();else if(T.where&&T.where.startsWith('cat:'))T.cat(T.where.slice(4));else if(T.where&&T.where.startsWith('grp:'))T.group(T.where.slice(4))}}catch(e){}}
 function seedItems(){const out=[];
   const old=load('cats',null);// Kataloge aus Version 1–3
   if(Array.isArray(old))old.forEach(c=>out.push({type:'quiz',name:c.name,d:{qs:c.qs}}));
@@ -124,6 +125,7 @@ function seedItems(){const out=[];
   return out}
 /* Beispiele, die nach dem Anlegen einer Sammlung dazukamen, einmal ergänzen */
 const LATE=[['quiz','Großer Fragenpool']];
+Z.late=(t,name)=>LATE.push([t,name]);
 function addLate(){if(!lib||!lib.key)return;const done=load('late.'+lib.key,[]);let ch=false;
   LATE.forEach(([t,name])=>{if(done.includes(name))return;done.push(name);ch=true;
     if(lib.items.some(i=>i.type===t&&i.name===name))return;
@@ -162,18 +164,32 @@ T.home=(note)=>{Z.stop();if(!lib||!lib.key)return T.login();addLate();T.where='h
   const COLS=['var(--c1)','var(--c4)','var(--c2)','var(--c3)'];
   page(`<div class="top"><h2>Spielesammlung</h2><span class="pill">👩‍🏫 Lehrer-iPad</span></div>
   ${run?`<div class="card row" style="background:#ffcf3326;margin-bottom:18px"><div class="grow"><h3>Laufende Runde ${esc(G.id)}</h3><span class="mute">${esc(G.name)}</span></div><button class="gold" data-act="resume">Fortsetzen</button></div>`:''}
-  <div class="hub">${Z.ORDER.map((t,k)=>{const g=Z.GAMES[t],n=Z.items(t).length;
-    return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span>${esc(g.label)}<small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}
+  <div class="hub">${hubTiles().map((x,k)=>{const n=x.types.reduce((a,t)=>a+Z.items(t).length,0);
+    return `<button data-act="${x.grp?'group':'cat'}" data-t="${x.grp||x.types[0]}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${x.icon}</span>${esc(x.label)}<small>${esc(x.desc)}</small><span class="badge">${x.grp?x.types.length+' Spielarten · ':''}${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}
     <button class="soon" disabled><span class="ic">✨</span>Weitere Spiele<small>bald verfügbar</small></button></div>
   <div id="m">${msg(note,true)}</div>
   <div class="row" style="margin-top:26px"><span class="grow"></span><button class="s" data-act="logout">Abmelden</button></div>`);
   refreshLib()};
 acts.resume=()=>T.live();
+/* Kacheln der Startseite: einzelne Spielarten und Kategorien (z. B. Mathe-Spiele) */
+function hubTiles(){const out=[],seen={};Z.ORDER.forEach(t=>{const g=Z.GAMES[t];
+  if(g.group&&Z.GROUPS[g.group]){if(seen[g.group]){seen[g.group].types.push(t);return}const gr=Z.GROUPS[g.group];
+    out.push(seen[g.group]={grp:g.group,types:[t],icon:gr.icon,label:gr.label,desc:gr.desc});return}
+  out.push({types:[t],icon:g.icon,label:g.label,desc:g.desc})});return out.filter(x=>!x.grp).concat(out.filter(x=>x.grp))}
+acts.group=d=>T.group(d.t);
+T.group=(grp,note)=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='grp:'+grp;const gr=Z.GROUPS[grp];
+  const types=Z.ORDER.filter(t=>Z.GAMES[t].group===grp).sort((a,b)=>(Z.GAMES[a].ord||0)-(Z.GAMES[b].ord||0));const COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
+  page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${gr.icon} ${esc(gr.label)}</span></div>
+  <h2 style="margin-bottom:14px">${esc(gr.label)}</h2>
+  <div class="hub">${types.map((t,k)=>{const g=Z.GAMES[t],n=Z.items(t).length;
+    return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span>${esc(g.label)}<small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
+  <div id="m">${msg(note,true)}</div>`);refreshLib()};
 acts.cat=d=>T.cat(d.t);
 acts.home=()=>T.home();
 T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.items(type);
-  page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${g.icon} ${esc(g.label)}</span></div>
-  <h2 style="margin-bottom:14px">${esc(g.label)}</h2>
+  const gr=g.group&&Z.GROUPS[g.group];
+  page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>'}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
+  <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   <div class="stack">${its.map(it=>`<div class="card row"><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ Starten</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
