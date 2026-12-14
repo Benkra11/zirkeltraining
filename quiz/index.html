@@ -181,6 +181,59 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 .thumb{display:inline-flex;align-items:center}
 .thumb svg{width:72px;height:auto;border-radius:4px}
 .qmap{margin-top:10px}
+/* Mathe-Spiele */
+.mtask{font:700 clamp(44px,9vw,96px)/1.1 Fredoka,system-ui,sans-serif;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.mdisp{font:700 clamp(40px,7vw,64px)/1 Fredoka,system-ui,sans-serif;text-align:center;background:#0d0820;border:3px solid #ffffff33;border-radius:18px;padding:14px;margin:6px auto;width:min(100%,420px);min-height:86px;font-variant-numeric:tabular-nums}
+.mdisp.empty{color:#ffffff40}
+.mpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,420px);margin:8px auto 0}
+.mpad button{min-height:68px;font-size:32px;border-radius:16px}
+.mpad .mok{grid-column:span 2}
+.race{display:flex;flex-direction:column;gap:10px}
+.lane{display:flex;align-items:center;gap:12px}
+.lane .nm{min-width:180px;font-weight:700;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .track{flex:1;background:#ffffff12;border-radius:12px;height:clamp(46px,7vh,70px);overflow:hidden}
+.lane .bar{height:100%;border-radius:12px;display:flex;justify-content:flex-end;align-items:center;padding-right:8px;font-size:28px;transition:width .5s cubic-bezier(.2,.9,.3,1.1)}
+.lane>b{min-width:50px;text-align:right;font-size:30px}
+.bar.c1{background:var(--c1)}.bar.c2{background:var(--c2)}.bar.c3{background:var(--c3)}.bar.c4{background:var(--c4)}
+.bcard{display:grid;gap:10px;width:min(100%,640px);margin:10px auto 0}
+.bcard button{aspect-ratio:1/1;min-height:0;font-size:clamp(22px,5vw,40px);padding:4px;background:#ffffff1f;border-radius:16px}
+.bcard button.on{background:var(--c2);opacity:1;outline:4px solid #fff;outline-offset:-4px}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.mc{background:var(--card);border-radius:16px;padding:10px;text-align:center}
+.mc.win{background:#ffcf3340;outline:3px solid var(--gold)}
+.mc .nm{font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{display:grid;gap:4px;margin:0 auto;width:100px}
+.mini i{aspect-ratio:1/1;border-radius:4px;background:#ffffff22}.mini i.on{background:var(--c2)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:240px;padding:28px 6px 0;background:#ffffff0a;border-radius:18px;margin-top:6px}
+.chart.big{height:min(46vh,420px)}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .col b{font-size:20px}
+.chart .bar{width:100%;border-radius:10px 10px 0 0;min-height:2px;transition:height .5s cubic-bezier(.2,.9,.3,1.1)}
+.chart .col span{font-size:16px;color:var(--mute);padding:6px 0;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+.stiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stile{background:var(--card);border-radius:16px;padding:10px 14px;text-align:center}
+.stile small{display:block;color:var(--mute);font-size:15px}.stile b{font-size:30px}
+.stile.ask{background:#ffcf3333;outline:3px dashed var(--gold)}
+.dice{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,520px);margin:0 auto}
+.dice button{flex-direction:column;min-height:120px;gap:0}.dice button span{font-size:72px;line-height:1}.dice button small{font-size:20px}
+.plot{width:100%;height:auto;display:block;background:#0d0820;border-radius:18px}
+.plot .gl{stroke:#ffffff22;stroke-width:1.5}.plot .gl.sm{stroke:#ffffff10}
+.plot .ax{stroke:#ffffffcc;stroke-width:3}
+.plot .tl{fill:#c9c2ea;font:500 18px Fredoka;text-anchor:middle}.plot .tl.b{font-weight:700;font-size:22px;fill:#fff}
+.plot.click{cursor:crosshair}
+.gbig{display:grid;grid-template-columns:minmax(0,min(56vh,560px)) 1fr;gap:18px;align-items:center}
+.gstu{width:min(100%,52vh);margin:0 auto}
+.gedit{display:grid;grid-template-columns:1fr 240px;gap:14px;margin-top:10px}
+.gtiles .tile{padding:34px 12px 12px}
+.gmini{width:100%;max-width:220px}.gmini .plot{background:#0003}
+.ftile{font-size:clamp(22px,3.4vw,36px)}
+.fline{font:700 clamp(32px,5.5vw,60px)/1.1 Fredoka,system-ui,sans-serif;text-align:center;margin:4px 0 14px;color:var(--gold)}
+.duels{display:flex;flex-direction:column;gap:10px}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:12px 18px;font-size:22px}
+.duel .nm{font-weight:700}.duel .nm.r{text-align:right}.duel .nm.win{color:var(--gold)}
+.duel .sc{font-size:32px;min-width:90px;text-align:center}
+.duel.done{opacity:.75}
+@media (max-width:760px){.gbig,.gedit{grid-template-columns:1fr}.lane .nm{min-width:110px;font-size:18px}}
 /* Vollbild-Knopf (nur Lehrer) */
 #fsBtn{display:none;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:50;min-height:44px;padding:6px 14px;font-size:16px;border-radius:12px;background:#ffffff26;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.75}
 #fsBtn:hover,#fsBtn:focus-visible{opacity:1}
@@ -199,13 +252,19 @@ body.isT #app{padding-bottom:64px}
 <div id="app"></div>
 <script src="../firebase-config.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script src="core.js?v=8"></script>
+<script src="core.js?v=9"></script>
 <script src="worldmap.js?v=6"></script>
 <script src="media.js?v=6"></script>
 <script src="quiz-pool.js?v=6"></script>
 <script src="game-quiz.js?v=7"></script>
-<script src="game-esc.js?v=6"></script>
+<script src="game-esc.js?v=9"></script>
 <script src="game-slf.js?v=6"></script>
+<script src="math-common.js?v=9"></script>
+<script src="game-sprint.js?v=9"></script>
+<script src="game-bingo.js?v=9"></script>
+<script src="game-stat.js?v=9"></script>
+<script src="game-graph.js?v=9"></script>
+<script src="game-duel.js?v=9"></script>
 <script>Z.boot()</script>
 </body>
 </html>
