@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 10';
+const VERSION='Spiele 11';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -125,9 +125,10 @@ function seedItems(){const out=[];
   return out}
 /* Beispiele, die nach dem Anlegen einer Sammlung dazukamen, einmal ergänzen */
 const LATE=[['quiz','Großer Fragenpool']];
-Z.late=(t,name)=>LATE.push([t,name]);
+Z.late=(t,name,fn)=>LATE.push([t,name,fn]);
 function addLate(){if(!lib||!lib.key)return;const done=load('late.'+lib.key,[]);let ch=false;
-  LATE.forEach(([t,name])=>{if(done.includes(name))return;done.push(name);ch=true;
+  LATE.forEach(([t,name,fn])=>{if(done.includes(name))return;done.push(name);ch=true;
+    if(fn){try{fn(lib.items)}catch(e){console.warn(e)}return}// Ergänzung bestehender Spiele
     if(lib.items.some(i=>i.type===t&&i.name===name))return;
     const s=(Z.GAMES[t].samples||[]).find(x=>x&&x.name===name);if(s)Z.addItem(t,name,JSON.parse(JSON.stringify(s.d)))});
   if(ch)save('late.'+lib.key,done)}

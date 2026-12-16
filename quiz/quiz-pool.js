@@ -1,5 +1,5 @@
 /* Fragenpool für das Quiz: 7 Rubriken mit je 20 Fragen und je 20 Fragen der Sonderarten.
-   Format einer Frage siehe game-quiz.js (t: mc | pic | vow | est | map). */
+   Format einer Frage siehe game-quiz.js (t: mc | pic | vow | est | map | who | ord). */
 (()=>{
 const mc=(cat,q,a,c,s)=>({t:'mc',cat,q,a,c,s:s||20});
 const P=[];
@@ -184,6 +184,53 @@ add('Logos',[
  ['der Grand Canyon',36.1069,-112.1129],['die Niagarafälle',43.0962,-79.0377],['der Uluru (Ayers Rock)',-25.3444,131.0369],
  ['der Mont Blanc',45.8326,6.8652],['der Tafelberg in Kapstadt',-33.9628,18.4098],['der Fuji',35.3606,138.7274]]
  .forEach(([p,lat,lon])=>P.push({t:'map',cat:'Ortung',q:'Wo liegt '+p+'?',lat,lon,s:45}));
+
+/* Wer bin ich? – Hinweise vom schwersten zum leichtesten */
+[['Welches Tier bin ich?',['Ich bin ein Säugetier.','Ich lebe in Afrika oder Asien.','Ich bin das größte Landtier der Erde.','Ich habe einen Rüssel.'],['Elefant']],
+ ['Welches Bauwerk bin ich?',['Ich wurde 1889 für eine Weltausstellung gebaut.','Ich bin aus Eisen und über 300 m hoch.','Eigentlich sollte ich nach 20 Jahren wieder abgerissen werden.','Ich stehe in Paris.'],['Eiffelturm','Der Eiffelturm']],
+ ['Wer bin ich?',['Ich war Physiker.','Ich wurde 1879 in Ulm geboren.','1921 bekam ich den Nobelpreis.','Meine berühmteste Formel ist E = mc².'],['Albert Einstein','Einstein']],
+ ['Welcher Planet bin ich?',['Ich habe zwei kleine Monde.','Auf mir steht der höchste Vulkan des Sonnensystems.','Mehrere Roboterfahrzeuge erkunden mich.','Man nennt mich den Roten Planeten.'],['Mars']],
+ ['Welches Obst bin ich?',['Ich wachse in den Tropen.','Ich enthalte viel Kalium.','Ich wachse in Büscheln an einer Staude.','Ich bin krumm und meistens gelb.'],['Banane','Bananen']],
+ ['Welcher Gegenstand bin ich?',['Ich passe in die Hosentasche.','Ich habe meistens mehrere Kameras.','Ich muss regelmäßig an die Steckdose.','Mit mir telefoniert man und surft im Internet.'],['Smartphone','Handy','Mobiltelefon']],
+ ['Welches Tier bin ich?',['Ich bin ein Vogel.','Ich kann nicht fliegen.','Ich bin ein hervorragender Schwimmer.','Die meisten von uns leben auf der Südhalbkugel, zum Beispiel in der Antarktis.'],['Pinguin','Kaiserpinguin']],
+ ['Welches Land bin ich?',['Ich liege in Europa.','Meine Hauptstadt ist über 2500 Jahre alt.','Pizza und Pasta kommen von mir.','Auf der Landkarte sehe ich aus wie ein Stiefel.'],['Italien']],
+ ['Wer bin ich?',['Ich war ein Dichter.','Ich lebte lange in Weimar.','Ich schrieb das Gedicht „Erlkönig“.','Mein bekanntestes Werk heißt „Faust“.'],['Goethe','Johann Wolfgang von Goethe','Johann Wolfgang Goethe']],
+ ['Welches Organ bin ich?',['Ich bin ungefähr so groß wie eine Faust.','Ich arbeite ein Leben lang ohne Pause.','Ich bestehe aus vier Kammern.','Ich pumpe das Blut durch den Körper.'],['Herz','Das Herz']],
+ ['Welches Videospiel bin ich?',['Ich bin eines der meistverkauften Spiele aller Zeiten.','In mir kann man überleben oder kreativ bauen.','Nachts kommen Zombies und Creeper.','Alles in mir besteht aus Blöcken.'],['Minecraft']],
+ ['Welche Stadt bin ich?',['Ich bin die größte Stadt meines Landes.','Ich war fast 30 Jahre lang durch eine Mauer geteilt.','Hier steht das Brandenburger Tor.','Ich bin die Hauptstadt Deutschlands.'],['Berlin']],
+ ['Welches chemische Element bin ich?',['Mein Zeichen ist ein einzelner Buchstabe.','Ich bin farblos und geruchlos.','Pflanzen geben mich bei der Fotosynthese ab.','Ohne mich könntet ihr nicht atmen.'],['Sauerstoff']],
+ ['Welches Musikinstrument bin ich?',['In mir schlagen kleine Hämmer auf Saiten.','Ich habe 88 Tasten.','Meine Tasten sind schwarz und weiß.','Man spielt mich mit zwei Händen, oft im Sitzen.'],['Klavier','Piano','Flügel']],
+ ['Welche Sportart bin ich?',['Ich wurde 1891 in den USA erfunden.','Bei mir gibt es Würfe für 1, 2 oder 3 Punkte.','Fünf Spieler pro Team stehen auf dem Feld.','Der Ball muss in einen Korb in 3,05 m Höhe.'],['Basketball']],
+ ['Welches Tier bin ich?',['Ich bin ein Reptil.','Ich kann meine Augen unabhängig voneinander bewegen.','Ich fange Insekten mit meiner langen Zunge.','Ich kann meine Farbe wechseln.'],['Chamäleon','Chamaeleon']],
+ ['Welcher Fluss bin ich?',['Ich entspringe in der Schweiz.','Ich bilde einen Teil der Grenze zwischen Deutschland und Frankreich.','Ich fließe durch Köln und Düsseldorf.','An meinem Ufer steht der Loreley-Felsen.'],['Rhein','Der Rhein']],
+ ['Was bin ich?',['Ich bin ein Eingabegerät.','Ich wurde in den 1960er-Jahren erfunden.','Ich habe meist zwei Tasten und ein Rad.','Ich heiße so wie ein kleines Tier.'],['Maus','Computermaus','Computer-Maus']],
+ ['Wer bin ich?',['Ich lebte vor über 500 Jahren in Italien.','Ich war Maler, Erfinder und Forscher.','Ich zeichnete Pläne für Flugmaschinen.','Ich malte die „Mona Lisa“.'],['Leonardo da Vinci','Leonardo','da Vinci']],
+ ['Was bin ich?',['Ich bin ein Naturschauspiel.','Ich entstehe, wenn Sonnenlicht in Wassertropfen gebrochen wird.','Ihr seht mich nur, wenn die Sonne hinter euch steht.','Ich bin ein bunter Bogen am Himmel.'],['Regenbogen','Ein Regenbogen']]]
+ .forEach(([q,hints,sol])=>P.push({t:'who',cat:'Wer bin ich?',q,hints,sol,s:60}));
+
+/* Zeitstrahl – Ereignisse in richtiger Reihenfolge (Jahr | Ereignis) */
+const ZT='Bringt die Ereignisse in die richtige Reihenfolge – das früheste zuerst.';
+[['Erfindungen: Was kam zuerst?',[['um 1450','Buchdruck mit beweglichen Lettern'],['1608','Fernrohr'],['1769','Dampfmaschine von James Watt'],['1876','Telefon'],['1960','Laser']]],
+ ['Raumfahrt',[['1957','Sputnik 1, erster Satellit'],['1961','Juri Gagarin, erster Mensch im All'],['1969','Erste Mondlandung'],['1981','Erster Flug eines Space Shuttles'],['1998','Erstes Modul der ISS im All']]],
+ ['Deutsche Geschichte',[['1871','Gründung des Deutschen Kaiserreichs'],['1919','Weimarer Republik'],['1949','Gründung der Bundesrepublik Deutschland'],['1961','Bau der Berliner Mauer'],['1990','Deutsche Wiedervereinigung']]],
+ ['Antike',[['um 2560 v. Chr.','Bau der Cheops-Pyramide'],['776 v. Chr.','Erste überlieferte Olympische Spiele'],['753 v. Chr.','Gründung Roms (Sage)'],['44 v. Chr.','Ermordung von Julius Cäsar'],['79 n. Chr.','Vesuv verschüttet Pompeji']]],
+ ['Entdecker',[['1492','Kolumbus erreicht Amerika'],['1498','Vasco da Gama findet den Seeweg nach Indien'],['1519','Magellans Weltumsegelung beginnt'],['1770','James Cook erreicht Australien'],['1911','Amundsen erreicht den Südpol']]],
+ ['Computer und Internet',[['1941','Konrad Zuses Rechner Z3'],['1971','Erster Mikroprozessor'],['1991','Erste Webseite im World Wide Web'],['1998','Gründung von Google'],['2007','Erstes iPhone']]],
+ ['Gaming',[['1972','Pong'],['1989','Game Boy'],['1994','Erste PlayStation'],['2011','Minecraft (Vollversion)'],['2017','Fortnite']]],
+ ['Social Media',[['2004','Facebook'],['2005','YouTube'],['2009','WhatsApp'],['2010','Instagram'],['2011','Snapchat']]],
+ ['Erfolge der deutschen Fußball-Nationalmannschaft der Männer',[['1954','Weltmeister in Bern'],['1974','Weltmeister im eigenen Land'],['1990','Weltmeister in Rom'],['1996','Europameister in England'],['2014','Weltmeister in Rio de Janeiro']]],
+ ['Wissenschaft',[['1895','Röntgen entdeckt die X-Strahlen'],['1905','Einsteins Relativitätstheorie'],['1928','Entdeckung des Penicillins'],['1953','Struktur der DNA entschlüsselt'],['1996','Klonschaf Dolly']]],
+ ['Musik',[['1685','Geburt von Johann Sebastian Bach'],['1756','Geburt von Wolfgang Amadeus Mozart'],['1770','Geburt von Ludwig van Beethoven'],['1887','Grammophon und Schallplatte'],['1962','Erste Single der Beatles']]],
+ ['Verkehr',[['1835','Erste deutsche Eisenbahn Nürnberg–Fürth'],['1886','Erstes Auto von Carl Benz'],['1903','Erster Motorflug der Brüder Wright'],['1932','Erste Autobahn Köln–Bonn'],['1991','ICE im Linienverkehr']]],
+ ['Erdgeschichte',[['vor 4,6 Mrd. Jahren','Die Erde entsteht'],['vor ca. 3,5 Mrd. Jahren','Erste Lebewesen'],['vor ca. 230 Mio. Jahren','Erste Dinosaurier'],['vor 66 Mio. Jahren','Aussterben der Dinosaurier'],['vor ca. 300 000 Jahren','Erste Menschen unserer Art']]],
+ ['Mittelalter und frühe Neuzeit',[['800','Karl der Große wird Kaiser'],['1215','Magna Carta in England'],['1347','Die Pest erreicht Europa'],['1517','Luthers 95 Thesen'],['1618','Beginn des Dreißigjährigen Kriegs']]],
+ ['Weltgeschichte',[['1776','Unabhängigkeitserklärung der USA'],['1789','Sturm auf die Bastille'],['1918','Ende des Ersten Weltkriegs'],['1945','Ende des Zweiten Weltkriegs'],['1992','Vertrag von Maastricht (EU)']]],
+ ['Erfindungen im Alltag',[['1817','Laufmaschine von Karl Drais'],['1879','Glühbirne von Edison'],['1923','Erste Radiosendung in Deutschland'],['1967','Farbfernsehen in Deutschland'],['1982','Musik-CD']]],
+ ['Berühmte Bauwerke',[['1248','Baubeginn des Kölner Doms'],['1886','Freiheitsstatue'],['1889','Eiffelturm'],['1931','Empire State Building'],['2010','Burj Khalifa']]],
+ ['Olympische Sommerspiele',[['1896','Athen: erste Spiele der Neuzeit'],['1936','Berlin'],['1972','München'],['2008','Peking'],['2024','Paris']]],
+ ['Berühmte Forscher: Wer wurde zuerst geboren?',[['1452','Leonardo da Vinci'],['1564','Galileo Galilei'],['1643','Isaac Newton'],['1879','Albert Einstein'],['1942','Stephen Hawking']]],
+ ['Nachrichten übermitteln',[['1840','Erste Briefmarke'],['1844','Erstes Telegramm per Morsecode'],['1971','Erste E-Mail'],['1973','Erstes Handy-Telefonat'],['1992','Erste SMS']]]]
+ .forEach(([title,it])=>P.push({t:'ord',cat:'Zeitstrahl',q:title+': '+ZT,it:it.map(([y,e])=>({y,e})),s:45}));
 
 /* Richtige Antwort auf A–D verteilen (fest, damit die Reihenfolge immer gleich ist) */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;

@@ -1,4 +1,4 @@
-# Spielesammlung (Quiz, Escape-Room, Stadt-Land-Fluss, Mathe-Spiele)
+# Spielesammlung (Quiz, Escape-Room, Stadt-Land-Fluss, Mathe-Spiele, IT-Spiele)
 
 Teams spielen auf den Schul-iPads, das Lehrer-iPad zeigt Code, Spielverlauf und die Rangliste mit Siegertreppchen.
 
@@ -30,9 +30,11 @@ Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Sta
 | 🔡 Konsonanten-Chaos | nur die Konsonanten sind zu sehen, die Vokale fehlen, ganzen Begriff eintippen; bei der Auflösung erscheinen die Vokale gelb in ihren Lücken | richtig: 1000 bis 500 nach Tempo |
 | 📏 Schätzfrage | Zahl eintippen | nächster Wert 1000, zweiter 700, dritter 500, sonst 300 |
 | 📍 Ortung | Pin auf die Weltkarte setzen | wie Schätzfrage, nach Entfernung in km |
+| 🕵️ Wer bin ich? | Hinweise werden nach und nach aufgedeckt (am Beamer und auf den Team-iPads), Lösung eintippen | je früher richtig, desto mehr: beim 1. Hinweis 1000, beim letzten 300 |
+| ⏳ Zeitstrahl | Ereignisse (ohne Jahreszahlen) in die richtige Reihenfolge tippen, bei der Auflösung erscheint der Zeitstrahl | alles richtig 1000 bis 500 nach Tempo, sonst 100 je richtigem Platz |
 
 Die Zeit zählt ab dem Moment, in dem die Frage auf dem jeweiligen Team-iPad erscheint.
-Die Sammlung **„Großer Fragenpool“** enthält 220 Fragen: je 20 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen und Ortung. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
+Die Sammlung **„Großer Fragenpool“** enthält 260 Fragen: je 20 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen, Ortung, Wer bin ich? und Zeitstrahl. Ein schon vorhandener Fragenpool bekommt die neuen Rubriken beim nächsten Anmelden automatisch dazu. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
 
 **Als Text einfügen** (Knopf „Als Text“ im Editor), Fragen durch Leerzeilen trennen:
 
@@ -50,6 +52,18 @@ Typ: Konsonanten-Chaos
 Typ: Ortung
 @ 48.8584, 2.2945
 
+? Welches Tier bin ich?
+Typ: Wer bin ich?
+> Ich bin ein Säugetier.
+> Ich lebe in Afrika oder Asien.
+> Ich habe einen Rüssel.
+~ Elefant
+
+? Ordnet die Erfindungen – die älteste zuerst
+| um 1450 | Buchdruck
+| 1876 | Telefon
+| 1969 | Mondlandung
+
 ? Zu welchem Land gehört diese Flagge?
 Rubrik: Flaggen
 Bild: flag:fr
@@ -58,7 +72,7 @@ Bild: flag:fr
 Zeit: 15
 ```
 
-`*` = richtige, `-` = falsche Antwort. `~` = Lösung (weitere `~`-Zeilen = auch richtig). `Bild:` ein Emoji oder `flag:` mit Ländercode (de fr it jp at ch pl nl be ie se fi dk no ua es gr tr cz br). `Effekt: verpixelt` oder `Effekt: hineingezoomt` für Bilderrätsel. Ortskoordinaten finden Sie z. B. in Wikipedia, oder Sie tippen im Editor auf „Auf der Karte wählen“.
+`*` = richtige, `-` = falsche Antwort. `~` = Lösung (weitere `~`-Zeilen = auch richtig). `>` = Hinweis bei „Wer bin ich?“ (2 bis 6, vom schwersten zum leichtesten). `| Jahr | Ereignis` = Eintrag im Zeitstrahl (3 bis 6, in der richtigen Reihenfolge). `Bild:` ein Emoji oder `flag:` mit Ländercode (de fr it jp at ch pl nl be ie se fi dk no ua es gr tr cz br). `Effekt: verpixelt` oder `Effekt: hineingezoomt` für Bilderrätsel. Ortskoordinaten finden Sie z. B. in Wikipedia, oder Sie tippen im Editor auf „Auf der Karte wählen“.
 
 ### 🔐 Escape-Room
 Die Teams lösen Rätsel nacheinander; jede richtige Lösung öffnet das nächste Schloss. Rätselarten:
@@ -102,6 +116,39 @@ Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komm
 
 Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
 Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
+
+### 💻 IT-Spiele
+Die Kachel **IT-Spiele** enthält zwei Spielarten. Alle Teams spielen dieselben Level nacheinander, das Lehrer-iPad zeigt live, wer bei welchem Level ist. Sieger: die meisten geschafften Level, dann die kürzeste Zeit.
+
+| Spiel | Ablauf |
+|---|---|
+| 🤖 Robo-Parcours | Mit den Bausteinen ⬆ Vor, ↺ Links, ↻ Rechts und 🔁 Wiederhole … ⤶ Ende ein Programm zusammenstecken und den Roboter ins Ziel 🏁 fahren, unterwegs alle Sterne ⭐ einsammeln. In manchen Leveln sind die Bausteine begrenzt, dann braucht man Wiederholungen. Fehlversuche kosten nur Zeit. |
+| 💡 Logikgatter | Schalter so stellen, dass die Lampen wie verlangt an oder aus sind (die Lampe zeigt es erst beim Prüfen), oder als **Gatter-Detektiv** das fehlende Gatter zur Wahrheitstabelle finden. Symbole nach DIN EN 60617: UND, ODER, NICHT, NAND, NOR, XOR (Antivalenz), XNOR (Äquivalenz). Falsch geprüft = 5 Sekunden Pause. |
+
+Beispiele: „Robo-Parcours: Einstieg“, „Robo-Parcours: Profis“, „Logikgatter: Grundfunktionen“, „Logikgatter: NAND, NOR, Antivalenz, Äquivalenz“.
+Im Editor können Sie fertige Level einfügen oder eigene schreiben; die Vorschau zeigt sofort, ob das Level lösbar ist.
+
+**Robo-Parcours**, Spielfeld als Text (höchstens 12 × 10): `#` Wand, `.` Weg, `Z` Ziel, `*` Stern, `> < ^ v` Roboter mit Blickrichtung.
+
+```
+#######
+#>.*..#
+####.##
+#Z..*.#
+#######
+```
+
+**Logikgatter**, eine Zeile pro Gatter. Ein `?` vor dem Gatter macht daraus ein Gatter-Detektiv-Level:
+
+```
+Schalter: A B C
+X = A UND B
+Y = NICHT C
+L = X ODER Y
+Lampen: L aus
+```
+
+**Einzeln ohne Teams:** `quiz/einzeln/robo-parcours.html` und `quiz/einzeln/logikgatter.html` sind einzelne Dateien ohne Firebase, z. B. für die Tafel oder zum Üben am Schüler-iPad (Fortschritt wird auf dem Gerät gespeichert, beim Logikgatter gibt es zusätzlich „🔌 Strom zeigen“). Neu bauen nach Änderungen an den Leveln: `node quiz/einzeln/build.js`.
 
 ## Ablauf in der Stunde
 
