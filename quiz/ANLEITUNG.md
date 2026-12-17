@@ -151,6 +151,8 @@ L = X ODER Y
 Lampen: L aus
 ```
 
+**Escape-Game Cybermobbing (ohne Live-Modus):** In der Rubrik „Escape-Room“ steht oben unter „Ohne Live-Modus“ das fertige Einzelspiel `quiz/einzeln/cybermobbing.html` (IT Modul 1.4). „▶ Öffnen“ startet es direkt auf dem Gerät, ohne Runden-Code und Teams; oben links führt „← Spielesammlung“ zurück. Weitere Einzelspiele kommen in die Liste `solo` in `game-esc.js`.
+
 **Einzeln ohne Teams:** `quiz/einzeln/robo-parcours.html` und `quiz/einzeln/logikgatter.html` sind einzelne Dateien ohne Firebase, z. B. für die Tafel oder zum Üben am Schüler-iPad (Fortschritt wird auf dem Gerät gespeichert, beim Logikgatter gibt es zusätzlich „🔌 Strom zeigen“). Neu bauen nach Änderungen an den Leveln: `node quiz/einzeln/build.js`.
 
 ## Ablauf in der Stunde

@@ -176,7 +176,8 @@ const ESC={type:'esc',label:'Escape-Room',icon:'🔐',desc:'Rätsel lösen, Schl
   round:G=>{const o={x:{intro:G.d.intro,outro:G.d.outro,st:G.d.st}};if(G.ph!=='lobby')o.s=G.d.mins*60;o.n=Math.max(0,G.n);return o},
   next,onTeams,tDraw,score,isLast:()=>true,progressText:G=>G.name,nextLabel:'Endergebnis',
   sDraw,busy:()=>true,endLine:(R,St)=>{const es=St.es||{st:0},n=(R.x&&R.x.st||[]).length;return `<h2 class="mute">${es.st} von ${n} Rätseln gelöst</h2>`}};
-Z.register(ESC);
+/* Einzelspiele ohne Live-Modus (nur Escape-Room-Rubrik, nicht Mathe) */
+Z.register(Object.assign({},ESC,{solo:[{name:'Escape-Game: Cybermobbing',desc:'IT Modul 1.4 · Durchs Schulhaus laufen, Stationen lösen, Code für die Ausgangstür finden',href:'einzeln/cybermobbing.html'}]}));
 /* Gleiche Spielart, eigene Kachel in den Mathe-Spielen */
 Z.register(Object.assign({},ESC,{ord:7,type:'mesc',group:'mathe',label:'Mathe-Escape-Room',icon:'🔢',desc:'Matherätsel knacken die Zahlenschlösser – live sieht man, wer wie weit ist',newName:'Neuer Mathe-Escape-Room',
   intro:'Wie der Escape-Room, nur mit Matheaufgaben: Gleichungen, Brüche, Prozent, Geometrie und Zahlenfolgen.',samples:MATH}));
