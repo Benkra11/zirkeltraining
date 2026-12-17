@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Escape aus der Gruselvilla</title>
+<meta name="claude:search" content="Pixel-Escape-Spiel zu Ausgrenzung, Mobbing und Cybermobbing: Werwolf oder Vampirin hilft an der Monsterschule Mina aus dem Spint, wird auf dem Weg zur Party in der Gruselvilla peinlich fotografiert, auf der Party ausgegrenzt, das bearbeitete Foto wird gepostet; Escape aus der Bibliothek, Beweise sichern, Hilfe bei Eltern und Lehrerin holen, Entschuldigung.">
+<style>
+:root{--bg:#120a1e;--panel:#22163a;--line:#4a3570;--gold:#f5c542;--pink:#ff7eb6;--green:#5fd38a;--red:#ff6b6b;--ink:#f3ecff;--mute:#bba9da}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font-family:inherit;touch-action:manipulation}
+.top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1a1030;border-bottom:4px solid #000;flex-wrap:wrap}
+.top a{color:var(--ink);text-decoration:none;font-weight:700;background:#ffffff14;padding:6px 10px;border:2px solid #000;box-shadow:inset -2px -2px 0 #0006;font-size:.9rem}
+.top h1{margin:0;font-size:1.05rem;letter-spacing:1px;color:var(--gold);text-shadow:2px 2px 0 #000}
+.hudr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:#000;border:2px solid var(--line);padding:4px 10px;font-weight:700;font-size:.88rem}
+.pill.btnp{cursor:pointer;color:var(--ink)}
+.wrap{max-width:1040px;margin:0 auto;padding:10px}
+.goal{background:#000;border:3px solid var(--line);padding:7px 12px;margin-bottom:8px;font-weight:700;color:var(--gold);min-height:2.3em;font-size:.95rem}
+.goal:empty{visibility:hidden}
+.stage{position:relative;border:4px solid #000;box-shadow:0 0 0 4px var(--line),0 12px 30px #0008;background:#000;overflow:hidden;touch-action:none}
+#cv{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#dlg{position:absolute;left:2%;right:2%;bottom:3%;background:#120a22f2;border:4px solid #fff;box-shadow:0 0 0 4px #000;display:none;gap:12px;padding:10px 14px 12px;align-items:flex-start;min-height:24%;z-index:5}
+#dlg .por{width:60px;height:90px;image-rendering:pixelated;background:#2b1d4a;border:3px solid #000;flex:none}
+#dlg .nm{color:var(--gold);font-weight:700;margin-bottom:4px;font-size:clamp(13px,1.8vw,18px)}
+#dlg .tx{font-size:clamp(15px,2.2vw,21px);line-height:1.35;white-space:pre-wrap}
+#dlg .more{position:absolute;right:12px;bottom:4px;animation:blink 1s steps(2) infinite;color:var(--gold)}
+#dlg.narr{border-color:var(--gold)}
+#dlg.narr .tx{font-style:italic;color:#e9dcff}
+.chs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.chs button{text-align:left;background:#3a2a5a;color:var(--ink);border:3px solid #000;box-shadow:inset -3px -3px 0 #0006;padding:8px 12px;font-size:clamp(14px,2vw,19px);font-weight:700;cursor:pointer}
+.chs button:active{background:var(--pink);color:#000}
+@keyframes blink{50%{opacity:0}}
+#card{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:8;cursor:pointer}
+#card .k1{color:var(--gold);font-size:clamp(22px,4vw,44px);font-weight:900;text-shadow:4px 4px 0 #5a2a8a;letter-spacing:2px}
+#card .k2{font-size:clamp(16px,2.6vw,26px);margin-top:10px}
+#card .k3{margin-top:28px;color:var(--mute);animation:blink 1.2s steps(2) infinite;font-size:.95rem}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:7}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:4}
+.pop{position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:clamp(16px,3.2vw,32px);color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000;animation:popup 1.4s forwards;white-space:nowrap}
+@keyframes popup{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-18px}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#000;border:2px solid #000;padding:0 5px;font-size:clamp(11px,1.7vw,17px);font-weight:700;white-space:nowrap}
+.toast{position:absolute;left:50%;top:4%;transform:translateX(-50%);background:var(--gold);color:#000;border:3px solid #000;padding:6px 14px;font-weight:900;z-index:6;animation:popup 2.6s forwards;white-space:nowrap;font-size:clamp(13px,2vw,19px)}
+.play{display:flex;align-items:center;gap:14px;justify-content:center}
+.play .stage{flex:1 1 auto;max-width:calc((100vh - 140px) * 1.6);min-width:0}
+.help{display:none}
+@media (orientation:portrait),(max-width:700px){.play{flex-wrap:wrap}.play .stage{order:1;flex-basis:100%;max-width:100%}.dpad{order:2}.help{order:3;display:block}.abox{order:4}}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;touch-action:none}
+.dpad button{border:3px solid #000;background:#3a2a5a;color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;box-shadow:inset -4px -4px 0 #0006;touch-action:none}
+.dpad button.pressed{background:var(--pink);color:#000}
+.dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
+.help{color:var(--mute);font-size:.88rem;text-align:center;flex:1;max-width:420px}
+.wrap{max-width:1400px}
+.help b{color:var(--ink)}
+.abox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.abtn{width:100px;height:100px;border-radius:50%;background:#7a2a3a;border:4px solid #000;color:#fff;font-size:2.4rem;font-weight:900;box-shadow:inset -5px -5px 0 #0006;cursor:pointer;touch-action:none}
+.abtn.on{background:#e0405a;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.alabel{font-size:.85rem;color:var(--gold);min-height:1.2em;font-weight:700;text-align:center;max-width:140px}
+.ov{position:fixed;inset:0;background:#0a0614e0;display:none;align-items:flex-start;justify-content:center;padding:18px 10px;overflow-y:auto;z-index:30}
+.pn{background:var(--panel);border:4px solid #fff;box-shadow:0 0 0 4px #000,8px 8px 0 4px #000;max-width:760px;width:100%;padding:18px 18px 16px;margin:auto 0}
+.pn h2{margin:0 0 6px;color:var(--gold);text-shadow:2px 2px 0 #000;font-size:clamp(19px,3vw,28px)}
+.pn h3{color:var(--pink);margin:16px 0 6px}
+.mute{color:var(--mute)}
+.btn{background:var(--pink);color:#000;border:3px solid #000;padding:10px 16px;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:inset -3px -3px 0 #0005}
+.btn.g{background:var(--green)}.btn.d{background:#3a2a5a;color:var(--ink)}.btn.y{background:var(--gold)}
+.btn.big{font-size:1.35rem;padding:14px 28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.row.end{justify-content:flex-end}.row.c{justify-content:center}
+.fb{margin-top:10px;padding:8px 12px;border:3px solid #000;font-weight:700;display:none}
+.fb.ok{display:block;background:#1f5a3a;color:#d8ffe6}.fb.bad{display:block;background:#6a1f2a;color:#ffe0e0}.fb.hint{display:block;background:#4a3a10;color:#fff3c4}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+/* Spint */
+.skw{display:flex;flex-direction:column;align-items:center;gap:12px}
+#sk{width:288px;height:192px;image-rendering:pixelated;border:4px solid #000;background:#d9cfae}
+.bar{position:relative;width:min(100%,440px);height:46px;background:#3a1a2a;border:4px solid #000;cursor:pointer}
+.zone{position:absolute;top:0;bottom:0;background:var(--green)}
+.needle{position:absolute;top:-8px;bottom:-8px;width:8px;margin-left:-4px;background:#fff;border:2px solid #000}
+.dots{font-size:1.8rem;letter-spacing:6px;color:var(--gold)}
+/* Schlösser */
+.lock{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.wh{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wh .sym{font-size:1.8rem;height:2.2rem}
+.wh button{width:64px;height:44px;font-size:1.3rem;background:#3a2a5a;color:#fff;border:3px solid #000;cursor:pointer;box-shadow:inset -3px -3px 0 #0006}
+.wh .v{width:64px;height:70px;display:grid;place-items:center;background:#000;border:3px solid var(--gold);font-size:2.4rem;font-weight:900;color:var(--gold)}
+/* Sortieren */
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cardx{background:#fff;color:#000;border:3px solid #000;padding:8px 10px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 #000;font-size:.98rem;text-align:left}
+.cardx.sel{background:var(--gold);transform:translateY(-3px)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:4px dashed var(--line);padding:10px;min-height:120px;cursor:pointer}
+.bin h4{margin:0 0 8px;font-size:1.05rem}
+.bin.badb{background:#3a1420}.bin.goodb{background:#14321f}
+.bin .cardx{display:block;width:100%;margin-bottom:6px;cursor:default;font-size:.88rem;padding:5px 8px;box-shadow:none}
+@media(max-width:560px){.bins{grid-template-columns:1fr}}
+/* Handy */
+.phone{max-width:420px;margin:10px auto;background:#000;border:6px solid #000;border-radius:26px;padding:10px 8px 14px;box-shadow:0 0 0 3px #555}
+.phone .bar2{display:flex;justify-content:space-between;color:#ccc;font-size:.8rem;padding:0 8px 6px}
+.scr{background:#efe9f7;border-radius:14px;padding:8px;min-height:300px;max-height:60vh;overflow-y:auto;color:#111;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.grp{background:#5a2a8a;color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;margin-bottom:8px;font-size:.95rem}
+.it{background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0;position:relative;animation:popin .3s}
+@keyframes popin{from{transform:scale(.9);opacity:0}}
+.it .who{font-weight:800;font-size:.85rem;color:#5a2a8a}.it .tm{font-size:.75rem;color:#777;margin-left:6px;font-weight:400}
+.it .t{margin-top:2px;font-size:.98rem}
+.it.sys{background:transparent;text-align:center;color:#666;font-size:.82rem;padding:2px}
+.it canvas{display:block;width:100%;max-width:300px;image-rendering:pixelated;border-radius:8px;margin-top:6px}
+.it .cap{position:relative}
+.it .cap span{position:absolute;left:0;right:0;top:6px;text-align:center;color:#fff;font-weight:900;font-size:1.25rem;text-shadow:2px 2px 0 #000,-2px -2px 0 #000;font-family:Impact,"Arial Black",sans-serif;max-width:300px}
+.it .likes{font-size:.85rem;color:#c0285a;font-weight:700;margin-top:4px}
+.it.snap{outline:4px solid var(--green)}
+.it .sh{position:absolute;right:8px;top:8px;background:#222;color:#fff;border:0;border-radius:10px;padding:6px 10px;font-weight:800;cursor:pointer;font-size:.9rem}
+.it.snap .sh{background:#1f8a4a}
+/* Bücher */
+.shelf{display:flex;gap:6px;justify-content:center;align-items:flex-end;background:#3a2414;border:4px solid #000;padding:16px 12px 0;border-bottom:14px solid #241408;margin:14px auto;max-width:520px}
+.book{width:62px;height:170px;border:3px solid #000;cursor:pointer;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:900;color:#000;font-size:1rem;box-shadow:inset -6px 0 0 #0003;transition:transform .15s}
+.book.sel{transform:translateY(-14px);outline:4px solid #fff}
+.note{background:#f3e7c4;color:#3a2a14;border:4px solid #000;padding:18px;font-size:1.3rem;font-weight:700;line-height:1.5;font-family:Georgia,serif;margin:12px 0;transition:transform .8s}
+.note.mir{transform:scaleX(-1)}
+.mirror{background:linear-gradient(135deg,#9fc3d8,#d9eef7 40%,#8fb3c8);border:10px solid #c9a227;padding:10px;box-shadow:0 0 0 4px #000}
+/* Bericht */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#3a2a5a;color:var(--ink);border:3px solid #000;padding:8px 12px;font-weight:700;cursor:pointer;font-size:.95rem;text-align:left}
+.chip.sel{background:var(--green);color:#000}
+.list{margin:10px 0;padding:0;list-style:none}
+.list li{background:#2e2050;border:3px solid #000;padding:10px 12px;margin:8px 0;animation:popin .4s}
+/* Titel */
+.title{max-width:780px;text-align:center}
+.title .logo{font-size:clamp(26px,5.4vw,54px);font-weight:900;color:var(--gold);text-shadow:4px 4px 0 #5a2a8a,8px 8px 0 #000;line-height:1.05;margin:6px 0 8px;letter-spacing:2px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.pk{background:#2e2050;border:4px solid #000;padding:12px;cursor:pointer;color:var(--ink);box-shadow:inset -4px -4px 0 #0006}
+.pk.sel{background:#5a2a8a;outline:4px solid var(--gold)}
+.pk canvas{width:96px;height:144px;image-rendering:pixelated;display:block;margin:0 auto 6px}
+.pk b{display:block;font-size:1.15rem}
+.nameIn{font:inherit;font-size:1.2rem;padding:8px 12px;border:3px solid #000;background:#fff;color:#000;width:220px;-webkit-user-select:text;user-select:text}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.ach div{background:#2e2050;border:3px solid #000;padding:8px;font-weight:700;font-size:.9rem}
+.ach div.got{background:#4a3a10;color:var(--gold)}
+.helpbox{background:#14321f;border:3px solid var(--green);padding:10px 12px;margin-top:12px}
+details{margin-top:12px;background:#2e2050;border:3px solid #000;padding:8px 12px}
+summary{cursor:pointer;font-weight:900;color:var(--gold)}
+@media(max-width:640px){.dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px)}.abtn{width:84px;height:84px}.help{display:none!important}.pick canvas{width:72px;height:108px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../">← Spielesammlung</a>
+  <h1>🏚️ Escape aus der Gruselvilla</h1>
+  <div class="hudr">
+    <span class="pill" id="hCh">Kapitel 1</span>
+    <span class="pill" id="hSt">★ 0/7</span>
+    <button class="pill btnp" id="hSnd" title="Ton an/aus">🔊</button>
+  </div>
+</div>
+<div class="wrap">
+  <div class="goal" id="goal"></div>
+  <div class="play">
+  <div class="dpad" id="dpad"><button class="up" data-d="up">▲</button><button class="left" data-d="left">◀</button><button class="right" data-d="right">▶</button><button class="down" data-d="down">▼</button></div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div id="fx"></div>
+    <div id="dlg"><canvas class="por" id="por" width="16" height="24"></canvas><div style="flex:1"><div class="nm" id="dlgN"></div><div class="tx" id="dlgT"></div><div class="chs" id="dlgC"></div></div><div class="more" id="dlgM">▼</div></div>
+    <div id="flash"></div><div id="fade"></div><div id="card"></div>
+  </div>
+    <div class="help"><b>Laufen:</b> Steuerkreuz, Pfeiltasten oder einfach auf eine Stelle tippen.<br><b>Sprechen/Untersuchen:</b> Ⓐ, Leertaste oder Person antippen.<br>Kein Zeitlimit – lass dir Zeit.</div>
+    <div class="abox"><button class="abtn" id="abtn">A</button><div class="alabel" id="alabel"></div></div>
+  </div>
+</div>
+<div class="ov" id="ov"></div>
+<div class="ov" id="title" style="display:flex"></div>
+
+<script>
+(()=>{
+'use strict';
+const W=256,H=160;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),c=cv.getContext('2d');cv.width=W;cv.height=H;c.imageSmoothingEnabled=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------------- Ton ---------------- */
+let AC=null,muted=false;
+function snd(f,d=.08,type='square',v=.05,slide=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.linearRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SFX={blip:()=>snd(720,.025,'square',.02),ok:()=>{snd(523,.1);setTimeout(()=>snd(659,.1),100);setTimeout(()=>snd(784,.2),200)},bad:()=>snd(150,.22,'sawtooth',.05),
+ click:()=>{snd(1400,.04,'square',.06);setTimeout(()=>snd(900,.07,'square',.05),70)},slip:()=>snd(600,.5,'triangle',.09,-480),buzz:()=>snd(85,.3,'sawtooth',.06),
+ door:()=>{snd(70,.35,'square',.09);setTimeout(()=>snd(55,.3,'square',.08),120)},star:()=>[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.12,'square',.04),i*90)),
+ pop:()=>snd(300,.15,'square',.06,500),tick:()=>snd(1000,.02,'square',.03)};
+
+/* ---------------- Figuren ---------------- */
+const LOOK={
+ wolf:{skin:'#8a5a3a',hair:'#5e3a22',ears:1,muzzle:1,eye:'#f2c230',shirt:'#c0392b',shirt2:'#922b21',pants:'#2d4a7a',shoe:'#1a1a1a',hand:'#8a5a3a'},
+ vamp:{skin:'#efe3ea',hair:'#1b1b2b',long:1,fangs:1,eye:'#8b1e3f',shirt:'#6a2c91',skirt:'#3b1650',legs:'#2a1a2a',shoe:'#111',cape:'#1a1020',capeIn:'#b3172e',mouth:'#b3172e'},
+ mina:{skin:'#f6c3cf',hair:'#ff6fae',long:1,horns:'#f3e6c4',eye:'#2a1a3a',shirt:'#3fae6a',skirt:'#2d6b4a',legs:'#f6c3cf',shoe:'#5a3a2a',blush:1},
+ kalle:{skin:'#f1f1e8',skull:1,shirt:'#e09a20',shirt2:'#b87a10',pants:'#333',shoe:'#eee',hand:'#f1f1e8',phone:1},
+ zora:{skin:'#8fbf7a',hair:'#5b2a86',long:1,eye:'#c22',shirt:'#222',skirt:'#8a2a5a',legs:'#8fbf7a',shoe:'#222',phone:1},
+ mo:{skin:'#e8dcc0',bandage:1,eye:'#333',shirt:'#e8dcc0',pants:'#d6c8a6',shoe:'#a89a7a'},
+ tilda:{skin:'#7b8fa6',hair:'#e0c040',eye:'#111',shirt:'#d67a2a',pants:'#3a4a5a',shoe:'#222'},
+ gus:{ghost:1},
+ bea:{pumpkin:1,shirt:'#2a8a3a',skirt:'#1f5a2a',legs:'#2a2a2a',shoe:'#111',hand:'#f0c8a0'},
+ lu:{skin:'#ffd9b0',hair:'#2a2a2a',ears:1,eye:'#2a8a3a',shirt:'#e8e8f0',pants:'#5a5a8a',shoe:'#222'},
+ finn:{skin:'#9bc47a',hair:'#111',bolts:1,eye:'#222',shirt:'#5a5a7a',pants:'#2a2a3a',shoe:'#111'},
+ nebel:{skin:'#cde8c0',hair:'#9a9aae',long:1,hat:'#2a1a4a',eye:'#222',glasses:1,shirt:'#4a2a6a',skirt:'#3a1a5a',legs:'#3a1a5a',shoe:'#111'},
+ mama:{skin:'#8a5a3a',hair:'#3e2614',long:1,ears:1,muzzle:1,eye:'#f2c230',shirt:'#2f7a8a',skirt:'#1f5a6a',legs:'#5e3a22',shoe:'#222',hand:'#8a5a3a'},
+ papa:{skin:'#efe3ea',hair:'#2b2b3b',fangs:1,eye:'#8b1e3f',shirt:'#2a2a2a',shirt2:'#b3172e',pants:'#1a1a1a',shoe:'#111',cape:'#111',capeIn:'#b3172e',mouth:'#b3172e'}
+};
+let tick=0;
+function drawChar(g,L,fx,fy,dir,fr,o){
+ o=o||{};
+ const X=Math.round(fx),Y=Math.round(fy),ox=X-6,oy=Y-18;
+ g.save();
+ if(o.rot){g.translate(X,Y-6);g.rotate(o.rot);g.translate(-X,-(Y-6))}
+ const p=(x,y,w,h,col)=>{if(!col)return;g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
+ if(!o.noShadow&&!o.rot){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(ox+2,oy+17,8,2)}
+ const back=dir==='up',ex=dir==='left'?-1:dir==='right'?1:0;
+ if(L.ghost){
+  const b=Math.round(Math.sin(tick*.08+fx)*1.2),w='#eef0ff';
+  p(4,1+b,4,1,w);p(3,2+b,6,1,w);p(2,3+b,8,11,w);p(1,8+b,10,6,w);
+  p(1,14+b,2,2,w);p(5,14+b,2,2,w);p(9,14+b,2,2,w);
+  if(!back){p(4+ex,6+b,1,2,'#223');p(7+ex,6+b,1,2,'#223');p(5+ex,10+b,2,2,'#223')}
+  g.restore();return;
+ }
+ const lg=[0,1,0,-1][(fr||0)%4];
+ if(L.cape){p(1,8,10,9,L.cape);if(!back){p(1,9,1,7,L.capeIn);p(10,9,1,7,L.capeIn)}}
+ const leg=L.legs||L.pants;
+ p(3,14,2,lg>0?2:3,leg);p(7,14,2,lg<0?2:3,leg);
+ p(3,lg>0?16:17,2,1,L.shoe);p(7,lg<0?16:17,2,1,L.shoe);
+ p(2,8,8,6,L.shirt);
+ if(L.shirt2)p(2,12,8,1,L.shirt2);
+ if(L.skirt)p(2,12,8,3,L.skirt);
+ if(L.bandage){p(2,10,8,1,'#c9b994');p(2,13,8,1,'#c9b994')}
+ if(L.cape&&back)p(1,8,10,8,L.cape);
+ p(1,9+(lg>0?1:0),1,4,L.shirt);p(10,9+(lg<0?1:0),1,4,L.shirt);
+ const hd=L.hand||L.skin;p(1,13+(lg>0?1:0),1,1,hd);p(10,13+(lg<0?1:0),1,1,hd);
+ if(L.phone&&!back){p(10,11,2,3,'#111');p(10,11,1,2,'#7fd4ff')}
+ if(L.pumpkin){
+  p(2,1,8,7,'#f08a24');p(3,0,6,1,'#f08a24');p(5,-1,2,1,'#3a7a2a');p(4,1,1,7,'#d0701a');p(7,1,1,7,'#d0701a');
+  if(!back){p(3+ex,3,2,2,'#ffe066');p(7+ex,3,2,2,'#ffe066');p(4+ex,6,4,1,'#ffe066')}
+ }else{
+  p(3,1,6,7,L.skin);
+  if(L.long){p(2,1,1,back?9:8,L.hair);p(9,1,1,back?9:8,L.hair)}
+  if(L.hair){p(3,0,6,2,L.hair);if(back)p(3,2,6,6,L.hair);else if(L.long)p(3,2,1,1,L.hair)}
+  if(L.skull&&back)p(3,1,6,7,'#e0e0d6');
+  if(L.ears){p(3,-1,2,2,L.hair);p(7,-1,2,2,L.hair);p(4,0,1,1,'#e09a9a');p(7,0,1,1,'#e09a9a')}
+  if(L.horns){p(2,0,1,2,L.horns);p(1,-2,1,3,L.horns);p(0,-3,1,1,L.horns);p(9,0,1,2,L.horns);p(10,-2,1,3,L.horns);p(11,-3,1,1,L.horns)}
+  if(!back){
+   if(L.skull){p(4+ex,3,2,2,'#111');p(7+ex,3,2,2,'#111');p(6+ex,5,1,1,'#555');p(4+ex,6,4,1,'#bbb');p(5+ex,6,1,1,'#555');p(7+ex,6,1,1,'#555')}
+   else{
+    p(4+ex,4,1,1,L.eye);p(7+ex,4,1,1,L.eye);
+    if(L.muzzle){p(4+ex,5,4,2,'#d8b088');p(5+ex,5,2,1,'#2a1a10')}else p(5+ex,6,2,1,L.mouth||'rgba(0,0,0,.35)');
+    if(L.fangs){p(5+ex,7,1,1,'#fff');p(6+ex,7,1,1,'#fff')}
+    if(L.blush){p(3+ex,5,1,1,'#ff8fb0');p(8+ex,5,1,1,'#ff8fb0')}
+    if(L.glasses){p(3+ex,3,3,1,'#222');p(6+ex,3,3,1,'#222')}
+   }
+   if(L.bolts){p(2,5,1,1,'#ccc');p(9,5,1,1,'#ccc')}
+   if(L.bandage){p(3,2,6,1,'#c9b994');p(3,6,6,1,'#c9b994')}
+  }
+  if(L.hat){p(1,0,10,1,L.hat);p(3,-3,6,3,L.hat);p(4,-6,4,3,L.hat);p(5,-8,2,2,L.hat);p(3,-1,6,1,'#c9a227')}
+ }
+ if(o.mud){p(3,9,2,1,'#6b8a2a');p(7,12,2,1,'#5a7a20');p(4,16,2,1,'#6b8a2a');p(7,3,1,1,'#6b8a2a');p(2,13,1,1,'#5a7a20')}
+ g.restore();
+}
+
+/* ---------------- Spielstand ---------------- */
+const KEY='gruselvilla-v1';
+const ACH=[['hilfe','🤝 Mina befreit'],['tor','🪦 Friedhofstor geknackt'],['erkennen','👀 Ausgrenzung erkannt'],['beweise','📸 Beweise gesichert'],['escape','🗝️ Aus der Bibliothek entkommen'],['reden','💬 Mut zu reden'],['bericht','📋 Hilfe geholt']];
+let G=null;
+const fresh=(ch,name)=>({char:ch,name:name,f:{},stars:[],shots:[],ck:'schule'});
+const PL=()=>LOOK[G.char];
+const PAR=()=>G.char==='wolf'?'Mama':'Papa';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.char&&SCN[s.ck]?s:null}catch(e){return null}}
+
+/* ---------------- Laufzeit ---------------- */
+let scene=null,npcs=[],things=[],busy=0,target=null,pending=null,stuck=0,shake=0;
+const keys={};
+const player={x:0,y:0,dir:'down',fr:0,moving:false,rot:0,path:null};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function run(fn){busy++;return Promise.resolve().then(fn).catch(e=>console.error(e)).finally(()=>{busy--})}
+function N(id,name,look,x,y,dir,act){return{id,name,look,x,y,dir,act,r:22,fr:0}}
+function T(o){return Object.assign({r:20},o)}
+const npc=id=>npcs.find(n=>n.id===id);
+function allThings(){return things.concat(npcs.filter(n=>n.act&&!n.hidden))}
+function hitOf(t){return t.hit||[t.x-8,t.y-22,16,24]}
+function nearest(){let b=null,bd=1e9;for(const t of allThings()){if(t.off&&t.off())continue;const d=dist(player,t);if(d<=t.r&&d<bd){b=t;bd=d}}return b}
+function blocked(x,y){const b=scene.bounds;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])return true;
+ for(const s of scene.solids)if(x>s[0]-4&&x<s[0]+s[2]+4&&y>s[1]-2&&y<s[1]+s[3]+2)return true;
+ for(const n of npcs)if(!n.hidden&&!n.pass&&Math.abs(n.x-x)<9&&Math.abs(n.y-y)<5)return true;return false}
+function walk(o,x,y,sp){return new Promise(res=>{o.path={x,y,sp:sp||1,res}})}
+function stepWalker(o){const p=o.path,ex=p.x-o.x,ey=p.y-o.y,d=Math.hypot(ex,ey);
+ if(d<=p.sp){o.x=p.x;o.y=p.y;o.path=null;o.moving=false;p.res();return}
+ o.x+=ex/d*p.sp;o.y+=ey/d*p.sp;o.moving=true;o.fr=(o.fr||0)+.15;o.dir=Math.abs(ex)>Math.abs(ey)?(ex>0?'right':'left'):(ey>0?'down':'up')}
+function face(a,b){const ex=b.x-a.x,ey=b.y-a.y;a.dir=Math.abs(ex)>Math.abs(ey)?(ex>0?'right':'left'):(ey>0?'down':'up')}
+function interact(t){target=null;pending=null;face(player,t);if(t.look&&!t.noFace)face(t,player);run(()=>t.act(t))}
+
+function update(){
+ if(!scene)return;
+ let dx=0,dy=0;
+ const free=!busy&&!ovOpen();
+ if(free){
+  if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
+  if(dx||dy){target=null;pending=null}
+  else if(target){const ex=target.x-player.x,ey=target.y-player.y,d=Math.hypot(ex,ey);if(d<1.5)target=null;else{dx=ex/d;dy=ey/d}}
+ }
+ player.moving=false;
+ if(player.path)stepWalker(player);
+ else if(dx||dy){
+  const n=Math.hypot(dx,dy),sp=1.3;dx=dx/n*sp;dy=dy/n*sp;const ox=player.x,oy=player.y;
+  if(!blocked(player.x+dx,player.y))player.x+=dx;if(!blocked(player.x,player.y+dy))player.y+=dy;
+  const m=Math.hypot(player.x-ox,player.y-oy);
+  if(m>.2){player.moving=true;player.fr+=.16;stuck=0;player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
+  else if(target&&++stuck>12){target=null;stuck=0}
+ }
+ if(free&&pending){if(dist(player,pending)<=pending.r){interact(pending)}else if(!target)pending=null}
+ if(free&&scene.exits)for(const e of scene.exits){if(player.x>=e[0]&&player.x<=e[0]+e[2]&&player.y>=e[1]&&player.y<=e[1]+e[3]&&e[4]()){e[5]();break}}
+ for(const n of npcs)if(n.path)stepWalker(n);
+ if(free&&scene.update)scene.update();
+}
+function drawBang(x,y){c.fillStyle='#000';c.fillRect(x-3,y-9,6,10);c.fillStyle='#ffd54a';c.fillRect(x-2,y-8,4,8);c.fillStyle='#000';c.fillRect(x-1,y-7,2,4);c.fillRect(x-1,y-2,2,1)}
+function drawArrow(x,y){c.fillStyle='#000';c.fillRect(x-4,y-5,9,3);c.fillRect(x-3,y-2,7,2);c.fillRect(x-2,y,5,2);c.fillStyle='#fff';c.fillRect(x-3,y-4,7,1);c.fillRect(x-2,y-3,5,2);c.fillRect(x-1,y-1,3,2);c.fillRect(x,y+1,1,1)}
+function render(){
+ if(!scene)return;
+ c.save();
+ if(shake>0){c.translate(Math.round((Math.random()-.5)*shake),Math.round((Math.random()-.5)*shake));shake*=.88;if(shake<.6)shake=0}
+ scene.bg(c,tick);
+ const list=npcs.filter(n=>!n.hidden);if(!player.hidden)list.push(player);list.sort((a,b)=>a.y-b.y);
+ for(const o of list){
+  if(o===player)drawChar(c,PL(),player.x,player.y,player.dir,player.moving?Math.floor(player.fr):0,{rot:player.rot,mud:G.f.mud});
+  else if(o.draw)o.draw(c,o);
+  else drawChar(c,o.look,o.x+(o.wig?Math.round(Math.sin(tick*.45)*1.2):0),o.y,o.dir,o.moving?Math.floor(o.fr):0,{rot:o.rot});
+ }
+ if(scene.fg)scene.fg(c,tick);
+ for(const t of allThings())if(t.mark&&t.mark()&&!t.bub&&!(t.off&&t.off()))drawBang(Math.round(t.x),Math.round(t.my!=null?t.my:t.y-24)-2+Math.round(Math.sin(tick*.12)));
+ if(!busy&&!ovOpen()){const t=nearest();if(t&&!(t.mark&&t.mark()))drawArrow(Math.round(t.x),Math.round(t.my!=null?t.my:t.y-24)+Math.round(Math.sin(tick*.15)*1.5))}
+ c.restore();
+}
+let lastBub='';
+function bubbles(){
+ const items=npcs.filter(n=>n.bub&&!n.hidden).map(n=>[n.bub,Math.round(n.x),Math.round(n.y)]);
+ const k=JSON.stringify(items);if(k===lastBub)return;lastBub=k;
+ const fx=$('fx');fx.querySelectorAll('.bub').forEach(e=>e.remove());
+ for(const [t,x,y] of items){const d=document.createElement('div');d.className='bub';d.textContent=t;d.style.left=(x/W*100)+'%';d.style.top=((y-30)/H*100)+'%';fx.appendChild(d)}
+}
+function loop(){tick++;try{update();render();if(tick%5===0){bubbles();hudA()}}catch(e){console.error(e)}requestAnimationFrame(loop)}
+
+/* ---------------- Effekte & HUD ---------------- */
+function pop(t,x,y,col){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=(x/W*100)+'%';d.style.top=(y/H*100)+'%';if(col)d.style.color=col;$('fx').appendChild(d);setTimeout(()=>d.remove(),1500)}
+async function flash(){const f=$('flash');f.style.transition='none';f.style.opacity=1;await sleep(60);f.style.transition='opacity .5s';f.style.opacity=0;await sleep(200)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('stage').appendChild(d);setTimeout(()=>d.remove(),2700)}
+function setGoal(t){$('goal').textContent=t?('🎯 '+t):''}
+function hud(){$('hCh').textContent=scene?scene.chap:'';$('hSt').textContent='★ '+G.stars.length+'/'+ACH.length}
+function award(id){if(G.stars.includes(id))return;G.stars.push(id);SFX.star();const a=ACH.find(x=>x[0]===id);toast('★ Abzeichen: '+(a?a[1]:id));hud()}
+let lastA='';
+function hudA(){const t=(!busy&&!ovOpen())?nearest():null;const l=t?(t.label||t.name||''):'';if(l!==lastA){lastA=l;$('alabel').textContent=l;$('abtn').classList.toggle('on',!!t)}}
+
+/* ---------------- Dialoge ---------------- */
+const dlg=$('dlg');let dlgAdv=null,typing=null,cardGo=null;
+const dlgOpen=()=>dlg.style.display==='flex';
+function who2(w){if(w==='p')return{name:G.name,look:PL()};return w}
+function say(w,text){return new Promise(res=>showDlg(w,text,null,res))}
+function choose(w,text,opts){return new Promise(res=>showDlg(w,text,opts,res))}
+function showDlg(w,text,opts,res){
+ w=who2(w);dlg.style.display='flex';dlg.classList.toggle('narr',!w);
+ const por=$('por'),pg=por.getContext('2d');
+ if(w&&w.look){por.style.display='block';pg.clearRect(0,0,16,24);pg.imageSmoothingEnabled=false;drawChar(pg,w.look,8,22,'down',0,{noShadow:1})}else por.style.display='none';
+ $('dlgN').textContent=w?w.name:'';
+ const tx=$('dlgT'),ch=$('dlgC'),more=$('dlgM');ch.innerHTML='';more.style.display='none';tx.textContent='';
+ let i=0;
+ const done=()=>{clearInterval(typing);typing=null;tx.textContent=text;
+  if(opts){opts.forEach((o,k)=>{const b=document.createElement('button');b.textContent='▸ '+o;b.onclick=e=>{e.stopPropagation();SFX.blip();close();res(k)};ch.appendChild(b)})}
+  else more.style.display='block'};
+ const close=()=>{dlg.style.display='none';dlgAdv=null;ch.innerHTML=''};
+ clearInterval(typing);
+ typing=setInterval(()=>{i+=2;tx.textContent=text.slice(0,i);if(i%6===0)SFX.blip();if(i>=text.length)done()},24);
+ dlgAdv=()=>{if(typing){done();return}if(opts)return;close();res()};
+}
+function card(a,b){return new Promise(res=>{const el=$('card');el.innerHTML=`<div class="k1">${esc(a)}</div><div class="k2">${esc(b||'')}</div><div class="k3">▶ Tippen zum Weiterspielen</div>`;el.style.display='flex';
+ const go=()=>{el.onclick=null;cardGo=null;el.style.display='none';res()};setTimeout(()=>{el.onclick=go;cardGo=go},350)})}
+
+/* ---------------- Overlay / Rätsel ---------------- */
+const ovOpen=()=>$('ov').style.display==='flex';
+function openOv(html){const o=$('ov');o.innerHTML=`<div class="pn">${html}</div>`;o.style.display='flex';o.scrollTop=0;return o.firstChild}
+function closeOv(){const o=$('ov');o.style.display='none';o.innerHTML=''}
+function puzzle(title,intro,body,hint,setup){return new Promise(res=>{
+ const el=openOv(`<h2>${title}</h2><p class="mute">${intro}</p><div class="pb">${body}</div><div class="fb" id="fb"></div><div class="row end"><button class="btn d" id="pzX">✕ Später</button>${hint?'<button class="btn y" id="pzH">💡 Tipp</button>':''}</div>`);
+ let cleanup=null,over=false;
+ const fb=(m,ok)=>{const f=el.querySelector('#fb');f.className='fb '+(ok===true?'ok':ok===false?'bad':'hint');f.textContent=m;if(ok===false){SFX.bad();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}};
+ el.querySelector('#pzX').onclick=()=>{if(over)return;over=true;cleanup&&cleanup();closeOv();res(false)};
+ if(hint)el.querySelector('#pzH').onclick=()=>fb('💡 '+hint,null);
+ const win=async m=>{if(over)return;over=true;fb(m||'Geschafft!',true);SFX.ok();await sleep(1300);cleanup&&cleanup();closeOv();res(true)};
+ cleanup=setup(el,fb,win)||null;
+})}
+
+/* Rätsel 1: Spint (Geschicklichkeit) */
+function pzLocker(){return puzzle('🔒 Mina steckt fest!','Minas Hörner haben sich im Spint verhakt. Tippe auf <b>RUCKELN!</b>, wenn der weiße Strich im <b style="color:var(--green)">grünen Bereich</b> ist. Dreimal richtig – dann ist sie frei.',
+ `<div class="skw"><canvas id="sk" width="48" height="32"></canvas><div class="bar" id="bar"><div class="zone" id="zone"></div><div class="needle" id="ndl"></div></div><div class="dots" id="dots">○○○</div><button class="btn big g" id="rk">RUCKELN!</button></div>`,
+ 'Nicht zu früh tippen! Warte, bis der Strich mitten im grünen Feld ist. Du hast so viele Versuche, wie du willst.',
+ (el,fb,win)=>{
+  let pos=0,dir=1,speed=.011,hits=0,zone={a:.4,w:.24},raf=0,cool=0,wob=0;
+  const sk=el.querySelector('#sk'),g=sk.getContext('2d');g.imageSmoothingEnabled=false;
+  const setZone=()=>{const z=el.querySelector('#zone');z.style.left=(zone.a*100)+'%';z.style.width=(zone.w*100)+'%'};setZone();
+  const draw=()=>{g.fillStyle='#5d6d9a';g.fillRect(0,0,48,22);g.fillStyle='#d9cfae';g.fillRect(0,22,48,10);
+   g.fillStyle='#3aa6b5';g.fillRect(12,2,16,22);g.fillStyle='#14303a';g.fillRect(14,4,12,18);g.fillStyle='#2f8f9d';g.fillRect(28,2,6,22);g.fillStyle='#ddd';g.fillRect(29,12,1,3);
+   const w=wob>0?Math.round(Math.sin(wob)*1.5):0;
+   drawChar(g,LOOK.mina,20+w,24+hits*2,'up',0,{noShadow:1});
+   g.fillStyle='#3aa6b5';g.fillRect(12,2,16,3);g.fillStyle='#ffffff55';g.fillRect(14,7,12,1)};
+  const step=()=>{pos+=dir*speed;if(pos>1){pos=1;dir=-1}if(pos<0){pos=0;dir=1}el.querySelector('#ndl').style.left=(pos*100)+'%';if(wob>0)wob-=.4;draw();raf=requestAnimationFrame(step)};step();
+  const hit=()=>{if(hits>=3||cool>Date.now())return;cool=Date.now()+350;
+   if(pos>=zone.a&&pos<=zone.a+zone.w){hits++;wob=6;SFX.pop();el.querySelector('#dots').textContent='●'.repeat(hits)+'○'.repeat(3-hits);
+    if(hits>=3){cancelAnimationFrame(raf);draw();win('PLOPP! Mina ist frei! 🎉');return}
+    fb(['Es ruckelt! Weiter so!','Fast geschafft – noch einmal!'][hits-1],null);zone.w*=.78;zone.a=.08+Math.random()*(.84-zone.w);speed*=1.3;setZone()}
+   else{wob=3;fb('Autsch! Zu früh oder zu spät. Warte auf den grünen Bereich.',false)}};
+  el.querySelector('#rk').onclick=hit;el.querySelector('#bar').onclick=hit;
+  const kd=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();hit()}};addEventListener('keydown',kd);
+  return()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd)};
+ })}
+
+/* Zahlen-/Buchstabenschloss */
+function lockPz(title,intro,syms,alphabet,answer,hint,wrongMsg){
+ const n=answer.length;
+ return puzzle(title,intro,`<div class="lock">${syms.map((s,i)=>`<div class="wh"><div class="sym">${s}</div><button data-u="${i}">▲</button><div class="v" id="v${i}">${alphabet[0]}</div><button data-d="${i}">▼</button></div>`).join('')}</div><div class="row c"><button class="btn big g" id="open">🔓 Öffnen</button></div>`,hint,
+ (el,fb,win)=>{
+  const v=Array(n).fill(0);const show=i=>el.querySelector('#v'+i).textContent=alphabet[v[i]];
+  el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;v[i]=(v[i]+1)%alphabet.length;show(i);SFX.tick()});
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;v[i]=(v[i]+alphabet.length-1)%alphabet.length;show(i);SFX.tick()});
+  let cur=0;
+  const kd=e=>{const k=e.key.toUpperCase();const ix=alphabet.indexOf(k);if(k.length===1&&ix>=0){v[cur]=ix;show(cur);cur=(cur+1)%n;SFX.tick()}};addEventListener('keydown',kd);
+  el.querySelector('#open').onclick=()=>{if(v.map(i=>alphabet[i]).join('')===answer)win('Klack! Das Schloss springt auf.');else fb(wrongMsg,false)};
+  return()=>removeEventListener('keydown',kd);
+ })}
+const pzGate=()=>lockPz('🔢 Das Friedhofstor','Auf dem Schild steht: <i>„Nur wer die Zeichen der Gräber kennt, darf hinein.“</i> Stelle die Zahlen ein.',['🦇','🌙','⭐'],'0123456789','274',
+ 'Jeder Grabstein hat ein Zeichen und eine römische Zahl. I = 1, V = 5. Steht I hinter V, wird addiert (VI = 6). Steht I vor V, wird abgezogen (IV = 4).','Das Schloss klemmt. Schau dir die Grabsteine noch einmal genau an.');
+const pzChest=()=>lockPz('🔠 Die alte Truhe','Ein Schloss mit fünf Buchstaben-Rädern. Welches Wort öffnet es?',['1','2','3','4','5'],'ABCDEFGHIJKLMNOPQRSTUVWXYZ','HILFE',
+ 'Das Wort steht auf dem Zettel aus dem Geheimfach. Halte ihn vor den Spiegel! Du kannst die Buchstaben auch auf der Tastatur tippen.','Nichts passiert. Ist das wirklich das Wort vom Zettel?');
+
+/* Rätsel: Sortieren */
+const SORT=[['„Hier ist besetzt.“ – obwohl noch Platz ist',0],['Heimlich ein peinliches Foto machen',0],['Hinter dem Rücken tuscheln und lachen',0],['„Du nicht aufs Gruppenfoto!“',0],['Gemeine Spitznamen wie „Matschmonster“',0],['Nur zuschauen und mitlachen',0,'Mitlachen und Zuschauen bestärkt die, die andere fertigmachen.'],
+ ['Laut „Hört auf damit!“ sagen',1],['Bei jemandem bleiben, der allein dasteht',1],['Fragen: „Alles okay bei dir?“',1],['Erwachsene um Hilfe bitten',1,'Hilfe holen ist kein Petzen – es schützt jemanden.']];
+function pzSort(){return puzzle('🧠 Was ist hier gerade passiert?','Sortiere: Was <b>grenzt aus und verletzt</b> – und was <b>hilft und stärkt</b>? Tippe zuerst eine Karte an, dann die passende Kiste.',
+ `<div class="cards" id="cards"></div><div class="bins"><div class="bin badb" data-b="0"><h4>🚫 Grenzt aus / verletzt</h4></div><div class="bin goodb" data-b="1"><h4>💚 Hilft / stärkt</h4></div></div>`,
+ 'Frag dich bei jeder Karte: Wie würde sich das für die Person anfühlen, um die es geht?',
+ (el,fb,win)=>{
+  const cards=el.querySelector('#cards');let sel=null,left=SORT.length;
+  shuffle(SORT.map((s,i)=>i)).forEach(i=>{const b=document.createElement('button');b.className='cardx';b.textContent=SORT[i][0];b.dataset.i=i;b.onclick=()=>{cards.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');SFX.tick()};cards.appendChild(b)});
+  el.querySelectorAll('.bin').forEach(bin=>bin.onclick=()=>{
+   if(!sel){fb('Tippe zuerst eine Karte an.',null);return}
+   const s=SORT[+sel.dataset.i],b=+bin.dataset.b;
+   if(s[1]===b){sel.classList.remove('sel');sel.onclick=null;bin.appendChild(sel);sel=null;SFX.blip();left--;fb(left?'Richtig! Noch '+left+'.':'Alles richtig sortiert!',true);if(!left)win('Genau. Ausgrenzung tut weh – auch wenn es „nur Spaß“ sein soll.')}
+   else fb(s[2]||(s[1]===0?'Hm – würde sich das für dich gut anfühlen? Das grenzt eher aus.':'Das hilft eigentlich! So zeigt man: Du bist nicht allein.'),false)});
+ })}
+
+/* Handy & Foto */
+function drawPhoto(g,edited){
+ g.imageSmoothingEnabled=false;g.fillStyle='#141a3a';g.fillRect(0,0,80,56);g.fillStyle='#f4f1c9';g.fillRect(8,6,6,6);g.fillStyle='#141a3a';g.fillRect(10,5,5,5);
+ g.fillStyle='#1f3a2a';g.fillRect(0,32,80,24);g.fillStyle='#6a4a2a';g.fillRect(18,38,46,10);g.fillStyle='#7fdc4a';g.fillRect(20,40,42,7);g.fillStyle='#b8ff7a';g.fillRect(26,41,6,1);g.fillRect(44,44,8,1);
+ drawChar(g,PL(),40,47,'down',0,{rot:-Math.PI/2,mud:1,noShadow:1});
+ g.fillStyle='#ffffff88';g.fillRect(60,8,2,2);g.fillRect(66,14,1,1);
+ if(edited){
+  g.fillStyle='#ff8fb0';g.fillRect(57,38,4,4);g.fillStyle='#a03060';g.fillRect(58,39,1,2);g.fillRect(60,39,1,2);
+  g.fillStyle='#9be04a';for(const [x,y] of [[30,30],[38,27],[46,30]]){g.fillRect(x,y,1,2);g.fillRect(x+1,y+2,1,2);g.fillRect(x,y+4,1,2)}
+  g.fillStyle='#9be04a';g.fillRect(54,31,7,1);g.fillRect(54,29,1,2);g.fillRect(57,28,1,3);g.fillRect(60,29,1,2);
+ }
+}
+const FEED=[
+ {id:'post',who:'kalle_knochen',tm:'Mo 20:47',img:1,t:'',ev:1,why:'Der Post mit dem Bild – Name und Uhrzeit sind zu sehen.'},
+ {id:'zora',who:'zora.z',tm:'Mo 20:48',t:'Hab’s ein bisschen verschönert 😂🐷',ev:1,why:'Zeigt, wer das Foto bearbeitet hat.'},
+ {id:'chips',who:'tilda_troll',tm:'Mo 20:49',t:'Wer bringt morgen Chips für die Projektgruppe mit?',ev:0,why:'Hat mit dem Mobbing nichts zu tun.'},
+ {id:'mo',who:'mo_mumie',tm:'Mo 20:50',t:'wer lädt so was überhaupt ein?? 🙄',ev:1,why:'Abwertender Kommentar – gehört dazu.'},
+ {id:'ad',who:'Werbung',tm:'',t:'🎃 NEU: Kürbis-Smoothie mit Spinnenbeeren! Jetzt probieren!',ev:0,why:'Werbung ist kein Beweis.'},
+ {id:'gram',who:'MonsterGram · @kalle_knochen',tm:'Mo 20:55',img:1,t:'öffentlich gepostet · Link: monstergram/p/k4ll3',likes:143,ev:1,why:'Der öffentliche Post: Link und Likes zeigen, wie weit es sich verbreitet hat.'}];
+function itemHtml(it,shot){
+ return `<div class="it" data-id="${it.id}"><div class="who">${esc(it.who)}<span class="tm">${esc(it.tm)}</span></div>${it.img?'<div class="cap"><canvas width="80" height="56" data-photo></canvas><span>MATSCHMONSTER 🐷</span></div>':''}${it.t?`<div class="t">${esc(it.t)}</div>`:''}${it.likes?`<div class="likes" data-likes>♥ ${it.likes} · 💬 38 · ↗ geteilt 12×</div>`:''}${shot?'<button class="sh">📸 Screenshot</button>':''}</div>`}
+function paintPhotos(root){root.querySelectorAll('canvas[data-photo]').forEach(cv=>drawPhoto(cv.getContext('2d'),true))}
+function phoneShell(inner,grp){return `<div class="phone"><div class="bar2"><span>20:56</span><span>📶 🔋</span></div><div class="scr" id="scr"><div class="grp">${grp}</div>${inner}</div></div>`}
+function showPhone(){return new Promise(res=>{
+ const el=openOv(`<h2>📱 BZZZ!</h2><p class="mute">Eine neue Nachricht in der Klassengruppe ...</p>${phoneShell('','👻 Klasse 7b Monsterschule · 28 Mitglieder')}<div class="row c" id="nx"></div>`);
+ const scr=el.querySelector('#scr');
+ const add=h=>{scr.insertAdjacentHTML('beforeend',h);paintPhotos(scr);scr.scrollTop=scr.scrollHeight};
+ (async()=>{
+  const msgs=[()=>itemHtml(FEED[0]),()=>itemHtml(FEED[1]),()=>`<div class="it"><div class="who">lia_lich<span class="tm">Mo 20:48</span></div><div class="t">😂😂😂😂</div></div>`,()=>itemHtml(FEED[3]),
+   ()=>`<div class="it"><div class="who">finn_f<span class="tm">Mo 20:51</span></div><div class="t">teilt das!! 🐷</div></div>`,()=>`<div class="it sys">kalle_knochen hat das Bild öffentlich auf MonsterGram gepostet</div>`,()=>itemHtml(Object.assign({},FEED[5],{likes:1}))];
+  for(const m of msgs){add(m());SFX.buzz();await sleep(1100)}
+  const lk=scr.querySelector('[data-likes]:last-of-type');const all=scr.querySelectorAll('[data-likes]'),L=all[all.length-1];
+  for(let n=1;n<=143;n+=Math.ceil(Math.random()*9)){L.textContent=`♥ ${n} · 💬 ${Math.round(n/4)} · ↗ geteilt ${Math.round(n/12)}×`;SFX.tick();await sleep(60)}
+  L.textContent='♥ 143 · 💬 38 · ↗ geteilt 12×';void lk;
+  const b=document.createElement('button');b.className='btn big';b.textContent='Handy sinken lassen …';b.onclick=()=>{closeOv();res()};el.querySelector('#nx').appendChild(b);
+ })();
+})}
+function pzShots(){return puzzle('📸 Beweise sichern','Mach Screenshots von allem, was als <b>Beweis</b> wichtig ist. Achte darauf, dass <b>Name, Datum und Uhrzeit</b> zu sehen sind. Nichts antworten, nichts weiterleiten!',
+ phoneShell(FEED.map(it=>itemHtml(it,1)).join(''),'👻 Klasse 7b Monsterschule')+'<div class="row c"><button class="btn big g" id="done">✅ Fertig – Beweise speichern</button></div>',
+ 'Beweise sind alle Nachrichten, Bilder und Kommentare, die zum Mobbing gehören. Alles andere brauchst du nicht.',
+ (el,fb,win)=>{
+  paintPhotos(el);const sel=new Set();
+  el.querySelectorAll('.it').forEach(d=>{const b=d.querySelector('.sh');if(!b)return;b.onclick=()=>{const id=d.dataset.id;if(sel.has(id)){sel.delete(id);d.classList.remove('snap');b.textContent='📸 Screenshot'}else{sel.add(id);d.classList.add('snap');b.textContent='✔ gesichert';SFX.click()}}});
+  el.querySelector('#done').onclick=()=>{
+   const wrong=FEED.filter(f=>!f.ev&&sel.has(f.id)),miss=FEED.filter(f=>f.ev&&!sel.has(f.id));
+   if(wrong.length)fb('Nicht ganz: „'+wrong[0].who+'“ – '+wrong[0].why,false);
+   else if(miss.length)fb('Da fehlt noch '+(miss.length===1?'ein wichtiger Beweis':miss.length+' wichtige Beweise')+'. Schau dir alle Nachrichten noch einmal an.',false);
+   else{G.shots=FEED.filter(f=>f.ev).map(f=>f.id);win('Alle 4 Beweise gesichert – mit Namen, Datum und Uhrzeit.')}};
+ })}
+function showShots(btn){return new Promise(res=>{
+ const el=openOv(`<h2>📸 Deine Screenshots</h2><p class="mute">Das hast du in der Bibliothek gesichert.</p>${phoneShell(FEED.filter(f=>f.ev).map(f=>itemHtml(f)).join(''),'🖼️ Fotos · Screenshots')}<div class="row c"><button class="btn big g" id="ok">${esc(btn)}</button></div>`);
+ paintPhotos(el);el.querySelector('#ok').onclick=()=>{closeOv();res()}})}
+
+/* Rätsel: Bücherregal */
+const BOOKS=[['Rot','#e04040'],['Orange','#f28a28'],['Gelb','#f5d742'],['Grün','#45b55a'],['Blau','#3a6ad8'],['Lila','#9a4ad0']];
+function pzBooks(){return puzzle('📚 Das Bücherregal','Sechs Bücher – und eins davon wackelt. Tippe zwei Bücher nacheinander an, um sie zu tauschen.',`<div class="shelf" id="shelf"></div>`,
+ 'Auf dem Zettel am Schreibtisch steht: wie der Regenbogen. Und das Gemälde zeigt die Reihenfolge: Rot, Orange, Gelb, Grün, Blau, Lila.',
+ (el,fb,win)=>{
+  let ord=[4,2,0,5,3,1],sel=null;const sh=el.querySelector('#shelf');
+  const draw=()=>{sh.innerHTML='';ord.forEach((b,i)=>{const d=document.createElement('div');d.className='book'+(sel===i?' sel':'');d.style.background=BOOKS[b][1];d.textContent=BOOKS[b][0];d.onclick=()=>tap(i);sh.appendChild(d)})};
+  const tap=i=>{if(sel===null){sel=i;SFX.tick();draw();return}if(sel!==i){[ord[sel],ord[i]]=[ord[i],ord[sel]];SFX.blip()}sel=null;draw();if(ord.every((b,k)=>b===k))win('Klick! Hinter den Büchern springt ein Geheimfach auf.')};
+  draw();
+ })}
+function showNote(){return new Promise(res=>{
+ const el=openOv(`<h2>🪞 Der seltsame Zettel</h2><p class="mute">Die Schrift ist komisch. Vielleicht hilft ein Spiegel?</p><div class="mirror"><div class="note mir" id="nt">Das Wort für meine Truhe lautet:<br><b style="font-size:1.8rem;letter-spacing:4px">HILFE</b><br>Wer um Hilfe bittet, ist nicht schwach – sondern mutig.</div></div><div class="row c"><button class="btn big y" id="fl">🪞 Vor den Spiegel halten</button></div>`);
+ el.querySelector('#fl').onclick=async()=>{el.querySelector('#nt').classList.remove('mir');SFX.ok();const b=el.querySelector('#fl');b.textContent='Weiter';b.onclick=()=>{closeOv();res()}}})}
+function showNoteMirrored(){return new Promise(res=>{
+ const el=openOv(`<h2>📜 Ein Zettel aus dem Geheimfach</h2><p class="mute">Die Buchstaben sind ... verkehrt herum?</p><div class="note mir">Das Wort für meine Truhe lautet:<br><b style="font-size:1.8rem;letter-spacing:4px">HILFE</b><br>Wer um Hilfe bittet, ist nicht schwach – sondern mutig.</div><div class="row c"><button class="btn big" id="ok">Zettel einstecken</button></div>`);
+ el.querySelector('#ok').onclick=()=>{closeOv();res()}})}
+
+/* Rätsel: Bericht für die Lehrerin */
+const REP=[['📸 Screenshots mit Datum und Uhrzeit',1],['👤 Namen der Profile, die gepostet haben',1],['🔗 Link zum öffentlichen Post',1],['🙋 Mina als Zeugin',1],['📍 Was auf dem Weg und auf der Party passiert ist',1],
+ ['😈 Ein peinliches Foto von Kalle – als Rache',0,'Rache macht alles schlimmer – und dann wärst du selbst Täter.'],['🗣️ Gerüchte, die man über Zora gehört hat',0,'Gerüchte sind keine Beweise. Nur, was wirklich passiert ist, zählt.'],['↗ Den Post noch mal an alle weiterleiten',0,'Weiterleiten verbreitet das Bild nur noch mehr.']];
+function pzReport(){return puzzle('📋 Der Bericht','Frau Nebel braucht einen klaren Bericht, damit sie handeln kann. Wähle alles aus, was hineingehört – und nur das.',
+ `<div class="chips" id="chips"></div><div class="row c"><button class="btn big g" id="go">📤 Bericht abgeben</button></div>`,
+ 'Es gehören genau fünf Dinge hinein: alles, was zeigt, was wirklich passiert ist – und wer es bezeugen kann.',
+ (el,fb,win)=>{
+  const box=el.querySelector('#chips'),sel=new Set();
+  shuffle(REP.map((r,i)=>i)).forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=REP[i][0];b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel');SFX.tick()};box.appendChild(b)});
+  el.querySelector('#go').onclick=()=>{const w=[...sel].find(i=>!REP[i][1]);const miss=REP.filter((r,i)=>r[1]&&!sel.has(i)).length;
+   if(w!=null)fb(REP[w][0]+': '+REP[w][2],false);else if(miss)fb('Da fehlt noch etwas Wichtiges ('+miss+').',false);else win('Perfekt. Damit kann Frau Nebel arbeiten.')};
+ })}
+function showList(title,items){return new Promise(res=>{
+ const el=openOv(`<h2>${title}</h2><ul class="list" id="ls"></ul><div class="row c" id="nx"></div>`);
+ (async()=>{for(const t of items){el.querySelector('#ls').insertAdjacentHTML('beforeend',`<li>${t}</li>`);SFX.blip();await sleep(900)}
+  const b=document.createElement('button');b.className='btn big';b.textContent='Weiter';b.onclick=()=>{closeOv();res()};el.querySelector('#nx').appendChild(b)})()})}
+
+/* ---------------- Hintergründe ---------------- */
+const R=(g,x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+function checker(g,x0,y0,x1,y1,s,a,b){for(let y=y0;y<y1;y+=s)for(let x=x0;x<x1;x+=s)R(g,x,y,s,s,((x/s+y/s)&1)?a:b)}
+let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+const STARS=[];for(let i=0;i<40;i++)STARS.push([Math.floor(rnd()*256),Math.floor(rnd()*40),rnd()]);
+const GRASS=[];for(let i=0;i<90;i++)GRASS.push([Math.floor(rnd()*256),40+Math.floor(rnd()*120)]);
+const ICON={moon:['.###.','##...','##...','##...','.###.'],star:['..#..','#####','.###.','.#.#.','#...#'],bat:['#.....#','##.#.##','#######','.#...#.']};
+function icon(g,name,x,y,col){ICON[name].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')R(g,x+i,y+j,1,1,col)})}
+function roman(g,s,x,y,col){for(const ch of s){if(ch==='I'){R(g,x,y,1,5,col);x+=2}else{R(g,x,y,1,3,col);R(g,x+2,y,1,3,col);R(g,x+1,y+3,1,2,col);x+=4}}}
+function grave(g,x,y,sym,num){R(g,x-7,y-16,14,16,'#8a8f9c');R(g,x-5,y-18,10,2,'#8a8f9c');R(g,x-7,y-16,1,16,'#6a6f7c');R(g,x-8,y-1,16,2,'#4a4f5a');
+ if(sym)icon(g,sym,x-(sym==='bat'?3:2),y-15,'#3a3f4a');if(num)roman(g,num,x-Math.floor((num.length*2+(num.includes('V')?2:0))/2),y-8,'#3a3f4a');else{R(g,x-4,y-12,8,1,'#5a5f6a');R(g,x-1,y-15,2,8,'#5a5f6a')}}
+
+/* ---------------- Szenen ---------------- */
+const SCN={};
+SCN.schule={chap:'Kapitel 1 · Schultag',start:[30,120,'right'],bounds:[8,56,248,152],solids:[],
+ bg(g,t){
+  R(g,0,0,256,48,'#5d6d9a');R(g,0,0,256,4,'#4a5880');R(g,0,44,256,4,'#3c4870');
+  for(let i=0;i<12;i++){const x=8+i*15,col=i%2?'#2f8f9d':'#3aa6b5';R(g,x,12,14,32,col);R(g,x+3,16,8,1,'#1d5f69');R(g,x+3,18,8,1,'#1d5f69');R(g,x+3,20,8,1,'#1d5f69');R(g,x+11,28,1,4,'#ddd');R(g,x,12,14,1,'#ffffff44')}
+  if(npc('mina')&&npc('mina').stuck){R(g,113,12,14,32,'#14303a');R(g,127,12,5,32,'#2f8f9d');R(g,127,12,5,1,'#fff6')}
+  R(g,188,14,20,18,'#b8865a');R(g,190,16,6,5,'#fff');R(g,197,18,8,6,'#ffd54a');R(g,191,23,5,6,'#8fd');R(g,200,26,5,4,'#f9a');
+  R(g,212,10,26,38,'#7a4a2a');R(g,214,12,22,36,'#8a5a32');R(g,232,30,2,3,'#ffd54a');R(g,218,4,14,6,'#fff');R(g,221,6,2,2,'#333');R(g,224,6,1,2,'#333');R(g,226,6,2,2,'#333');
+  checker(g,0,48,256,160,16,'#d9cfae','#cfc39e');
+  R(g,250,72,6,40,'#222');R(g,248,72,2,40,'#7a4a2a');R(g,244,62,12,6,'#2e8b57');R(g,246,64,8,2,'#d8ffe6');
+  for(let x=0;x<256;x+=64){R(g,x+20,150,24,10,'#e8dfc0')}
+ },
+ init(){
+  this.solids=[[204,52,8,6]];
+  npcs.push(N('nebel','Frau Nebel',LOOK.nebel,224,62,'down',async n=>{if(!G.f.mina)await say(n,`Guten Morgen, ${G.name}! Heute ist Projekttag – ganz ohne Mathe. 🎉`);else if(!G.f.invite)await say(n,'Hast du Mina geholfen? Das finde ich klasse.');else await say(n,'Viel Spaß heute Abend! Und passt gut aufeinander auf.')}));
+  npcs.push(N('kalle','Kalle',LOOK.kalle,62,76,'right',async n=>{await say(n,'Yo! Hast du mein Video vom Kürbis-Weitwurf gesehen? 📱');await say(n,'Ich film einfach alles. ALLES! Hehehe.')}));
+  npcs.push(N('zora','Zora',LOOK.zora,162,116,'right',async n=>{await say(n,G.char==='wolf'?'Morgen! Coole Jacke heute.':'Morgen! Schickes Cape heute.')}));
+  npcs.push(N('mo','Mo',LOOK.mo,178,116,'left',async n=>{await say(n,'Mmmhmmpf.');await say(null,'Mo murmelt etwas unter den Bandagen. Es klang freundlich.')}));
+  const m=N('mina','Mina',LOOK.mina,120,52,'up',actMina);m.stuck=true;m.wig=true;m.bub='Hilfe!';m.mark=()=>!G.f.mina;m.noFace=true;npcs.push(m);
+  if(G.f.mina){m.stuck=false;m.wig=false;m.bub='';m.y=66;m.dir='down';m.noFace=false}
+  things.push(T({x:244,y:92,r:18,hit:[240,62,16,50],label:'Ausgang',my:62,act:async()=>{if(!G.f.invite)await say(null,'Der Ausgang. Aber der Schultag hat doch gerade erst angefangen!')},mark:()=>G.f.invite&&!busy,off:()=>G.f.invite}));
+ },
+ exits:[[244,64,12,50,()=>G.f.invite,()=>go('weg')]],
+ async enter(){
+  await card('Kapitel 1','Ein schöner Schultag');
+  await say(null,'Montagmorgen an der Monsterschule Schaurighausen. Die Sonne scheint – so gut es durch die Wolken eben geht – und du hast richtig gute Laune. ☀️');
+  if(!G.f.mina)await say(null,'So geht’s: Lauf mit dem Steuerkreuz oder tippe einfach auf eine Stelle. Mit Ⓐ – oder durch Antippen – sprichst du mit anderen und untersuchst Dinge.');
+  setGoal(G.f.invite?'Geh zum Ausgang rechts – heute Abend ist Party!':'Schau dich im Flur um. Hörst du das? Jemand ruft um Hilfe!');
+ }};
+async function actMina(n){
+ if(n.stuck){
+  await say(n,'Hiiilfe! Meine Hörner stecken im Spint fest! 😩');
+  await say(n,'Ich wollte nur mein Pausenbrot rausholen ... und jetzt komm ich nicht mehr raus. Alle laufen einfach vorbei!');
+  const c1=await choose('p','Was machst du?',['„Warte, ich helfe dir!“','„Hm, ich muss eigentlich in die Klasse ...“']);
+  if(c1===1)await say(n,'Bitte! Nur ganz kurz ... 🥺');
+  const ok=await pzLocker();
+  if(!ok){await say(n,'Okay ... ich warte hier. Ich hab ja keine Wahl. 😅');return}
+  n.stuck=false;n.wig=false;n.bub='';SFX.pop();pop('PLOPP!',n.x,n.y-20,'#ffd54a');shake=4;await walk(n,120,66,1);n.dir='down';n.noFace=false;G.f.mina=1;
+  await say(n,'Puh! FREI! Danke, danke, danke! 🤘');
+  await say(n,'Ich bin Mina. Ich bin neu hier. Alle anderen sind einfach vorbeigelaufen – du nicht.');
+  award('hilfe');
+  await say(n,'Du, heute Abend ist Party in der Gruselvilla hinterm Friedhof. Fast die ganze Klasse kommt. Kommst du auch?');
+  await choose('p','Was antwortest du?',['„Klar, ich komme! 🎉“','„Echt? Gerne!“']);
+  await say(n,'Juhu! Ab acht. Wir sehen uns dort! 💜');
+  G.f.invite=1;setGoal('Geh zum Ausgang rechts – heute Abend ist Party!');
+ }else await say(n,'Bis heute Abend! Ich freu mich. 💜');
+}
+
+SCN.weg={chap:'Kapitel 2 · Der Weg',start:[14,112,'right'],bounds:[4,50,232,154],solids:[],
+ bg(g,t){
+  R(g,0,0,256,40,'#141a3a');for(const [x,y,b] of STARS)if((t>>4)%7!==Math.floor(b*7))R(g,x,y,1,1,b>.7?'#fff':'#8a8ac0');
+  R(g,30,6,12,12,'#f4f1c9');R(g,28,8,16,8,'#f4f1c9');R(g,36,8,4,3,'#d8d4a8');
+  R(g,168,10,70,30,'#0b0d1e');R(g,176,0,12,12,'#0b0d1e');R(g,180,-4,4,4,'#0b0d1e');R(g,214,4,14,8,'#0b0d1e');R(g,196,2,8,8,'#0b0d1e');
+  for(const [x,y] of [[174,18],[186,18],[200,22],[214,18],[226,22],[180,4],[220,8]])R(g,x,y,4,5,(t>>5)%3===0&&x===200?'#ffef9a':'#f5c542');
+  R(g,0,40,256,120,'#1f3a2a');for(const [x,y] of GRASS)R(g,x,y,1,2,'#2e5a3a');
+  R(g,0,100,104,24,'#5a5a63');R(g,124,100,112,24,'#5a5a63');for(let x=0;x<236;x+=8)for(let y=102;y<122;y+=8)R(g,x+((y/8)&1)*4,y,6,5,'#6a6a74');
+  R(g,104,40,20,120,'#3f8a2a');for(let y=40;y<160;y+=6)R(g,106+((y/6+(t>>3))%3)*5,y,3,2,'#7fdc4a');
+  R(g,100,100,28,24,'#6a4a2a');for(let x=100;x<128;x+=4)R(g,x,100,1,24,'#4a2a1a');R(g,100,100,28,1,'#8a6a3a');R(g,100,123,28,1,'#3a2214');
+  if(!G.f.slip){R(g,108,106,12,8,'#7fdc4a');R(g,110,108,4,2,'#b8ff7a')}
+  R(g,146,72,28,14,'#1a4a22');R(g,150,68,20,6,'#1a4a22');R(g,154,70,4,3,'#2a6a32');R(g,164,76,3,3,'#2a6a32');
+  for(let y=40;y<160;y+=4)R(g,238,y,2,3,'#2a2a34');R(g,234,40,20,2,'#2a2a34');R(g,234,158,20,2,'#2a2a34');
+  if(!G.f.gate){R(g,236,96,6,32,'#3a3a46');for(let y=98;y<128;y+=4)R(g,236,y,6,1,'#55556a');R(g,232,110,5,6,'#c9a227')}
+  R(g,240,40,16,120,'#141a2a');
+  R(g,214,78,18,12,'#5a3a22');R(g,216,80,14,8,'#e8dcc0');icon(g,'bat',216,82,'#222');R(g,224,86,1,1,'#222');icon(g,'moon',224,81,'#222');
+  R(g,222,90,2,8,'#3a2214');
+  grave(g,26,70,'moon','VII');grave(g,54,64,'star','IV');grave(g,82,70,'bat','II');grave(g,40,148,null,null);
+ },
+ init(){
+  this.solids=[[104,40,20,62],[104,122,20,40],[19,66,14,6],[47,60,14,6],[75,66,14,6],[33,144,14,6],[146,72,28,12],[212,78,22,12]];
+  const k=N('kalle','Kalle',LOOK.kalle,160,86,'left',null);k.hidden=true;k.pass=true;npcs.push(k);
+  const gr=(x,y,txt,id)=>T({x,y:y+8,r:18,hit:[x-8,y-18,16,20],label:'Grabstein',my:y-22,act:async()=>{G.f['g'+id]=1;await say(null,txt)}});
+  things.push(gr(26,70,'Ein alter Grabstein. Oben ist ein Mond 🌙 eingeritzt. Darunter stehen die Zeichen: VII',1));
+  things.push(gr(54,64,'Auf diesem Grabstein ist ein Stern ⭐ – und darunter: IV',2));
+  things.push(gr(82,70,'Eine Fledermaus 🦇 ist in den Stein gemeißelt. Darunter: II',3));
+  things.push(gr(40,148,'„Hier ruht Bernd Beinlos. Er hat nie jemanden ausgelacht.“ – Ruhe in Frieden, Bernd.',4));
+  things.push(T({x:224,y:104,r:20,hit:[212,76,30,56],label:'Friedhofstor',my:78,mark:()=>G.f.slip&&!G.f.gate,off:()=>G.f.gate,act:async()=>{
+   if(!G.f.gate){
+    await say(null,'Das Tor ist mit einem Zahlenschloss gesichert. Auf dem Schild steht: „Nur wer die Zeichen der Gräber kennt, darf hinein: 🦇 – 🌙 – ⭐“');
+    if(!(G.f.g1&&G.f.g2&&G.f.g3))await say(null,'Die Grabsteine links könnten helfen ...');
+    if(await pzGate()){G.f.gate=1;SFX.door();award('tor');await say(null,'Kriiiitsch! Das Tor schwingt auf.');setGoal('Geh durch das Tor zur Gruselvilla.')}
+   }}}));
+ },
+ exits:[[226,96,8,32,()=>G.f.gate,()=>go('party')]],
+ update(){if(!G.f.slip&&player.x>106&&player.x<122)run(slipScene)},
+ async enter(){
+  await card('Kapitel 2','Der Weg zur Gruselvilla');
+  await say(null,'Am Abend. Der Vollmond scheint über dem alten Friedhof. Hinter dem Tor liegt die Gruselvilla – und von dort hört man schon Musik. 🎶');
+  setGoal(G.f.slip?'Öffne das Tor zur Gruselvilla. Die Grabsteine verraten den Code.':'Geh über die Brücke zur Gruselvilla.');
+ }};
+async function slipScene(){
+ G.f.slip=1;target=null;pending=null;setGoal('');
+ player.x=114;player.y=112;SFX.slip();
+ for(let i=0;i<14;i++){player.rot=i*.5;await sleep(28)}
+ player.rot=Math.PI/2;G.f.mud=1;shake=8;pop('FLATSCH!',114,96,'#b8ff7a');
+ await sleep(700);
+ const k=npc('kalle');k.hidden=false;k.dir='left';
+ await sleep(250);SFX.click();await flash();pop('KLICK!',k.x,k.y-24);await sleep(350);SFX.click();await flash();pop('KLICK!',k.x+6,k.y-30);
+ k.bub='😂';await sleep(400);
+ await say(k,'HAHAHA! Wie geil ist DAS denn?! 😂📸');
+ await say(k,'Das Foto kriegt heute Abend JEDER zu sehen!');
+ player.rot=0;player.dir='right';
+ const c1=await choose('p','Was sagst du?',['„Hey! Lösch das sofort!“','„…“ (Du sagst nichts.)']);
+ await say(k,c1===0?'Chill mal! Ist doch nur Spaß!':'Siehste – ist doch lustig! Nur Spaß!');
+ k.bub='';await walk(k,226,86,1.7);await walk(k,236,80,1.7);k.hidden=true;
+ await say(null,'Dein Gesicht wird ganz heiß. „Nur Spaß“? Für dich fühlt es sich überhaupt nicht so an.');
+ await say(null,'Du wischst dir den gröbsten Schleim ab. Egal – Mina wartet. Das Tor zur Villa ist ganz rechts.');
+ setGoal('Öffne das Tor zur Gruselvilla. Die Grabsteine verraten den Code.');
+}
+
+const GROUPS={kalle:'A',mo:'A',tilda:'B',gus:'B',zora:'C',bea:'C',lu:'D',finn:'D'};
+SCN.party={chap:'Kapitel 3 · Die Party',start:[128,148,'up'],bounds:[6,52,250,154],solids:[],
+ bg(g,t){
+  R(g,0,0,256,48,'#3b1f4a');for(let y=4;y<44;y+=8)for(let x=((y/8)&1)*6;x<256;x+=12)R(g,x,y,2,2,'#4b2a5c');R(g,0,44,256,4,'#22102a');
+  R(g,14,8,22,26,'#c9a227');R(g,16,10,18,22,'#2a3a5a');drawChar(g,LOOK.papa,25,30,'down',0,{noShadow:1});
+  R(g,44,8,22,26,'#c9a227');R(g,46,10,18,22,'#4a2a1a');drawChar(g,LOOK.nebel,55,30,'down',0,{noShadow:1});
+  R(g,72,10,34,28,'#ff7eb6');R(g,74,12,30,24,'#2a1a3a');for(let i=0;i<6;i++)R(g,76+i*5,14,3,3,['#f5c542','#5fd38a','#ff7eb6','#7fd4ff','#f28a28','#fff'][i]);R(g,78,26,22,3,'#f5c542');
+  R(g,112,26,32,20,'#2a2a2a');R(g,114,28,28,6,'#444');R(g,116,30,6,2,(t>>3)%2?'#5fd38a':'#ff7eb6');R(g,134,30,6,2,(t>>3)%2?'#ff7eb6':'#5fd38a');R(g,108,32,6,14,'#f08a24');R(g,142,32,6,14,'#f08a24');
+  R(g,156,8,18,28,'#1a2a4a');R(g,158,10,6,12,'#2a3a6a');R(g,166,10,6,12,'#2a3a6a');R(g,160,12,4,4,'#f4f1c9');
+  for(let i=0;i<6;i++){R(g,208+i*0,8+i*7,46,7,i%2?'#6a3a2a':'#7a4a32')}R(g,206,6,2,44,'#c9a227');
+  R(g,0,48,256,112,'#4a2c22');for(let y=52;y<160;y+=8)R(g,0,y,256,1,'#3a2018');for(let y=48;y<160;y+=8)for(let x=((y/8)%3)*20;x<256;x+=60)R(g,x,y,1,8,'#3a2018');
+  R(g,64,70,120,72,'#7a1f2b');R(g,66,72,116,68,'#8a2a36');R(g,64,70,120,2,'#c9a227');R(g,64,140,120,2,'#c9a227');
+  for(let y=0;y<5;y++)for(let x=0;x<4;x++)R(g,158+x*12,102+y*9,11,8,['#ff7eb6','#7fd4ff','#f5c542','#5fd38a'][(x+y+(t>>4))%4]);
+  R(g,10,58,46,12,'#eee');R(g,10,68,46,3,'#bbb');R(g,14,58,6,4,'#f08a24');R(g,24,56,8,6,'#a0522d');R(g,26,55,4,2,'#fff');R(g,38,58,5,4,'#7fdc4a');R(g,46,57,6,5,'#c22');
+  R(g,10,128,52,8,'#5a2a6a');R(g,10,124,52,6,'#6a3a7a');R(g,8,124,4,16,'#4a1a5a');R(g,60,124,4,16,'#4a1a5a');R(g,10,136,52,4,'#4a1a5a');
+  R(g,0,80,6,32,'#1a0a14');
+ },
+ fg(g,t){R(g,120,0,16,3,'#c9a227');R(g,112,3,32,3,'#c9a227');for(let i=0;i<5;i++){R(g,113+i*7,0,1,3,'#fff');R(g,113+i*7,-1+((t>>3)+i)%2,1,1,'#ffd54a')}
+  g.fillStyle='rgba(255,126,182,'+(0.04+0.03*Math.sin(t*.1))+')';g.fillRect(150,95,60,55)},
+ init(){
+  this.solids=[[10,56,46,14],[108,26,40,20],[8,124,56,4]];
+  const mk=(id,nm,x,y,d)=>{const n=N(id,nm,LOOK[id],x,y,d,partyTalk);n.mark=()=>!G.f.esk&&!G.f['o'+GROUPS[id]]&&G.f.met;npcs.push(n);return n};
+  mk('kalle','Kalle',30,84,'right');mk('mo','Mo',46,84,'left');mk('tilda','Tilda',24,134,'down');mk('gus','Gus',48,134,'down');mk('zora','Zora',170,124,'right');mk('bea','Bea',190,128,'left');mk('lu','Lu',82,62,'down');mk('finn','Finn',98,62,'down');
+  const m=N('mina','Mina',LOOK.mina,128,116,'down',async n=>{if(G.f.esk)await say(n,'Komm, wir gehen nach oben. Die Treppe ist oben rechts.');else await say(n,'Ich hol uns Kürbispunsch!')});m.hidden=true;m.pass=true;npcs.push(m);
+  if(G.f.esk){m.hidden=false;m.x=226;m.y=58}
+  things.push(T({x:230,y:58,r:20,hit:[206,6,50,50],label:'Treppe',my:30,mark:()=>G.f.esk,act:async()=>{if(!G.f.esk)await say(null,'Die Treppe führt nach oben. Auf der Party ist es gerade spannender ... oder?')}}));
+  things.push(T({x:33,y:76,r:16,hit:[10,54,46,18],label:'Buffet',my:52,act:async()=>say(null,'Spinnweben-Muffins, Kürbispunsch und Glibber-Wackelpudding. Lecker – eigentlich.')}));
+ },
+ exits:[[214,52,36,10,()=>G.f.esk,()=>go('bib')]],
+ async enter(){
+  if(G.f.esk){await card('Kapitel 4','Es eskaliert');setGoal('Geh mit Mina die Treppe hoch (oben rechts).');return}
+  await card('Kapitel 3','Die Party in der Gruselvilla');
+  await say(null,'Die Party ist schon voll im Gange. Gruselmusik wummert, Kerzen flackern, alle sind da.');
+  const m=npc('mina');m.hidden=false;m.x=128;m.y=108;m.dir='down';
+  await walk(player,128,128,1.2);player.dir='up';
+  await say(m,'Du bist da! 🎉 Ich hol uns schnell Kürbispunsch – schau dich schon mal um!');
+  await walk(m,60,100,1.5);await walk(m,6,96,1.5);m.hidden=true;
+  G.f.met=1;
+  for(const id of ['kalle','zora','lu'])npc(id).bub='*tuschel*';
+  setGoal('Schau dich auf der Party um und sprich mit den Gästen (0/4).');
+ }};
+async function partyTalk(n){
+ if(G.f.esk){await say(n,'...');return}
+ const grp=GROUPS[n.id],K=npc('kalle'),M=npc('mo'),Ti=npc('tilda'),Gu=npc('gus'),Z=npc('zora'),B=npc('bea'),Lu=npc('lu'),F=npc('finn');
+ if(G.f['o'+grp]){await say(n,['Was willst du denn noch?','Pssst ... *kicher*','Geh doch woanders hin.'][Math.floor(Math.random()*3)]);return}
+ if(grp==='A'){
+  await say(K,'Ey, schaut mal, wer da ist! Das MATSCHMONSTER! 😂');await say(M,'Hihihi ... *mmpf*');
+  await say(K,'Willst du was vom Buffet? Ach nee – du isst ja lieber Schleim!');
+  K.dir='up';M.dir='up';K.bub='😂';M.bub='😂';await say(null,'Die beiden drehen dir den Rücken zu und lachen weiter über Kalles Handy.');
+ }else if(grp==='B'){
+  await say(null,'Auf dem Sofa ist noch jede Menge Platz. Du willst dich dazusetzen.');
+  await say(Ti,'Sorry. Hier ist besetzt.');await say(Gu,'Buuuh ... besetzt halt.');
+  Ti.bub='🙄';await say(null,'Besetzt ist da gar nichts.');
+ }else if(grp==='C'){
+  await say(Z,'Iiih, nicht so nah! Du machst uns noch dreckig! 🤢');await say(B,'Tanz woanders, okay?');
+  Z.dir='right';B.dir='left';Z.bub='🤢';
+ }else{
+  await say(Lu,'Gruppenfoto! Alle zusammen ... Nee, warte. Du nicht.');await say(F,'Du ruinierst sonst das Bild. Sorry, ist halt so.');
+  Lu.bub='📸';await say(null,'Alle anderen stellen sich zusammen und lachen in die Kamera. Ohne dich.');
+ }
+ G.f['o'+grp]=1;const cnt=['A','B','C','D'].filter(x=>G.f['o'+x]).length;
+ setGoal('Schau dich auf der Party um und sprich mit den Gästen ('+cnt+'/4).');
+ if(cnt===4)await minaDefends();
+}
+async function minaDefends(){
+ const m=npc('mina'),K=npc('kalle'),Z=npc('zora');
+ for(const n of npcs)if(n!==m&&!n.bub)n.bub='*kicher*';
+ await say(null,'Überall wird getuschelt und gelacht. Du stehst allein mitten im Raum. Am liebsten würdest du im Boden versinken.');
+ const tx=Math.max(20,Math.min(236,player.x-14)),ty=Math.max(56,Math.min(150,player.y));
+ m.hidden=false;m.x=6;m.y=96;await walk(m,tx,96,1.6);await walk(m,tx,ty,1.6);face(m,player);face(player,m);
+ await say(m,'Da bist du ja! Ich hab Kürbispunsch ... Hey. Was ist denn hier los?');
+ await say(K,'Chill, Mina. Ist nur ein Foto. Ist doch lustig!');
+ await say(m,`Lustig ist es nur, wenn alle mitlachen können. ${G.name} lacht aber nicht. Hört auf damit!`);
+ await say(Z,`Seit wann bist du denn mit ${G.char==='wolf'?'dem':'der'} befreundet?`);
+ await say(m,`Seit heute Morgen. Da hat ${G.name} mir geholfen – als ihr alle nur vorbeigelaufen seid.`);
+ for(const n of npcs)if(n!==m)n.bub='';
+ await say(m,'Komm. Du bist nicht allein. Ich bleib bei dir. 💜');
+ await say(m,'Lass uns kurz sortieren, was hier gerade passiert ist. Das hilft mir immer, wenn alles zu viel ist.');
+ while(!(await pzSort()))await say(m,'Lass uns das kurz durchgehen – das ist wichtig.');
+ award('erkennen');
+ await card('Kapitel 4','Es eskaliert');
+ for(const n of npcs)if(n!==m)n.bub='BZZZ 📱';SFX.buzz();shake=3;await sleep(300);SFX.buzz();
+ await say(null,'Plötzlich vibrieren alle Handys gleichzeitig. Auch deins.');
+ await showPhone();
+ for(const n of npcs)if(n!==m)n.bub='😂';
+ await say(null,'Das Foto vom Friedhof. Aber verändert: mit Schweinenase, Stinkewolken und einer Krone aus Schleim. Darüber: MATSCHMONSTER.');
+ await say(null,'143 Likes. Alle hier auf der Party lachen. Über dich.');
+ const c1=await choose('p','Dir wird ganz schlecht. Was tust du?',['Wütend zurückschreiben','Weglaufen und weinen','Mina fragen, was ihr tun könnt']);
+ if(c1===0)await say(m,'Stopp! Nicht antworten. Dann streiten die nur weiter – und es wird noch schlimmer. Wir sichern lieber Beweise.');
+ else if(c1===1)await say(m,'Das ist total verständlich. Aber du musst das nicht allein aushalten. Wir sichern Beweise und holen uns Hilfe.');
+ else await say(m,'Gute Idee. Erstmal raus aus dem Trubel. Dann sichern wir Beweise und holen uns Hilfe.');
+ await say(m,'Komm, oben ist die alte Bibliothek. Da ist es ruhig.');
+ for(const n of npcs)if(n!==m)n.bub='';
+ G.f.esk=1;setGoal('Geh mit Mina die Treppe hoch (oben rechts).');
+ await walk(m,200,70,1.4);await walk(m,226,58,1.4);
+}
+
+SCN.bib={chap:'Kapitel 5 · Eingesperrt',start:[128,128,'up'],bounds:[8,54,248,146],solids:[],
+ bg(g,t){
+  R(g,0,0,256,50,'#203a2c');R(g,0,46,256,4,'#14261c');
+  const shelf=(x,w)=>{R(g,x,4,w,42,'#4a2a14');for(let r=0;r<3;r++){R(g,x+2,6+r*13,w-4,11,'#2a1608');for(let i=0;i<w-6;i+=4)R(g,x+3+i,8+r*13+(i*7%3),3,9-(i*7%3),['#8a2a2a','#2a5a8a','#6a8a2a','#8a6a2a','#5a2a6a'][(i+r)%5])}};
+  shelf(6,52);
+  R(g,62,14,36,32,'#5a5a64');R(g,68,22,24,24,'#1a0a0a');const fl=(t>>3)%3;R(g,72,36-fl,6,10+fl,'#f28a28');R(g,80,34+fl,6,12-fl,'#f5c542');R(g,76,38,6,8,'#ffef9a');R(g,60,12,40,3,'#7a7a84');
+  R(g,108,4,56,42,'#4a2a14');R(g,110,6,52,38,'#2a1608');
+  const ord=G.f.books?[0,1,2,3,4,5]:[4,2,0,5,3,1];ord.forEach((b,i)=>R(g,113+i*8,14,7,30,BOOKS[b][1]));if(G.f.books){R(g,114,7,44,6,'#111');R(g,128,8,10,4,'#f3e7c4')}
+  R(g,172,8,26,32,'#c9a227');R(g,174,10,22,28,'#2a2a4a');drawChar(g,{skin:'#efe3ea',hair:'#5a2a6a',long:1,eye:'#222',shirt:'#e04040',skirt:'#45b55a',legs:'#3a6ad8',shoe:'#9a4ad0'},185,38,'down',0,{noShadow:1});
+  R(g,212,6,32,38,'#c9a227');R(g,215,9,26,32,'#9fc3d8');R(g,218,12,6,10,'#d9eef7');R(g,230,26,4,8,'#d9eef7');
+  R(g,0,50,256,110,'#5a3a22');for(let y=54;y<160;y+=8)R(g,0,y,256,1,'#4a2a18');
+  R(g,70,74,116,60,'#2a4a6a');R(g,74,78,108,52,'#3a5a7a');for(let x=78;x<180;x+=12)R(g,x,102,6,4,'#c9a227');
+  R(g,26,92,38,14,'#6a3a1a');R(g,26,104,38,3,'#4a2410');R(g,32,94,10,7,'#f3e7c4');R(g,52,92,3,6,'#eee');R(g,52,90,3,2,(t>>2)%2?'#ffd54a':'#f28a28');
+  R(g,196,120,26,14,'#7a4a1a');R(g,196,120,26,3,'#8a5a2a');R(g,196,126,26,2,'#c9a227');R(g,207,125,4,5,G.f.key?'#333':'#c9a227');
+  R(g,0,150,256,10,'#14261c');R(g,114,148,28,12,G.f.door?'#000':'#6a3a1a');if(!G.f.door)R(g,136,153,3,3,'#c9a227');
+ },
+ init(){
+  this.solids=[[26,92,38,14],[196,120,26,14]];
+  const m=N('mina','Mina',LOOK.mina,108,136,'up',actMinaBib);m.mark=()=>!G.f.shots;npcs.push(m);
+  things.push(T({x:136,y:58,r:20,hit:[108,4,56,44],label:'Bücherregal',my:6,mark:()=>G.f.shots&&!G.f.books,act:async()=>{
+   if(G.f.books){await say(null,'Das Geheimfach ist leer. Den Zettel hast du schon.');return}
+   await say(null,'Im Regal stehen sechs dicke, bunte Bücher. Eins wackelt ein bisschen ...');
+   if(await pzBooks()){G.f.books=1;SFX.door();shake=3;await say(null,'Klick! Hinter den Büchern springt ein Geheimfach auf. Darin liegt ein Zettel.');await showNoteMirrored();
+    await say(npc('mina'),'Das ist Spiegelschrift! Da drüben hängt ein Spiegel – halt den Zettel mal davor.');setGoal('Halte den Zettel vor den Spiegel (oben rechts).')}}}));
+  things.push(T({x:44,y:112,r:20,hit:[24,86,42,22],label:'Schreibtisch',my:84,act:async()=>{await say(null,'Auf dem Schreibtisch liegt ein vergilbter Zettel:');await say({name:'Gräfin Grusel'},'„Mein Geheimfach öffnet sich nur, wenn meine Bücher stehen wie der Regenbogen.“')}}));
+  things.push(T({x:185,y:58,r:16,hit:[170,6,30,36],label:'Gemälde',my:6,act:async()=>say(null,'Ein Gemälde der Gräfin Grusel. Ihr Kleid hat die Farben des Regenbogens: rot, orange, gelb, grün, blau, lila.')}));
+  things.push(T({x:80,y:58,r:16,hit:[60,10,40,38],label:'Kamin',my:10,act:async()=>say(null,'Das Feuer knistert. Gemütlich – wenn man nicht gerade eingesperrt wäre.')}));
+  things.push(T({x:228,y:58,r:18,hit:[210,4,36,42],label:'Spiegel',my:4,mark:()=>G.f.books&&!G.f.word,act:async()=>{
+   if(G.f.books&&!G.f.word){await showNote();G.f.word=1;await say(npc('mina'),'HILFE – das ist das Wort für die Truhe! Und ehrlich gesagt ... genau das brauchen wir auch.');setGoal('Öffne die Truhe (unten rechts) mit dem Wort vom Zettel.')}
+   else await say(null,'Du siehst dich im Spiegel. Ein bisschen zerzaust und voller Schleim – aber du bist nicht allein.')}}));
+  things.push(T({x:209,y:142,r:20,hit:[194,114,30,22],label:'Truhe',my:114,mark:()=>G.f.word&&!G.f.key,act:async()=>{
+   if(G.f.key){await say(null,'Die Truhe ist leer.');return}
+   if(await pzChest()){G.f.key=1;award('escape');await say(null,'Die Truhe springt auf. Darin: ein großer, rostiger Schlüssel! 🗝️');setGoal('Schließ die Tür auf (unten in der Mitte).')}}}));
+  things.push(T({x:128,y:146,r:18,hit:[112,144,32,16],label:'Tür',my:140,mark:()=>G.f.key,act:async()=>{
+   if(!G.f.key){await say(null,'Abgeschlossen. Ohne Schlüssel keine Chance.');return}
+   if(!G.f.shots){await say(npc('mina'),'Warte! Erst die Screenshots – sonst haben wir nachher nichts in der Hand.');return}
+   G.f.door=1;SFX.door();await say(null,'Der Schlüssel dreht sich. Klack – die Tür ist offen!');
+   await say(npc('mina'),'Wir sind frei! Komm, wir gehen zu dir nach Hause. Und dann erzählen wir es den Erwachsenen.');
+   await say(null,'Ihr schleicht die Treppe hinunter, an der Party vorbei, und lauft nach Hause.');
+   go('zuhause')}}));
+ },
+ async enter(){
+  await card('Kapitel 5','Eingesperrt in der Gruselvilla');
+  if(!G.f.locked){
+   const m=npc('mina');
+   SFX.door();shake=8;pop('RUMMS!',128,140);
+   await say(null,'RUMMS! Hinter euch fällt die Tür ins Schloss. Ein Schlüssel dreht sich – klick, klack.');
+   await say({name:'Kalle (hinter der Tür)',look:LOOK.kalle},'Viel Spaß da oben, ihr zwei Loser! 😂');
+   await walk(m,128,144,1.2);await sleep(300);m.dir='left';await sleep(250);m.dir='right';await sleep(250);m.dir='up';
+   await walk(m,108,130,1.2);face(m,player);
+   await say(m,'Abgeschlossen! Okay ... keine Panik. Wir kommen hier raus. Zusammen.');
+   await say(m,'Aber zuerst: Bevor Kalle den Post löscht, sichern wir Beweise. Sprich mich an, wenn du bereit bist.');
+   G.f.locked=1;
+  }
+  setGoal(G.f.shots?'Findet einen Weg aus der Bibliothek. Untersucht alles!':'Sprich mit Mina: Beweise sichern.');
+ }};
+async function actMinaBib(n){
+ if(!G.f.shots){
+  await say(n,'Wichtig: Wir antworten nicht, wir leiten nichts weiter. Wir machen nur Screenshots – mit Namen, Datum und Uhrzeit.');
+  if(!(await pzShots())){await say(n,'Okay, sag Bescheid, wenn du so weit bist.');return}
+  G.f.shots=1;award('beweise');
+  await say(n,'Gespeichert. Selbst wenn Kalle jetzt alles löscht – wir haben die Beweise.');
+  await say(n,'Und jetzt müssen wir hier raus. Schau dir mal den Schreibtisch und das Bücherregal an.');
+  setGoal('Findet einen Weg aus der Bibliothek. Untersucht alles!');return;
+ }
+ if(!G.f.books)await say(n,'Auf dem Schreibtisch lag doch ein Zettel ... und das Bücherregal sieht verdächtig aus.');
+ else if(!G.f.word)await say(n,'Der Zettel ist in Spiegelschrift. Halt ihn vor den Spiegel!');
+ else if(!G.f.key)await say(n,'Die Truhe unten rechts! Probier das Wort vom Zettel.');
+ else await say(n,'Schnell, zur Tür!');
+}
+
+SCN.zuhause={chap:'Kapitel 6 · Hilfe holen',start:[40,130,'right'],bounds:[8,56,248,150],solids:[],
+ bg(g,t){
+  R(g,0,0,256,52,'#7d5a8c');for(let x=0;x<256;x+=10)R(g,x,0,4,48,'#8a6a98');R(g,0,48,256,4,'#4a3058');
+  R(g,24,8,36,28,'#e8dcc0');R(g,26,10,32,24,'#1a2a4a');R(g,41,10,2,24,'#e8dcc0');R(g,26,21,32,2,'#e8dcc0');R(g,30,13,5,5,'#f4f1c9');
+  R(g,190,12,40,26,'#222');R(g,192,14,36,20,'#3a5a8a');R(g,196,18,10,3,'#ffd54a');R(g,208,36,4,6,'#222');
+  R(g,240,22,8,26,'#3a2a1a');R(g,236,14,16,10,'#f5c542');
+  R(g,0,52,256,108,'#8a5a3a');for(let y=56;y<160;y+=8)R(g,0,y,256,1,'#7a4a2a');
+  R(g,72,86,112,50,'#b04a4a');R(g,76,90,104,42,'#c05a5a');
+  R(g,88,56,80,10,'#3a6a8a');R(g,86,64,84,12,'#4a7a9a');R(g,84,58,4,18,'#2a5a7a');R(g,168,58,4,18,'#2a5a7a');
+  R(g,8,64,14,14,'#2a6a3a');R(g,10,60,10,6,'#3a8a4a');R(g,12,76,8,6,'#8a4a2a');
+  R(g,0,96,6,36,'#4a2a1a');
+ },
+ init(){
+  this.solids=[[84,56,88,22],[8,60,14,22],[236,40,16,10]];
+  const L=G.char==='wolf'?LOOK.mama:LOOK.papa;
+  npcs.push(N('par',PAR(),L,128,86,'down',actParent));npcs[0].mark=()=>!G.f.told;
+  npcs.push(N('mina','Mina',LOOK.mina,70,128,'right',async n=>say(n,G.f.told?'Ich bin so froh, dass du es erzählt hast. 💜':`Trau dich. Ich bin bei dir.`)));
+ },
+ async enter(){
+  await card('Kapitel 6','Hilfe holen');
+  await say(null,`Zuhause. ${PAR()} sitzt noch im Wohnzimmer. Mina ist mitgekommen.`);
+  setGoal(`Sprich mit ${PAR()}.`);
+ }};
+async function actParent(n){
+ const m=npc('mina');
+ if(G.f.told){await say(n,'Morgen gehen wir zusammen zu Frau Nebel. Versprochen.');return}
+ await say(n,'Da bist du ja! Wie war die Party? ...');
+ await say(n,'Moment mal. Du siehst ja ganz durch den Wind aus. Ist was passiert?');
+ let c1=await choose('p','Was sagst du?',['„Ach ... alles gut.“','„Ich muss dir was zeigen.“']);
+ if(c1===0){await say(m,`${G.name} ... sag es ruhig. Es ist nicht deine Schuld.`);await say(n,'Du kannst mir alles erzählen. Wirklich alles. Ich schimpfe nicht.');await choose('p','Du atmest tief durch.',['„Okay. Ich muss dir was zeigen.“'])}
+ await say(null,'Du erzählst alles: vom Foto am Friedhof, vom Auslachen auf der Party, vom bearbeiteten Bild in der Klassengruppe.');
+ await showShots(`${PAR()} die Screenshots zeigen`);
+ await say(n,'Oh nein. Das tut mir so leid. Und danke, dass du es mir erzählst – das war richtig mutig.');
+ await say(n,'Hör mir gut zu: Das ist NICHT okay. Und es ist NICHT deine Schuld.');
+ await say(n,'Wir antworten da nicht drauf. Wir melden den Post bei MonsterGram und blockieren Kalles Account.');
+ await say(n,'Und morgen früh gehen wir zusammen zu deiner Klassenlehrerin.');
+ await say(m,'Ich komme mit. Ich hab alles gesehen und kann es bezeugen.');
+ G.f.told=1;G.f.mud=0;award('reden');
+ await card('Am nächsten Morgen','Monsterschule Schaurighausen · Klassenzimmer der 7b');
+ go('lehrer');
+}
+
+SCN.lehrer={chap:'Kapitel 6 · Hilfe holen',start:[128,140,'up'],bounds:[8,56,248,150],solids:[],
+ bg(g,t){
+  R(g,0,0,256,52,'#8fa3c4');R(g,0,48,256,4,'#5a6a8a');
+  R(g,70,6,116,34,'#7a5a3a');R(g,73,9,110,28,'#2f5a3f');
+  g.fillStyle='#e8f0e8';g.font='8px monospace';g.textBaseline='top';g.fillText('Klassenrat 7b',100,13);g.fillText('Stopp sagen!',102,25);
+  R(g,10,10,40,28,'#e8dcc0');R(g,12,12,36,24,'#7fd4ff');R(g,29,12,2,24,'#e8dcc0');
+  R(g,200,8,40,30,'#b8865a');R(g,204,12,12,8,'#fff');R(g,218,12,16,10,'#ff7eb6');R(g,206,24,26,10,'#f5c542');
+  checker(g,0,52,256,160,16,'#c9b88e','#bfae84');
+  R(g,100,62,56,10,'#7a4a2a');R(g,100,70,56,3,'#5a3018');R(g,104,60,10,4,'#eee');R(g,140,58,6,6,'#c22');
+  for(const [x,y] of [[20,108],[206,108],[20,132],[206,132]]){R(g,x,y,30,8,'#a07040');R(g,x,y+8,30,2,'#7a5028')}
+  R(g,0,104,4,36,'#5a3a22');
+ },
+ init(){
+  this.solids=[[100,60,56,13],[20,108,30,10],[206,108,30,10],[20,132,30,10],[206,132,30,10]];
+  const nb=N('nebel','Frau Nebel',LOOK.nebel,128,60,'down',actNebel);nb.mark=()=>!G.f.rep;npcs.push(nb);
+  const L=G.char==='wolf'?LOOK.mama:LOOK.papa;npcs.push(N('par',PAR(),L,86,94,'right',async n=>say(n,'Ich bin stolz auf dich.')));
+  npcs.push(N('mina','Mina',LOOK.mina,176,94,'left',async n=>say(n,'Wir schaffen das. Zusammen.')));
+  for(const [id,nm] of [['kalle','Kalle'],['zora','Zora'],['mo','Mo']]){const b=N(id,nm,LOOK[id],2,122,'right',null);b.hidden=true;b.pass=true;b.look=Object.assign({},LOOK[id],{phone:0});npcs.push(b)}
+ },
+ async enter(){setGoal('Sprich mit Frau Nebel.')}};
+async function actNebel(n){
+ if(G.f.rep){await say(n,'Danke noch mal, dass ihr gekommen seid.');return}
+ const m=npc('mina'),pa=npc('par');
+ await say(n,`Guten Morgen, ihr drei. ${G.char==='wolf'?'Deine Mama':'Dein Papa'} hat mich schon angerufen. Erzählt mir in Ruhe, was passiert ist.`);
+ await say(null,'Du erzählst. Mina ergänzt, was sie gesehen hat.');
+ await say(n,'Gut, dass ihr sofort zu mir kommt. Damit ich handeln kann, brauche ich einen klaren Bericht. Was gehört da rein?');
+ while(!(await pzReport()))await say(n,'Nimm dir ruhig Zeit. Wir machen das zusammen.');
+ G.f.rep=1;award('bericht');
+ await say(n,'Danke. Das ist eindeutig Cybermobbing – und das nehmen wir an unserer Schule sehr ernst.');
+ await say(n,'Ich spreche heute noch mit der Schulleitung und mit den Eltern von Kalle, Zora und Mo.');
+ setGoal('');
+ await showList('⚖️ Was dann passiert',['📋 Kalle, Zora und Mo müssen mit ihren Eltern zum Gespräch bei der Schulleitung.','🗑️ Die Bilder werden gelöscht – in der Klassengruppe und auf MonsterGram. Der gemeldete Post ist schon offline.','✍️ Alle drei bekommen einen schriftlichen Verweis.','🤝 Zur Wiedergutmachung gestalten sie mit der Schulsozialarbeit Plakate gegen Cybermobbing für die ganze Schule.','🗣️ Im Klassenrat spricht die 7b darüber, wie man miteinander umgeht – und stellt Regeln für die Klassengruppe auf.']);
+ await card('Eine Woche später','');
+ const K=npc('kalle'),Z=npc('zora'),Mo=npc('mo');
+ pa.hidden=true;K.hidden=Z.hidden=Mo.hidden=false;player.x=128;player.y=118;player.dir='left';m.x=146;m.y=118;m.dir='left';
+ await Promise.all([walk(K,96,114,1.1),walk(Z,84,124,1.1),walk(Mo,72,112,1.1)]);
+ K.dir=Z.dir=Mo.dir='right';
+ await say(K,`Ähm ... ${G.name}? Das mit dem Foto war richtig mies von mir. Ich hab nur an die Likes gedacht – nicht an dich. Es tut mir echt leid.`);
+ await say(Z,'Ich hab das Bild bearbeitet und geteilt. Das war gemein. Ich hab alles gelöscht. Sorry.');
+ await say(Mo,'Ich hab nur mitgelacht ... aber ich hab kapiert: Mitlachen macht es auch schlimmer. Tut mir leid.');
+ const c1=await choose('p','Was antwortest du?',['„Okay. Danke, dass ihr euch entschuldigt.“','„Ich brauche noch ein bisschen Zeit.“']);
+ if(c1===0){await say(n,'Das ist stark von dir.');await say(K,'Danke. Und ... ab jetzt film ich nur noch Kürbisse. Versprochen.')}
+ else await say(n,'Das ist völlig in Ordnung. Niemand muss eine Entschuldigung sofort annehmen.');
+ await say(n,'Wichtig ist: So etwas passiert nicht noch einmal. Darauf achten wir jetzt alle zusammen.');
+ await walk(K,40,122,1.2);K.hidden=Z.hidden=Mo.hidden=true;
+ face(m,player);face(player,m);
+ await say(m,'Und wir zwei? Freunde. Mit oder ohne Matsch. 💜');
+ SFX.ok();pop('✋ HIGH FIVE!',137,96,'#ffd54a');shake=3;await sleep(1200);
+ finale();
+}
+
+/* ---------------- Ende ---------------- */
+function finale(){
+ G.done=1;save();
+ const el=openOv(`<div style="text-align:center"><div style="font-size:3rem">🏆</div><h2 style="font-size:clamp(24px,4vw,38px)">Geschafft, ${esc(G.name)}!</h2><p>Du bist aus der Gruselvilla entkommen – und hast dir Hilfe geholt.</p></div>
+ <h3>Deine Abzeichen (${G.stars.length}/${ACH.length})</h3><div class="ach">${ACH.map(a=>`<div class="${G.stars.includes(a[0])?'got':''}">${a[1]}</div>`).join('')}</div>
+ <h3>Das nimmst du mit</h3>
+ <ul style="line-height:1.5;padding-left:20px">
+  <li><b>Ausgrenzung erkennen:</b> Auslachen, nicht dazulassen, abwerten, ausschließen – das tut weh, auch wenn es „nur Spaß“ sein soll.</li>
+  <li><b>Zu jemandem halten:</b> Wie Mina. Eine Person, die „Stopp!“ sagt, verändert die ganze Situation.</li>
+  <li><b>Bei Cybermobbing:</b> nicht zurückschreiben, nichts weiterleiten, Screenshots mit Namen, Datum und Uhrzeit sichern, melden und blockieren.</li>
+  <li><b>Hilfe holen:</b> Eltern, Lehrkräfte, Vertrauenslehrkraft, Schulsozialarbeit. Das ist mutig – und kein Petzen.</li>
+ </ul>
+ <div class="helpbox">💚 <b>Wenn dir so etwas passiert:</b> Rede mit jemandem, dem du vertraust. Kostenlos und anonym hilft auch die <b>Nummer gegen Kummer: 116 111</b>. Bei Problemen im Netz beraten Jugendliche andere Jugendliche auf <b>juuuport.de</b>.</div>
+ <details><summary>Für die Klasse: Gesprächsimpulse</summary><ol style="line-height:1.5">
+  <li>Woran hast du gemerkt, dass die Hauptfigur auf der Party ausgegrenzt wird?</li>
+  <li>Kalle sagt: „Ist doch nur Spaß.“ Warum ist das keine Ausrede?</li>
+  <li>Was hat Mina anders gemacht als die anderen Gäste?</li>
+  <li>Mo hat „nur mitgelacht“. Welche Rolle spielen die Zuschauer?</li>
+  <li>Welche Folgen hatte das Posten für Kalle, Zora und Mo – und warum?</li>
+  <li>Was hättest du an der Stelle der Hauptfigur gemacht?</li></ol></details>
+ <div class="row c"><button class="btn big g" id="again">↻ Nochmal spielen</button><a class="btn big d" href="../" style="text-decoration:none">← Spielesammlung</a></div>`);
+ el.querySelector('#again').onclick=()=>{closeOv();titleScreen()};
+}
+
+/* ---------------- Szenenwechsel ---------------- */
+function go(key){run(async()=>{$('fade').style.opacity=1;await sleep(380);load(key);await sleep(60);$('fade').style.opacity=0})}
+function load(key){
+ scene=SCN[key];npcs=[];things=[];target=pending=null;lastBub='';
+ player.rot=0;player.path=null;player.hidden=false;[player.x,player.y,player.dir]=scene.start;
+ scene.init();G.ck=key;save();hud();setGoal('');run(()=>scene.enter());
+}
+
+/* ---------------- Eingabe ---------------- */
+function pressA(){
+ if(cardGo){cardGo();return}
+ if(dlgOpen()){dlgAdv&&dlgAdv();return}
+ if(ovOpen()||busy||!scene)return;
+ const t=nearest();if(t)interact(t);
+}
+const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(ovOpen()&&!(e.code in KM))return;
+ if(KM[e.code]){if(!ovOpen()){keys[KM[e.code]]=true;e.preventDefault()}}else if((e.code==='Space'||e.code==='Enter')&&!ovOpen()){e.preventDefault();if(!e.repeat)pressA()}});
+addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+document.querySelectorAll('#dpad button').forEach(b=>{const d=b.dataset.d;
+ const on=e=>{e.preventDefault();keys[d]=true;b.classList.add('pressed');if(dlgOpen()||cardGo)pressA()},off=()=>{keys[d]=false;b.classList.remove('pressed')};
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+$('abtn').addEventListener('pointerdown',e=>{e.preventDefault();pressA()});
+$('stage').addEventListener('pointerdown',e=>{
+ if(e.target.closest('.chs button'))return;
+ if(cardGo){cardGo();return}
+ if(dlgOpen()){dlgAdv&&dlgAdv();return}
+ if(busy||!scene||ovOpen())return;
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ let hit=null;for(const t of allThings()){if(t.off&&t.off())continue;const h=hitOf(t);if(x>=h[0]&&x<=h[0]+h[2]&&y>=h[1]&&y<=h[1]+h[3]){hit=t;break}}
+ if(hit){if(dist(player,hit)<=hit.r){interact(hit);return}pending=hit;target={x:hit.x,y:hit.y}}
+ else{pending=null;const b=scene.bounds;target={x:Math.max(b[0],Math.min(b[2],x)),y:Math.max(b[1],Math.min(b[3],y))}}
+ stuck=0;
+});
+$('hSnd').onclick=()=>{muted=!muted;$('hSnd').textContent=muted?'🔇':'🔊'};
+
+/* ---------------- Titel ---------------- */
+function titleScreen(){
+ const sv=loadSave();let ch=sv?sv.char:'wolf';
+ const tl=$('title');tl.style.display='flex';
+ tl.innerHTML=`<div class="pn title"><div class="mute">Ein Pixel-Escape-Spiel · kein Zeitlimit</div><div class="logo">ESCAPE AUS DER<br>GRUSELVILLA</div>
+ <p class="mute" style="margin:0">Ein Schultag an der Monsterschule, eine Party in der Gruselvilla – und ein Foto, das alles verändert.<br>Thema: Ausgrenzung, Mobbing und Cybermobbing.</p>
+ <h3>Wähle deine Figur</h3>
+ <div class="pick"><button class="pk" data-c="wolf"><canvas width="16" height="24"></canvas><b>Werwolf</b><span class="mute">Spieler</span></button><button class="pk" data-c="vamp"><canvas width="16" height="24"></canvas><b>Vampirin</b><span class="mute">Spielerin</span></button></div>
+ <div><label class="mute">Name deiner Figur: </label><input class="nameIn" id="nm" maxlength="12" autocomplete="off"></div>
+ <div class="row c"><button class="btn big g" id="new">▶ Neues Spiel</button>${sv&&!sv.done?`<button class="btn big y" id="cont">⏩ Weiterspielen (${esc(SCN[sv.ck].chap.split(' · ')[0])})</button>`:''}</div>
+ <p class="mute" style="font-size:.85rem;margin-bottom:0">Der Spielstand wird am Anfang jedes Kapitels auf diesem Gerät gespeichert.</p></div>`;
+ const nm=tl.querySelector('#nm'),DEF={wolf:'Wilko',vamp:'Vivi'};nm.value=sv?sv.name:DEF[ch];
+ const pk=tl.querySelectorAll('.pk');
+ const sel=()=>pk.forEach(b=>b.classList.toggle('sel',b.dataset.c===ch));sel();
+ pk.forEach(b=>b.onclick=()=>{const old=ch;ch=b.dataset.c;if(!nm.value.trim()||nm.value===DEF[old])nm.value=DEF[ch];sel();SFX.blip()});
+ let raf=0;const anim=()=>{pk.forEach(b=>{const g=b.querySelector('canvas').getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,16,24);drawChar(g,LOOK[b.dataset.c],8,22,'down',b.dataset.c===ch?Math.floor(Date.now()/180)%4:0,{noShadow:1})});raf=requestAnimationFrame(anim)};anim();
+ const start=g=>{cancelAnimationFrame(raf);tl.style.display='none';tl.innerHTML='';G=g;load(G.ck)};
+ tl.querySelector('#new').onclick=()=>{SFX.ok();start(fresh(ch,(nm.value.trim()||DEF[ch]).slice(0,12)))};
+ const ct=tl.querySelector('#cont');if(ct)ct.onclick=()=>{SFX.ok();start(sv)};
+}
+G=fresh('wolf','Wilko');
+const qs=new URLSearchParams(location.search).get('kapitel');
+titleScreen();
+if(qs&&SCN[qs]){/* Lehrkraft-Sprung: ?kapitel=party */const tl=$('title');tl.querySelector('#new').onclick=()=>{const ch=tl.querySelector('.pk.sel').dataset.c;const g=fresh(ch,(tl.querySelector('#nm').value.trim()||'Wilko').slice(0,12));g.ck=qs;g.f={mina:1,invite:1,slip:1,mud:qs!=='zuhause'&&qs!=='lehrer'?1:0,gate:1};if(qs==='zuhause'||qs==='lehrer')g.f.shots=1,g.shots=FEED.filter(f=>f.ev).map(f=>f.id);if(qs==='lehrer')g.f.told=1;tl.style.display='none';G=g;load(qs)}}
+requestAnimationFrame(loop);
+window.__gv={get G(){return G},get busy(){return busy},get scene(){return scene},npcs:()=>npcs,player,go,load};
+})();
+</script>
+</body>
+</html>
