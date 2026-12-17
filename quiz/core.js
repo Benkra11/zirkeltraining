@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 12';
+const VERSION='Spiele 13';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -186,11 +186,16 @@ T.group=(grp,note)=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='grp:'+
     return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span>${esc(g.label)}<small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
   <div id="m">${msg(note,true)}</div>`);refreshLib()};
 acts.cat=d=>T.cat(d.t);
+acts.openSolo=d=>{location.href=d.href};
 acts.home=()=>T.home();
 T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.items(type);
   const gr=g.group&&Z.GROUPS[g.group];
   page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>'}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
+  ${g.solo&&g.solo.length?`<h3 style="margin:0 0 8px">Ohne Live-Modus</h3><p class="mute" style="margin:0 0 10px">Fertige Einzelspiele: öffnen sich direkt, ohne Runden-Code und Teams.</p>
+  <div class="stack" style="margin-bottom:22px">${g.solo.map(x=>`<div class="card row"><div class="grow"><h3>${esc(x.name)}</h3><span class="mute">${esc(x.desc)}</span></div>
+    <button class="go" data-act="openSolo" data-href="${esc(x.href)}">▶ Öffnen</button></div>`).join('')}</div>
+  <h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
   <div class="stack">${its.map(it=>`<div class="card row"><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ Starten</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
