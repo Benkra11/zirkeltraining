@@ -153,6 +153,8 @@ Lampen: L aus
 
 **Escape-Game Cybermobbing (ohne Live-Modus):** In der Rubrik „Escape-Room“ steht oben unter „Ohne Live-Modus“ das fertige Einzelspiel `quiz/einzeln/cybermobbing.html` (IT Modul 1.4). „▶ Öffnen“ startet es direkt auf dem Gerät, ohne Runden-Code und Teams; oben links führt „← Spielesammlung“ zurück. Weitere Einzelspiele kommen in die Liste `solo` in `game-esc.js`.
 
+**Mondbasis LUNA-5008 (ohne Live-Modus):** In der Kategorie „IT-Spiele“ steht unter den Spielarten „Ohne Live-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Es öffnet sich direkt auf dem Gerät; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
+
 **Einzeln ohne Teams:** `quiz/einzeln/robo-parcours.html` und `quiz/einzeln/logikgatter.html` sind einzelne Dateien ohne Firebase, z. B. für die Tafel oder zum Üben am Schüler-iPad (Fortschritt wird auf dem Gerät gespeichert, beim Logikgatter gibt es zusätzlich „🔌 Strom zeigen“). Neu bauen nach Änderungen an den Leveln: `node quiz/einzeln/build.js`.
 
 ## Ablauf in der Stunde
