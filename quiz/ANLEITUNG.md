@@ -118,14 +118,17 @@ Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Mit „Aufgaben e
 Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
 
 ### 💻 IT-Spiele
-Die Kachel **IT-Spiele** enthält zwei Spielarten. Alle Teams spielen dieselben Level nacheinander, das Lehrer-iPad zeigt live, wer bei welchem Level ist. Sieger: die meisten geschafften Level, dann die kürzeste Zeit.
+Die Kachel **IT-Spiele** enthält drei Spielarten. Alle Teams spielen dieselben Level nacheinander, das Lehrer-iPad zeigt live, wer bei welchem Level ist. Sieger: die meisten geschafften Level, dann die kürzeste Zeit.
 
 | Spiel | Ablauf |
 |---|---|
 | 🤖 Robo-Parcours | Mit den Bausteinen ⬆ Vor, ↺ Links, ↻ Rechts und 🔁 Wiederhole … ⤶ Ende ein Programm zusammenstecken und den Roboter ins Ziel 🏁 fahren, unterwegs alle Sterne ⭐ einsammeln. In manchen Leveln sind die Bausteine begrenzt, dann braucht man Wiederholungen. Fehlversuche kosten nur Zeit. |
 | 💡 Logikgatter | Schalter so stellen, dass die Lampen wie verlangt an oder aus sind (die Lampe zeigt es erst beim Prüfen), oder als **Gatter-Detektiv** das fehlende Gatter zur Wahrheitstabelle finden. Symbole nach DIN EN 60617: UND, ODER, NICHT, NAND, NOR, XOR (Antivalenz), XNOR (Äquivalenz). Falsch geprüft = 5 Sekunden Pause. |
+| 🖥️ Escape aus dem Serverraum | Escape-Game zu Modul 1.4 Informationsaustausch (Einheiten 01–03). Fünf Räume: 📡 Funkraum (Kommunikationsmodell: Sender, Kanal, Empfänger, Code), 💾 Datenlager (Einheiten für Datenmengen), 💡 Schaltraum (Dualzahl → Dezimalzahl an Leuchtdioden), 🔐 Tresor (Dezimalzahl → Dualzahl mit Kippschaltern), ⌨️ Terminal (ASCII-Code). Jeder Raum gibt ein Code-Fragment (4-stellige Dualzahl), am Ende öffnen die umgerechneten Ziffern die Ausgangstür. Zahlen, Situationen und Passwörter werden für jedes Team neu ausgelost. Tipp = +1 Minute. |
 
-Beispiele: „Robo-Parcours: Einstieg“, „Robo-Parcours: Profis“, „Logikgatter: Grundfunktionen“, „Logikgatter: NAND, NOR, Antivalenz, Äquivalenz“.
+**Serverraum am Beamer:** Neben der Uhr sehen Sie für jedes Team einen Balken pro Raum, Tipps und Fehlversuche, rechts „Wo steckt die Klasse?“ (wie viele Teams in welchem Raum sind und wie viele Fehlversuche es dort gab). Mit „📱 QR-Code zeigen“ können Nachzügler jederzeit einsteigen. Im Editor stellen Sie die Zeit ein (Standard 45 Minuten) und können einzelne Räume weglassen; die Ausgangstür kommt immer zum Schluss.
+
+Beispiele: „Robo-Parcours: Einstieg“, „Robo-Parcours: Profis“, „Logikgatter: Grundfunktionen“, „Logikgatter: NAND, NOR, Antivalenz, Äquivalenz“, „Escape aus dem Serverraum“.
 Im Editor können Sie fertige Level einfügen oder eigene schreiben; die Vorschau zeigt sofort, ob das Level lösbar ist.
 
 **Robo-Parcours**, Spielfeld als Text (höchstens 12 × 10): `#` Wand, `.` Weg, `Z` Ziel, `*` Stern, `> < ^ v` Roboter mit Blickrichtung.
