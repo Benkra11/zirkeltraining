@@ -5,7 +5,7 @@
 const {esc,plural,acts,app,mmss}=Z;
 const MINS=[5,10,15,20,25,30,40,45,60];
 const GRACE=3000;
-Z.GROUPS.it={label:'IT-Spiele',icon:'💻',desc:'Robo-Parcours und Logikgatter'};
+Z.GROUPS.it={label:'IT-Spiele',icon:'💻',desc:'Robo-Parcours, Logikgatter und Cybermobbing-Escape'};
 let E=null,ED=null;// gerade bearbeitetes Spiel und die Editor-Funktionen seiner Spielart
 acts.lvAdd=()=>{if(!E||E.d.lv.length>=30)return;E.d.lv.push(ED.blankLevel());Z.saveItem(E);ED.rerender(E.d.lv.length-1)};
 acts.lvMv=(d,b)=>{const k=+b.closest('.qe').dataset.k,n=k+(+d.d),a=E.d.lv;if(n<0||n>=a.length)return;[a[k],a[n]]=[a[n],a[k]];Z.saveItem(E);ED.rerender(n)};
