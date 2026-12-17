@@ -1,4 +1,4 @@
-/* Baut die beiden Einzel-HTML-Dateien (ohne Firebase, eine Datei, offline nutzbar):
+/* Baut die Einzel-HTML-Dateien (ohne Firebase, eine Datei, offline nutzbar):
    node quiz/einzeln/build.js */
 const fs=require('fs'),path=require('path');const Q=path.join(__dirname,'..');
 const GAMES={
@@ -9,7 +9,11 @@ const GAMES={
  'logikgatter.html':{title:'Logikgatter',icon:'💡',engine:'logic-engine.js',api:'Logic',
    sub:'Stellt die Schalter so, dass die Lampen richtig leuchten – oder findet das fehlende Gatter.',
    help:'Gatter nach DIN EN 60617: <b>&amp;</b> UND · <b>≥1</b> ODER · <b>1</b> mit Kreis NICHT · Kreis am Ausgang = verneint (NAND, NOR) · <b>=1</b> XOR (Antivalenz) · <b>=</b> XNOR (Äquivalenz). Erst beim <b>💡 Prüfen</b> zeigt sich, ob die Lampe leuchtet. Mit <b>🔌 Strom zeigen</b> seht ihr beim Üben sofort, wo Strom fließt (1 = gelb).',
-   mountOpts:'liveToggle:true,live:false,'}};
+   mountOpts:'liveToggle:true,live:false,'},
+ 'cybermobbing-escape.html':{title:'Escape-Game: Cybermobbing',icon:'🔒',engine:'cyber-engine.js',api:'Cyber',
+   sub:'Hilf Jana! Löst die Stationen im Schulhaus und knackt den Code der Ausgangstür.',
+   help:'Lauft mit den Pfeiltasten, WASD oder dem Steuerkreuz zu der Person oder dem Gerät mit dem gelben <b>!</b>. Jede gelöste Station öffnet die nächste Tür und bringt einen Buchstaben für den Code. Beginnt mit Level 1 – dort kommt zuerst Janas Chat.',
+   mountOpts:''}};
 for(const [file,g] of Object.entries(GAMES)){const eng=fs.readFileSync(path.join(Q,g.engine),'utf8');
 const html=`<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
