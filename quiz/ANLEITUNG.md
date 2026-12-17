@@ -155,6 +155,8 @@ Lampen: L aus
 
 **Escape aus der Gruselvilla (ohne Live-Modus):** `quiz/einzeln/gruselvilla.html`, ebenfalls unter „Ohne Live-Modus“. Pixel-Abenteuer zu Ausgrenzung, Mobbing und Cybermobbing in sechs Kapiteln (Monsterschule → Weg zur Villa → Party → Eskalation → eingesperrt in der Bibliothek → Hilfe bei Eltern und Lehrerin). Die Schüler wählen Werwolf (Spieler) oder Vampirin (Spielerin) und einen Namen. Rätsel: Spint-Geschicklichkeitsspiel, Zahlenschloss am Friedhofstor, Sortieren „grenzt aus / hilft“, Screenshots als Beweise sichern, Bücher-Regenbogen, Spiegelschrift, Buchstabenschloss, Bericht für die Lehrerin. Kein Zeitlimit, jedes Rätsel hat einen Tipp. Der Spielstand wird zu Beginn jedes Kapitels auf dem Gerät gespeichert. Am Ende: Abzeichen, Merksätze, Hilfe-Adressen (Nummer gegen Kummer 116 111, juuuport.de) und Gesprächsimpulse für die Klasse. Direkt zu einem Kapitel springen: `gruselvilla.html?kapitel=weg` (bzw. `party`, `bib`, `zuhause`, `lehrer`).
 
+**Mondbasis LUNA-5008 (ohne Live-Modus):** In der Kategorie „IT-Spiele“ steht unter den Spielarten „Ohne Live-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Es öffnet sich direkt auf dem Gerät; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
+
 **Einzeln ohne Teams:** `quiz/einzeln/robo-parcours.html` und `quiz/einzeln/logikgatter.html` sind einzelne Dateien ohne Firebase, z. B. für die Tafel oder zum Üben am Schüler-iPad (Fortschritt wird auf dem Gerät gespeichert, beim Logikgatter gibt es zusätzlich „🔌 Strom zeigen“). Neu bauen nach Änderungen an den Leveln: `node quiz/einzeln/build.js`.
 
 ## Ablauf in der Stunde
