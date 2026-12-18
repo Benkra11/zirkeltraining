@@ -5,8 +5,9 @@
 const {esc,plural,acts,app,mmss}=Z;
 const MINS=[5,10,15,20,25,30,40,45,60];
 const GRACE=3000;
-Z.GROUPS.it={label:'IT-Spiele',icon:'💻',desc:'Robo-Parcours, Logikgatter, Escape aus dem Serverraum und Mondbasis LUNA-5008 (auch live)',
-  solo:[{name:'Mondbasis LUNA-5008',desc:'IT Modul 2.1.1 · Escape-Game zu den wichtigsten DIN-5008-Regeln: Ausrüstung suchen, Stationen lösen, Raumschiff starten',href:'einzeln/mondbasis.html'}]};
+Z.GROUPS.it={label:'IT-Spiele',icon:'💻',desc:'Robo-Parcours, Logikgatter, Escape aus dem Serverraum, Mondbasis LUNA-5008 (auch live) und Formatkalypse 2087',
+  solo:[{name:'Mondbasis LUNA-5008',desc:'IT Modul 2.1.1 · Escape-Game zu den wichtigsten DIN-5008-Regeln: Ausrüstung suchen, Stationen lösen, Raumschiff starten',href:'einzeln/mondbasis.html'},
+    {name:'Formatkalypse 2087',desc:'IT Modul 2.1.1 · Pixel-Escape-Game im Endzeit-Bunker zu Schreibregeln und DIN 5008: fünf Bereiche, Stationen lösen, Codewort fürs Tor knacken',href:'einzeln/formatkalypse.html'}]};
 let E=null,ED=null;// gerade bearbeitetes Spiel und die Editor-Funktionen seiner Spielart
 acts.lvAdd=()=>{if(!E||E.d.lv.length>=30)return;E.d.lv.push(ED.blankLevel());Z.saveItem(E);ED.rerender(E.d.lv.length-1)};
 acts.lvMv=(d,b)=>{const k=+b.closest('.qe').dataset.k,n=k+(+d.d),a=E.d.lv;if(n<0||n>=a.length)return;[a[k],a[n]]=[a[n],a[k]];Z.saveItem(E);ED.rerender(n)};
