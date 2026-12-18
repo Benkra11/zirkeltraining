@@ -100,7 +100,7 @@ Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komm
 | Spiel | Ablauf | Punkte |
 |---|---|---|
 | ⚡ Kopfrechen-Sprint | Alle Teams rechnen gleichzeitig dieselben Aufgaben, z. B. 60 Sekunden. Am Lehrer-iPad läuft ein Balkenrennen. Aufgabenbereiche wählbar (Einmaleins bis Gleichungen, Prozent, Potenzen …). | 1 Punkt je richtige Aufgabe |
-| 🎱 Mathe-Bingo | Vorne erscheint eine Aufgabe, jedes Team hat eine eigene Karte mit Ergebnissen und tippt das Ergebnis an. Falsch getippt = 4 Sekunden Pause. Am Lehrer-iPad sieht man alle Karten im Kleinen. | Bingo-Reihenfolge, dann Treffer |
+| 🎱 Mathe-Bingo | Vorne erscheint eine Aufgabe, jedes Team hat eine eigene Karte mit Ergebnissen und tippt das Ergebnis an. Vor jeder Aufgabe läuft ein Countdown 3-2-1, dann tickt die Zeit der Aufgabe (je nach Schwierigkeit: leicht 5 s, mittel 8 s, schwer 12 s, knifflig 20 s; auch doppelte, feste oder keine Zeit einstellbar). Ist sie um, geht es automatisch weiter. Falsch getippt = 4 Sekunden Pause. Am Lehrer-iPad sieht man alle Karten im Kleinen. | Bingo-Reihenfolge, dann Treffer |
 | 📊 Live-Statistik | Teams würfeln (echt oder virtuell), geben Messwerte ein oder zählen Kategorien. Das Säulendiagramm wächst live. Danach berechnen alle Mittelwert, Median, Modalwert oder Spannweite. | genau richtig 1000, knapp daneben 500 |
 | 📈 Graphen-Treffer | Graph → passende Gleichung wählen, Gleichung → passenden Graphen wählen, oder einen Punkt antippen (Nullstelle, Scheitelpunkt …). | richtig: 1000 bis 500 nach Tempo |
 | 🔢 Mathe-Escape-Room | Wie der Escape-Room, mit Matherätseln. Beispiele für Klasse 5/6 und 7/8. | wie Escape-Room |
@@ -114,7 +114,7 @@ Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komm
 3x = 27 → x = 9
 ```
 
-Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
+Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Die Schwierigkeit schätzt die App aus der Aufgabe: kleines Einmaleins = leicht, großes Einmaleins, Klammern oder negative Zahlen = mittel, Brüche, Prozent, Gleichungen = schwer. Der Editor zeigt, wie viele Aufgaben in welche Stufe fallen. Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
 Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
 
 ### 💻 IT-Spiele
