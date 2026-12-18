@@ -54,7 +54,7 @@ async function pinKey(pin){const k=await crypto.subtle.importKey('raw',enc(pin),
 /* ---------- Rahmen ---------- */
 let role=load('role',null);
 Z.role=()=>role;
-function page(html,{foot=true}={}){document.body.classList.toggle('isT',role==='teacher');fsSync();app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
+function page(html,{foot=true}={}){document.body.classList.toggle('isT',role==='teacher');document.body.classList.remove('endOn');fsSync();app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
 /* ---------- Vollbild (Lehrer-iPad) ---------- */
 const de=document.documentElement;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -71,7 +71,15 @@ fsBtn.addEventListener('click',async()=>{
   fsTip.classList.remove('hidden')});
 fsTip.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'||e.target===fsTip)fsTip.classList.add('hidden')});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-document.body.append(fsBtn,fsTip);
+/* Dezenter Knopf „Spiel beenden“ links unten (laufende Runde, wenn die Spielart endBtn:true setzt) */
+const endBtn=document.createElement('button');endBtn.id='endBtn';endBtn.type='button';endBtn.textContent='Spiel beenden';let endArm=0;
+endBtn.addEventListener('click',()=>{if(!G||G.ph==='end'||G.ph==='lobby')return;
+  if(!endArm){endBtn.textContent='Wirklich beenden?';endBtn.classList.add('arm');endArm=setTimeout(endReset,4000);return}
+  endReset();Z.finish()});
+function endReset(){clearTimeout(endArm);endArm=0;endBtn.textContent='Spiel beenden';endBtn.classList.remove('arm')}
+function endSync(){const on=role==='teacher'&&!!G&&T.where==='live'&&G.ph!=='lobby'&&G.ph!=='end'&&!!(Z.GAMES[G.type]||{}).endBtn;
+  document.body.classList.toggle('endOn',on);if(!on)endReset()}
+document.body.append(fsBtn,fsTip,endBtn);
 Z.fsSync=fsSync;
 const msg=(text,ok)=>text?`<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`:'';
 function setMsg(sel,text,ok){const el=app.querySelector(sel);if(el)el.innerHTML=msg(text,ok)}
@@ -254,8 +262,8 @@ T.live=async()=>{Z.stop();keepAwake();T.where='live';
       const g=Z.GAMES[G.type];if(g.onTeams&&g.onTeams(G,teams))return;T.draw()},Z.liveMsg));
   T.draw()};
 T.draw=()=>{if(role!=='teacher'||!G||T.where!=='live')return;
-  if(G.ph==='lobby')return T.lobby();if(G.ph==='end')return T.rank(true);if(G.view==='rank')return T.rank(false);
-  Z.GAMES[G.type].tDraw(G)};
+  if(G.ph==='lobby')T.lobby();else if(G.ph==='end')T.rank(true);else if(G.view==='rank')T.rank(false);
+  else Z.GAMES[G.type].tDraw(G);endSync()};
 const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
 T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
   if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
