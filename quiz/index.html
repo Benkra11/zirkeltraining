@@ -144,6 +144,12 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 .letter{font:700 clamp(90px,16vw,200px)/1 Fredoka;color:var(--gold);text-align:center}
 .slfin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
 .slfin input{font-size:26px;font-weight:600}
+.slfcd{display:flex;flex-direction:column;align-items:center;gap:10px;margin:30px 0}
+.slfcd b{font:700 clamp(140px,30vw,280px)/1 Fredoka;color:var(--gold);text-shadow:0 0 40px #ffcf3388}
+.slfcd span{color:var(--mute);font-size:22px}
+.slfwarn{background:#ff4d6d;color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 16px;text-align:center;animation:slfblink 1s infinite}
+.slfwarn b{display:block;font:700 clamp(30px,5vw,48px)/1.1 Fredoka}.slfwarn span{font-size:20px}
+@keyframes slfblink{50%{background:#b5173a}}
 .slft{width:100%;border-collapse:separate;border-spacing:6px;font-size:18px}
 .slft th{text-align:left;color:var(--mute);font-weight:600;padding:4px 8px}
 .slft td{background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;vertical-align:top}

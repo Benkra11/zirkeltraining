@@ -89,7 +89,7 @@ Auf dem Lehrer-iPad sehen Sie live, bei welchem Rätsel jedes Team ist.
 Beispiel: **„Der verschlossene Geräteraum“** (6 Rätsel, 15 Minuten).
 
 ### 🏙️ Stadt-Land-Fluss
-Rubriken wählen Sie unter **Bearbeiten**: Vorschläge antippen oder eigene Rubriken eintippen (2 bis 10). Zeit, Anzahl Runden und Buchstaben sind ebenfalls einstellbar. Für verschiedene Klassen einfach mit **Kopie anlegen** mehrere Varianten speichern. Ein Team kann „STOPP“ rufen, dann haben alle noch 10 Sekunden.
+Rubriken wählen Sie unter **Bearbeiten**: Vorschläge antippen oder eigene Rubriken eintippen (2 bis 10). Zeit, Anzahl Runden und Buchstaben sind ebenfalls einstellbar. Für verschiedene Klassen einfach mit **Kopie anlegen** mehrere Varianten speichern. Vor jedem Buchstaben läuft auf allen iPads ein Countdown 3-2-1, erst dann erscheint der Buchstabe. Sobald ein Team alle Rubriken (mit dem richtigen Anfangsbuchstaben) ausgefüllt hat oder „STOPP“ ruft, blinkt auf allen iPads „Achtung, noch 10 s!“ mit Signalton.
 Danach sehen Sie alle Antworten in einer Tabelle. Antworten, die nicht mit dem Buchstaben beginnen, sind schon als ungültig markiert;
 **Antippen** schaltet zwischen gültig und ungültig um. Wertung: 20 (nur ein Team hat etwas), 10 (eigene Antwort), 5 (doppelt), 0.
 
