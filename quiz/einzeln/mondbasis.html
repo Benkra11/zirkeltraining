@@ -124,6 +124,8 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
 .scr2{background:#120606;border-radius:10px;padding:16px;min-height:340px;font-family:Consolas,"Courier New",monospace;color:#ff8f8f;font-size:1rem;line-height:1.55;white-space:pre-wrap;position:relative;overflow:hidden;text-shadow:0 0 6px rgba(255,80,80,.5)}
 .scr2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px);pointer-events:none}
 .cur{display:inline-block;width:10px;height:1.1em;background:#ff8f8f;vertical-align:-3px;animation:bl .8s infinite}
+body.live .top{display:none}body.live .wrap{padding-top:6px}body.live .nolive{display:none!important}
+body:not(.live) .onlylive{display:none!important}
 .skip{display:block;margin:12px auto 0;background:transparent;border:0;color:#b9c6e4;font:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
@@ -155,7 +157,7 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
   <div class="sub">LUNA-5008</div>
   <p>Kurzschluss! Der Sauerstoff wird knapp und alle Systeme sind durcheinander.<br>Nur normgerechte Eingaben nach DIN 5008 öffnen die Schotts.</p>
   <div class="row" style="justify-content:center;margin-top:20px"><button class="btn alt" id="btnTitle" style="font-size:1.25rem;padding:14px 36px">▶ Start</button></div>
-  <p style="margin-top:18px"><a href="../" style="color:#b9c6e4;font-weight:600">← zurück zur Spielesammlung</a></p>
+  <p class="nolive" style="margin-top:18px"><a href="../" style="color:#b9c6e4;font-weight:600">← zurück zur Spielesammlung</a></p>
 </div></div>
 
 <div class="ov mid" id="ovLog"><div style="width:100%;max-width:700px">
@@ -238,8 +240,26 @@ const OBJ=[
  {t:[[28,4],[29,4]],item:"start",tx:"In der Schreibtischschublade liegt der Startschlüssel!"}];
 const objAt=(x,y)=>OBJ.find(o=>o.t.some(([a,b])=>a===x&&b===y));
 
+const LIVE=/[?&]live\b/.test(location.search);if(LIVE)document.body.classList.add("live");
 const st={px:2,py:6,dx:2,dy:6,room:"A",solved:{},open:{},items:{},letters:[],busy:true,start:null,errors:0,done:false,
-  visited:{A:true},fog:{A:0,B:1,C:1,D:1,E:1},lockUntil:0,o2:100,launch:0};
+  visited:{A:true},fog:{A:0,B:1,C:1,D:1,E:1},lockUntil:0,o2:100,launch:0,err:[0,0,0,0,0,0]};
+/* Live-Modus (eingebettet in die Spielesammlung): Fortschritt an die Seite außen melden, Spielstand wiederherstellen.
+   Schritt st = gelöste Stationen (a–e) + 1 für den Start des Raumschiffs. */
+const STN="abcde",RIX={A:0,B:1,C:2,D:3,E:4};
+function snap(){return {px:st.px,py:st.py,room:st.room,solved:st.solved,open:st.open,items:st.items,letters:st.letters,errors:st.errors,
+  o2:Math.round(st.o2*10)/10,visited:st.visited,err:st.err,found:OBJ.map((o,i)=>o.done?i:-1).filter(i=>i>=0),el:st.start?Date.now()-st.start:0,done:st.done}}
+function report(){if(!LIVE||!parent||parent===window)return;
+  const n=STN.split("").filter(k=>st.solved[k]).length+(st.done?1:0);
+  try{parent.postMessage({luna:1,st:n,room:RIX[st.room],err:st.err.slice(),o2:Math.round(st.o2),done:st.done,state:snap()},location.origin)}catch(e){}}
+let repT=null;const reportSoon=()=>{clearTimeout(repT);repT=setTimeout(report,1500)};
+function restore(S){if(!S)return;["px","py","room","solved","open","items","letters","errors","o2","visited"].forEach(k=>{if(S[k]!=null)st[k]=S[k]});
+  if(Array.isArray(S.err))st.err=S.err.concat([0,0,0,0,0,0]).slice(0,6);st.dx=st.px;st.dy=st.py;
+  for(const k in st.visited)st.fog[k]=0;(S.found||[]).forEach(i=>{if(OBJ[i])OBJ[i].done=true});
+  $("roomName").textContent=ROOMS[st.room];slots();inv();o2ui();
+  ["ovTitle","ovLog","ovStory"].forEach(id=>$(id).classList.remove("show"));clearTimeout(typeT);
+  st.busy=false;st.start=Date.now()-(+S.el||0)}
+if(LIVE)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||!e.data.lunaInit)return;if(e.data.restore)restore(e.data.restore)});
+setInterval(()=>{if(LIVE&&st.start&&!st.done)report()},15000);
 
 /* ================= GRAFIK ================= */
 const cv=$("game"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
@@ -333,7 +353,7 @@ function loop(tm){
   const dt=lastT?Math.min(.1,(tm-lastT)/1000):0;lastT=tm;
   if(st.start&&!st.done){
     st.o2-=dt*(st.busy?.12:.2);
-    if(st.o2<=0){st.o2=40;st.errors++;say("⚠ Sauerstoff leer! Notreserve aktiviert: 40 % (zählt als Fehlversuch)",3500)}
+    if(st.o2<=0){st.o2=40;st.errors++;st.err[RIX[st.room]]++;reportSoon();say("⚠ Sauerstoff leer! Notreserve aktiviert: 40 % (zählt als Fehlversuch)",3500)}
     $("timer").textContent=fmt(Date.now()-st.start);o2ui();
   }
   render(tm);requestAnimationFrame(loop);
@@ -349,7 +369,7 @@ function move(ax,ay){
   const nx=st.px+ax,ny=st.py+ay,t=tileAt(nx,ny);
   if("abcde".includes(t)){openStation(t);return}
   if("1234".includes(t)&&!st.open[t]){
-    if(doorReady(t)){st.open[t]=true;say("🔓 Schott öffnet sich …",1500);return}
+    if(doorReady(t)){st.open[t]=true;reportSoon();say("🔓 Schott öffnet sich …",1500);return}
     const q=REQ[t],miss=[];if(!st.solved[q.s])miss.push("Station in diesem Raum lösen");if(!st.items[q.i])miss.push(ITEMS[q.i][0]+" "+ITEMS[q.i][1]+" finden");
     say("🔒 "+(t==="2"?"Luftschleuse":"Schott")+" verriegelt: "+miss.join(" · "),3200);return}
   if(t==="Y"){openLaunch();return}
@@ -357,11 +377,11 @@ function move(ax,ay){
   if(BLOCK.includes(t))return;
   st.px=nx;st.py=ny;if("1234".includes(t))return;
   const r=roomAt(nx,ny);
-  if(r!==st.room){st.room=r;st.visited[r]=true;$("roomName").textContent=ROOMS[r];say("📍 "+ROOMS[r]+(r==="C"?" – gut, dass ihr den Raumanzug habt!":""),2200)}
+  if(r!==st.room){st.room=r;st.visited[r]=true;$("roomName").textContent=ROOMS[r];reportSoon();say("📍 "+ROOMS[r]+(r==="C"?" – gut, dass ihr den Raumanzug habt!":""),2200)}
 }
 function search(o){
   if(o.done){say("Hier habt ihr schon nachgesehen.",1400);return}
-  o.done=true;
+  o.done=true;reportSoon();
   if(o.item==="o2"){st.o2=Math.min(100,st.o2+40);o2ui();say("🫧 "+o.tx,3200,"item");return}
   if(o.item){st.items[o.item]=true;inv();say("✨ Gefunden: "+ITEMS[o.item][0]+" "+ITEMS[o.item][1]+"! "+o.tx,3400,"item");return}
   say("🔍 "+o.tx,2200);
@@ -530,10 +550,10 @@ function check(){
     case "sort":return it.cards.every((c,ci)=>a[ci]===c[1]);
     case "match":return a.every((v,i)=>v===i)}});
   if(res.every(x=>x))win();
-  else{st.errors++;st.o2=Math.max(1,st.o2-5);o2ui();st.lockUntil=Date.now()+3000;panel(res)}
+  else{st.errors++;st.err[STN.indexOf(cur)]++;reportSoon();st.o2=Math.max(1,st.o2-5);o2ui();st.lockUntil=Date.now()+3000;panel(res)}
 }
 function win(){
-  const s=cur;st.solved[s]=true;st.letters.push(GIVE[s]);slots();
+  const s=cur;st.solved[s]=true;st.letters.push(GIVE[s]);slots();report();
   const need={a:"key",b:"suit",c:"cell",d:"start"}[s];
   let next;
   if(s==="e")next="Ihr habt alle Buchstaben! Geht zur Startkonsole rechts neben dem Raumschiff.";
@@ -556,8 +576,8 @@ function openLaunch(){
     <div class="row"><button class="btn go" id="btnCheck" data-code="1">Starten</button><button class="btn light" id="btnLater">Zurück</button></div>`;
   $("ovSt").classList.add("show");setTimeout(()=>$("codeIn").focus(),50);
   const go=()=>{if(Date.now()<st.lockUntil)return;
-    if(norm($("codeIn").value).toUpperCase()===CODE){$("ovSt").classList.remove("show");st.done=true;st.launch=1;st.px=-5;say("🚀 3 … 2 … 1 … Start!",3000)}
-    else{st.errors++;st.o2=Math.max(1,st.o2-5);o2ui();st.lockUntil=Date.now()+3000;$("codeFb").innerHTML=`<div class="fb bad">Falscher Startcode. −5 % Sauerstoff!</div>`;lockBtn()}};
+    if(norm($("codeIn").value).toUpperCase()===CODE){$("ovSt").classList.remove("show");st.done=true;report();st.launch=1;st.px=-5;say("🚀 3 … 2 … 1 … Start!",3000)}
+    else{st.errors++;st.err[5]++;reportSoon();st.o2=Math.max(1,st.o2-5);o2ui();st.lockUntil=Date.now()+3000;$("codeFb").innerHTML=`<div class="fb bad">Falscher Startcode. −5 % Sauerstoff!</div>`;lockBtn()}};
   $("btnCheck").onclick=go;$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("btnLater").onclick=close;lockBtn();
 }
 function finalScreen(){
@@ -571,7 +591,8 @@ function finalScreen(){
       <li>Kurzer Mittestrich ohne Leerzeichen (Ein- und Ausgang), langer mit Leerzeichen (100 – 200 EUR)</li>
       <li>Abkürzungen: z. B., u. a. – aber ADAC, TÜV · E-Mail · 5. Platz · geht´s</li></ul></div>
     <p class="c">⏱ Zeit: <b>${fmt(Date.now()-st.start)}</b> · Fehlversuche: <b>${st.errors}</b> · Rest-Sauerstoff: <b>${Math.round(st.o2)} %</b></p>
-    <div class="row" style="justify-content:center"><button class="btn alt" onclick="location.reload()">Nochmal spielen</button><a class="btn light" href="../" style="text-decoration:none">← Spielesammlung</a></div>`;
+    <div class="row nolive" style="justify-content:center"><button class="btn alt" onclick="location.reload()">Nochmal spielen</button><a class="btn light" href="../" style="text-decoration:none">← Spielesammlung</a></div>
+    <p class="c onlylive" style="font-size:1.1rem"><b>Schaut zum Beamer – dort seht ihr eure Platzierung.</b></p>`;
   $("ovSt").classList.add("show");$("ovSt").scrollTop=0;
 }
 
@@ -604,9 +625,10 @@ function typeLog(){
 function toStory(){clearTimeout(typeT);$("ovLog").classList.remove("show");$("ovStory").classList.add("show")}
 $("btnTitle").onclick=()=>{$("ovTitle").classList.remove("show");$("ovLog").classList.add("show");typeLog()};
 $("btnSkip").onclick=toStory;
-$("btnGo").onclick=()=>{$("ovStory").classList.remove("show");st.busy=false;st.start=Date.now();say("📍 Wohnmodul – sprecht mit LUNA (!) und durchsucht die Spinde",3400)};
+$("btnGo").onclick=()=>{$("ovStory").classList.remove("show");st.busy=false;st.start=Date.now();report();say("📍 Wohnmodul – sprecht mit LUNA (!) und durchsucht die Spinde",3400)};
 
 slots();inv();o2ui();requestAnimationFrame(loop);
+if(LIVE&&parent!==window)parent.postMessage({lunaReady:1},location.origin);
 }
 </script>
 </body>

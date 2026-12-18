@@ -5,7 +5,7 @@
 const {esc,plural,acts,app,mmss}=Z;
 const MINS=[5,10,15,20,25,30,40,45,60];
 const GRACE=3000;
-Z.GROUPS.it={label:'IT-Spiele',icon:'💻',desc:'Robo-Parcours, Logikgatter, Escape aus dem Serverraum, Mondbasis LUNA-5008, Briefwerk und BYTEWERK',
+Z.GROUPS.it={label:'IT-Spiele',icon:'💻',desc:'Robo-Parcours, Logikgatter, Escape aus dem Serverraum, Mondbasis LUNA-5008 (auch live), Briefwerk und BYTEWERK',
   solo:[{name:'Mondbasis LUNA-5008',desc:'IT Modul 2.1.1 · Escape-Game zu den wichtigsten DIN-5008-Regeln: Ausrüstung suchen, Stationen lösen, Raumschiff starten',href:'einzeln/mondbasis.html'},
     {name:'Feierabend im Briefwerk',desc:'DIN 5008 · Escape-Room im Büro: Anschriftfeld, Briefaufbau, Informationsblock, Fehlersuche, Leerzeilen',href:'einzeln/briefwerk-din5008.html'},
     {name:'Escape aus dem BYTEWERK',desc:'Dualzahlen · Stellenwerte, Umrechnen, Restverfahren, binär addieren – Zahlen werden jedes Mal neu ausgelost',href:'einzeln/bytewerk-dualzahlen.html'}]};
