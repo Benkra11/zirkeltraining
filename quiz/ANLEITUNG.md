@@ -157,6 +157,8 @@ Lampen: L aus
 
 **Mondbasis LUNA-5008 (ohne Live-Modus):** In der Kategorie „IT-Spiele“ steht unter den Spielarten „Ohne Live-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Es öffnet sich direkt auf dem Gerät; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
 
+**Mondbasis LUNA-5008 live mit Teams:** In den IT-Spielen gibt es die Mondbasis zusätzlich als Spielart mit Runden-Code. Die Team-iPads spielen das Pixel-Spiel (eingebettet aus `einzeln/mondbasis.html?live=1`), der Beamer zeigt wie beim Serverraum, in welchem Modul jedes Team steckt, Fehlversuche je Raum und „Wo steckt die Klasse?“. Im Editor stellen Sie die Zeit ein (Standard 40 Minuten). Sieger: die meisten gelösten Stationen (5 + Raketenstart), dann die kürzeste Zeit. Lädt ein iPad neu, geht das Team an derselben Stelle weiter. Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `luna`).
+
 **Einzeln ohne Teams:** `quiz/einzeln/robo-parcours.html` und `quiz/einzeln/logikgatter.html` sind einzelne Dateien ohne Firebase, z. B. für die Tafel oder zum Üben am Schüler-iPad (Fortschritt wird auf dem Gerät gespeichert, beim Logikgatter gibt es zusätzlich „🔌 Strom zeigen“). Neu bauen nach Änderungen an den Leveln: `node quiz/einzeln/build.js`.
 
 ## Ablauf in der Stunde
