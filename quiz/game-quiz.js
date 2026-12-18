@@ -366,7 +366,7 @@ Z.late('quiz','Fragenpool: Wer bin ich? und Zeitstrahl',items=>{const P=window.Q
   items.filter(i=>i.type==='quiz'&&i.name===P.name).forEach(it=>{const have=new Set((it.d.qs||[]).map(q=>q.t+'|'+q.q));
     const add=P.d.qs.filter(q=>(q.t==='who'||q.t==='ord')&&!have.has(q.t+'|'+q.q));
     if(add.length){it.d.qs=(it.d.qs||[]).concat(JSON.parse(JSON.stringify(add)));Z.saveItem(it,true)}})});
-Z.register({type:'quiz',label:'Quiz',icon:'🏆',desc:'Multiple Choice, Bilderrätsel, Konsonanten-Chaos, Schätzen, Ortung, Wer bin ich?, Zeitstrahl',newName:'Neues Quiz',
+Z.register({type:'quiz',label:'Quiz',icon:'🏆',startLabel:'Rubriken wählen',desc:'Multiple Choice, Bilderrätsel, Konsonanten-Chaos, Schätzen, Ortung, Wer bin ich?, Zeitstrahl',newName:'Neues Quiz',
   samples:[SAMPLE,window.QUIZ_POOL].filter(Boolean),blank:()=>({qs:[blankQ()]}),
   summary:d=>{const n=(d.qs||[]).length,c=cats(d).length;return n+' '+plural(n,'Frage','Fragen')+(c>1?' · '+c+' Rubriken':'')},
   extraCatButtons:()=>'<button data-act="qText" data-id="">📋 Quiz aus Text einfügen</button>',
