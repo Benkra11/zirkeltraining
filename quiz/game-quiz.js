@@ -256,7 +256,7 @@ function tDraw(G){stopPic();stopPic=()=>{};const q=qs(G)[G.n],t=tOf(q),teams=Z.t
       <div class="top"><span class="pill">Frage ${G.n+1} / ${qs(G).length}</span>${catPill(q)}<div class="ring" id="ring"><b id="rs">${q.s}</b></div><span class="pill" id="cnt"></span></div>
       ${questionBlock(q,G,false)}
       ${isMC(t)?`<div class="tiles small"${q.img?' style="min-height:220px"':''}>${q.a.map((a,j)=>`<div class="tile ${COL[j][0]}"><span class="sym">${COL[j][1]} ${LET[j]}</span>${esc(a)}</div>`).join('')}</div>`:''}
-      ${t==='map'?`<div class="center" style="font-size:24px;margin:10px 0">📍 Setzt auf eurem iPad einen Pin auf die Weltkarte!</div><div class="mapstatic" id="mapq"></div>`:''}
+      ${t==='map'?`<div class="mapstatic" id="mapq" style="margin-top:10px"></div>`:''}
       ${t==='est'?`<div class="center" style="font-size:24px;margin:10px 0">🤔 Schätzt und tippt eure Zahl ein. Der nächste Wert gewinnt!</div>`:''}
       ${t==='vow'?`<div class="center mute" style="font-size:20px;margin:10px 0">Nur die Konsonanten sind zu sehen. Tippt den ganzen Begriff ein!</div>`:''}
       ${t==='who'?`<div id="hints"></div><div class="center" style="font-size:22px;margin:8px 0">Jetzt raten bringt <b id="whoP" style="color:var(--gold)">1000</b> Punkte</div>`:''}
