@@ -200,7 +200,7 @@ T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.ite
   <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   ${g.solo&&g.solo.length?soloList(g.solo)+`<h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
   <div class="stack">${its.map(it=>`<div class="card row"><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
-    <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ Starten</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
+    <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
   <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`)};
 acts.newItem=d=>{const g=Z.GAMES[d.t];const it=Z.addItem(d.t,g.newName||'Neues Spiel',g.blank());T.edit(it.id)};
@@ -209,7 +209,7 @@ T.edit=id=>{Z.stop();const it=Z.item(id);if(!it)return T.home();T.where='edit';Z
 /* Gemeinsame Kopf- und Fußzeile für Editoren */
 Z.editHead=it=>`<div class="top"><button class="s" data-act="cat" data-t="${it.type}">← ${esc(Z.GAMES[it.type].label)}</button><span class="pill">${Z.GAMES[it.type].icon} wird automatisch gespeichert</span></div>
   <label for="iname">Name</label><input id="iname" data-item="${it.id}" data-f="iname" value="${esc(it.name)}" maxlength="60">`;
-Z.editFoot=it=>`<div id="editMsg"></div><div class="row" style="margin-top:18px"><span class="grow"></span><button class="go big" data-act="startGame" data-id="${it.id}">▶ Starten</button></div>
+Z.editFoot=it=>`<div id="editMsg"></div><div class="row" style="margin-top:18px"><span class="grow"></span><button class="go big" data-act="startGame" data-id="${it.id}">▶ ${esc(Z.GAMES[it.type].startLabel||'Starten')}</button></div>
   <div class="row" style="margin-top:28px"><button class="s red" data-act="delItem" data-id="${it.id}">Spiel löschen</button><button class="s" data-act="dupItem" data-id="${it.id}">Kopie anlegen</button></div>`;
 app.addEventListener('input',e=>{if(e.target.dataset.f==='iname'){const it=Z.item(e.target.dataset.item);if(it){it.name=e.target.value;Z.saveItem(it)}}});
 acts.delItem=(d,b)=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Wirklich löschen?';return}const it=Z.item(d.id);Z.delItem(d.id);T.cat(it.type,'')};
