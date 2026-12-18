@@ -11,14 +11,16 @@ const SAMPLES=[
   {name:'Sport-Edition',d:{cats:['Sportart','Sportler/in','Land','Tier','Essen','Körperteil'],secs:120,rounds:3,letters:DEF_LETTERS,stop:true}}];
 const SUGG=['Stadt','Land','Fluss','Name','Tier','Beruf','Pflanze','Obst','Gemüse','Essen','Getränk','Sportart','Sportler/in','Körperteil','Farbe','Kleidungsstück','Musikinstrument','Fahrzeug','Hobby','Schulfach','Marke','Film/Serie','Videospiel','Promi','Superheld/in','Spielzeug','Gegenstand im Klassenzimmer','Verb','Adjektiv','Mathebegriff','Computerbegriff','Berg','Insel','Hauptstadt'];
 const MAXC=10;
-const first=s=>{const n=norm(String(s||'').trim().replace(/^(der|die|das)\s+/i,''));return n.charAt(0)};
+const core=s=>norm(String(s||'').trim().replace(/^(der|die|das)\s+/i,''));
+/* gültig nur mit richtigem Anfangsbuchstaben und mehr als einem Buchstaben (nur „Z“ wird gestrichen) */
+const startOk=(a,L)=>{const c=core(a);return c.length>=2&&c.charAt(0)===norm(L).charAt(0)};
 
 /* Countdown 3-2-1: Zahl (3,2,1), 0 = los, -1 = vorbei */
 const cdNum=end=>{const l=end-Date.now();return l>0?Math.ceil(l/1000):l>-700?0:-1};
 const cdHtml=k=>k>0?`<div class="slfcd"><b class="pop" key="${k}">${k}</b><span>Gleich kommt der Buchstabe …</span></div>`:'';
 let cdLast=null;function cdBeep(k){if(k===cdLast)return;cdLast=k;if(k>0)Z.beep(150,520);else if(k===0)Z.beep(350,880)}
 /* alle Rubriken ausgefüllt und mit dem richtigen Buchstaben */
-const fullOk=(v,n,L)=>Array.isArray(v)&&v.length>=n&&v.slice(0,n).every(a=>String(a||'').trim()&&first(a)===norm(L).charAt(0));
+const fullOk=(v,n,L)=>Array.isArray(v)&&v.length>=n&&v.slice(0,n).every(a=>startOk(a,L));
 const warnHtml=(left,txt)=>`<div class="slfwarn"><b>⚠️ Achtung, noch ${Math.max(0,left)} s!</b><span>${txt}</span></div>`;
 
 /* ---------- Editor ---------- */
@@ -57,7 +59,7 @@ function prepare(d){const errs=[];const cats=(d.cats||[]).filter(Boolean);
 /* ---------- Wertung ---------- */
 /* Zellstatus: gültig, wenn mit dem Buchstaben beginnt (Lehrkraft kann umschalten) */
 function cellOk(G,id,c){const ov=((G.ov||{})[G.n]||{})[id+'|'+c];const v=ansOf(G,id)[c];
-  if(!String(v||'').trim())return false;if(ov!=null)return ov;return first(v)===norm(G.L).charAt(0)}
+  if(!String(v||'').trim())return false;if(ov!=null)return ov;return startOk(v,G.L)}
 const ansOf=(G,id)=>(((G.ans||{})[G.n]||{})[id])||[];
 function points(G){const ids=Object.keys(Z.teams()),cats=G.d.cats,pts={},per={};
   ids.forEach(id=>{pts[id]=0;per[id]=cats.map(()=>0)});
