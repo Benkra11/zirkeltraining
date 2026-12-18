@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape aus dem BYTEWERK</title>
+<meta name="description" content="Escape-Room zu Dualzahlen: Stellenwerte, Umrechnen dezimal/dual, Restverfahren, binäre Addition, Fragen zu Bits und Bytes.">
+<style>
+:root{--ac:#4cc9f0;--ac2:#f72585;--bg1:#1b2a55;--bg2:#070b16;--ink:#1d2433;--ink2:#5b6474;--line:#d6dde8;--ok:#2E8B57;--okbg:#E3F3EA;--bad:#C0392B;--badbg:#FBE9E7;--panel:#f4f7fb}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Calibri,system-ui,-apple-system,Arial,sans-serif;background:radial-gradient(ellipse at 70% -10%,var(--bg1),var(--bg2) 62%);color:#fff;min-height:100vh;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer}
+.top{background:#00000066;padding:10px 16px;border-bottom:3px solid var(--ac)}
+.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{color:#fff;text-decoration:none;font-weight:700;background:#ffffff1f;border-radius:10px;padding:6px 12px;font-size:.9rem}
+.top h1{margin:0;font-size:1.25rem;letter-spacing:.04em}.top p{margin:0;opacity:.75;font-size:.88rem}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 40px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.box{background:#ffffff14;border:2px solid #ffffff2a;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;align-items:center;gap:8px;font-size:.95rem;min-height:44px}
+.grow{flex:1}
+.inv{display:flex;gap:5px}
+.it{width:34px;height:34px;border-radius:9px;background:#0004;border:2px dashed #ffffff40;display:grid;place-items:center;font-size:1.15rem;filter:grayscale(1);opacity:.35}
+.it.got{filter:none;opacity:1;border:2px solid var(--ac)}
+.cards{display:flex;gap:5px}
+.cd{min-width:30px;height:36px;padding:0 5px;border-radius:8px;background:#0004;border:2px dashed #ffffff40;display:grid;place-items:center;font-family:Consolas,monospace;font-size:1.1rem;font-weight:800;color:var(--ac)}
+.cd small{display:block;font-size:.6rem;color:#fff9;line-height:1;font-family:inherit}
+.cd.got{border:2px solid var(--ac);background:#0008}
+.scene{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:3px solid #ffffff30;box-shadow:0 10px 40px #0008}
+.scene .floor{position:absolute;left:0;right:0;bottom:0;height:30%}
+.scene .wall-deco{position:absolute;inset:0;pointer-events:none}
+.obj{position:absolute;transform:translate(-50%,-50%);background:none;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;transition:transform .15s}
+.obj .e{font-size:clamp(30px,6vw,64px);line-height:1;filter:drop-shadow(0 4px 6px #0007)}
+.obj .l{font-size:clamp(10px,1.4vw,14px);font-weight:700;background:#000a;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.obj:active{transform:translate(-50%,-50%) scale(.93)}
+.obj.todo .e{animation:pulse 2.2s infinite}
+.obj.done .l::after{content:" ✓";color:#7CFC9A}
+.obj.lock .l::before{content:"🔒 "}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 #fff0)}50%{filter:drop-shadow(0 0 14px var(--ac))}}
+.say{min-height:52px;margin-top:10px;background:#000a;border-left:5px solid var(--ac);border-radius:12px;padding:12px 16px;font-size:1.02rem;line-height:1.45}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-start;justify-content:center;padding:18px 10px;overflow:auto;z-index:20}
+.pn{background:#fff;color:var(--ink);border-radius:18px;max-width:860px;width:100%;padding:20px 22px 22px;box-shadow:0 20px 60px #000a;position:relative}
+.pn h2{margin:0 0 4px;font-size:1.35rem}.pn .sub{color:var(--ink2);margin:0 0 12px}
+.pn .x{position:absolute;right:12px;top:10px;border:none;background:#eef2f7;border-radius:10px;width:40px;height:40px;font-size:1.2rem}
+.btn{border:none;border-radius:12px;padding:10px 18px;font-weight:700;min-height:46px;background:#e8edf5;color:var(--ink)}
+.btn.p{background:var(--ac);color:#06223a}.btn.g{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{margin-top:12px;border-radius:12px;padding:10px 14px;font-weight:600;display:none;line-height:1.45}
+.fb.ok{display:block;background:var(--okbg);color:#14532d}.fb.bad{display:block;background:var(--badbg);color:#7f1d1d}.fb.hi{display:block;background:#FFF6D6;color:#5c4400}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px;text-align:left;color:var(--ink);font-weight:600}
+.chip.sel{border-color:var(--ac);box-shadow:0 0 0 3px #4cc9f055}
+.chip.used{opacity:.25;pointer-events:none}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.zone{border:2px dashed #b8c3d4;border-radius:14px;padding:10px;margin:8px 0;background:#fafcff;cursor:pointer}
+.zone.act{border-color:var(--ac);border-style:solid;background:#eefaff}
+.zone .zh{font-weight:800;font-size:.9rem;color:var(--ink2);margin-bottom:6px}
+.zone .zl{display:flex;flex-direction:column;gap:6px}
+.zone .zl.h{flex-direction:row;flex-wrap:wrap}
+.zone .slot{border:1px solid #dfe5ee;border-radius:8px;min-height:40px;padding:6px 10px;background:#fff;display:flex;align-items:center;gap:8px;font-family:Arial,sans-serif}
+.zone .slot .n{color:#9aa5b5;font-size:.8rem;width:18px}
+.zone .slot.f{background:#eefaff;border-color:var(--ac)}
+.q{margin:10px 0 14px}.q .qt{font-weight:700;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;color:var(--ink)}
+.opt.on{border-color:var(--ac);background:#e6f8ff}
+.match{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.match select{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--line);padding:4px 8px;width:100%;background:#fff}
+.dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.dial{background:var(--panel);border-radius:14px;padding:10px;text-align:center;border:2px solid var(--line)}
+.dial .dl{font-size:.88rem;color:var(--ink2);min-height:38px}
+.dial .dv{font-size:2.2rem;font-weight:800;font-family:Consolas,monospace;margin:4px 0}
+.dial button{width:48px;height:44px;border-radius:10px;border:none;background:#dfe6f1;font-size:1.3rem;font-weight:800}
+.letter{background:#fff;border:1px solid #cfd6e0;box-shadow:0 4px 14px #0002;padding:22px 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#111;border-radius:4px}
+.letter .ln{min-height:1.6em}
+.tk{cursor:pointer;border-radius:4px;padding:0 1px}
+.tk:hover{background:#eef}
+.tk.wr{background:#ffd6d6;animation:shake .35s}
+.tk.fd{background:#ffe28a;text-decoration:line-through wavy #c00}
+.tk.okf{background:#d8f3e2}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.found{margin-top:10px;font-size:.92rem;color:var(--ink2)}
+.found li{margin:3px 0}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center;margin:14px 0}
+.keypad button{height:62px;border-radius:14px;border:none;background:#1e2a44;color:#fff;font-size:1.6rem;font-weight:800}
+.disp{font-family:Consolas,monospace;font-size:2.2rem;letter-spacing:.35em;text-align:center;background:#0b1220;color:#7CFC9A;border-radius:12px;padding:10px;min-height:64px}
+.bits{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.bit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bit button{width:58px;height:74px;border-radius:12px;border:3px solid #33415c;background:#1b2436;color:#5d6b85;font-family:Consolas,monospace;font-size:2rem;font-weight:800}
+.bit button.on{background:#ffd23f;border-color:#ffb000;color:#3b2a00;box-shadow:0 0 18px #ffd23f99}
+.bit .v{font-size:.85rem;color:var(--ink2);font-weight:700}
+.bit.nv .v{visibility:hidden}
+.lamps{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.lamp{width:40px;height:40px;border-radius:50%;background:#2b3448;border:3px solid #1b2232;display:grid;place-items:center;font-family:Consolas,monospace;font-weight:800;color:#6b7690}
+.lamp.on{background:#ffd23f;color:#3b2a00;box-shadow:0 0 14px #ffd23f}
+.inp{font:inherit;font-size:1.3rem;width:110px;min-height:46px;border-radius:10px;border:2px solid var(--line);padding:4px 10px;text-align:center;font-family:Consolas,monospace}
+.inp.ok{border-color:var(--ok);background:var(--okbg)}.inp.bad{border-color:var(--bad);background:var(--badbg)}
+table.div{border-collapse:collapse;margin:8px auto;font-family:Consolas,monospace;font-size:1.15rem}
+table.div td{padding:4px 8px;text-align:center}
+table.div .inp{width:80px;font-size:1.1rem}
+.card2{background:var(--panel);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}
+.intro{max-width:780px;margin:24px auto;background:#000a;border:2px solid #ffffff22;border-radius:20px;padding:24px 26px;line-height:1.55}
+.intro h2{margin-top:0;font-size:1.7rem}
+.intro .big{font-size:3.4rem;text-align:center}
+.intro ul{padding-left:20px}.intro li{margin:5px 0}
+.end ul{columns:2;column-gap:28px}
+@media (max-width:640px){.end ul{columns:1}}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;padding:12px 20px;border-radius:14px;z-index:40;box-shadow:0 8px 24px #0007;animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-20px);opacity:0}}
+.mono{font-family:Consolas,monospace}
+
+:root{--ac:#39ff88;--bg1:#0f3b2e;--bg2:#04110c}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="back" id="back" href="../" style="display:none">← Spielesammlung</a><div><h1>ESCAPE AUS DEM BYTEWERK</h1><p>Escape-Room: Dualzahlen</p></div></div></div>
+<div class="wrap" id="app"></div>
+<script>
+(()=>{
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const bin=(n,w)=>n.toString(2).padStart(w||0,'0');
+const VAL=[128,64,32,16,8,4,2,1];
+const {esc}={esc:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))};
+const distinct=(n,a,b)=>{const s=new Set();while(s.size<n)s.add(R(a,b));return [...s]};
+const nib=id=>p=>bin(p.codes[id],4);
+const codeF=id=>p=>String(p.codes[id]);
+/* Schalterreihe mit 8 Bits */
+function bitRow(el,w,vals,on){on=on||Array(w).fill(0);
+  const draw=()=>{el.innerHTML=`<div class="bits">${on.map((b,i)=>`<div class="bit${vals?'':' nv'}"><button class="${b?'on':''}" data-i="${i}">${b}</button><span class="v">${vals?vals[i]:''}</span></div>`).join('')}</div>`;
+    el.querySelectorAll('button').forEach(x=>x.onclick=()=>{on[+x.dataset.i]^=1;draw()})};draw();
+  return{val:()=>parseInt(on.join(''),2),bits:()=>on.join(''),reset:()=>{on.fill(0);draw()}}}
+const lamps=s=>`<div class="lamps">${s.split('').map(c=>`<span class="lamp${c==='1'?' on':''}">${c}</span>`).join('')}</div>`;
+
+window.GAME={key:'dualzahlen-bytewerk-v1',
+params:()=>({codes:{A:R(1,9),B:R(1,9),C:R(1,9),D:R(1,9),E:R(1,9),F:R(1,9)},
+  b:[R(5,31),R(32,127),R(128,255)],c:distinct(3,9,250),d:R(37,99),e:[R(5,15),R(5,15)],f:R(3,14)}),
+intro:`<div class="big">🤖💡🔒</div>
+<h2>Escape aus dem BYTEWERK</h2>
+<p>Klassenausflug in die Roboterfabrik <b>BYTEWERK</b>. Mitten in der Führung fällt der Strom aus – und als er zurückkommt, hat der Zentralcomputer <b>BIT-0</b> alle Hallen verriegelt.</p>
+<p>BIT-0 schnarrt: <i>„Ich verstehe nur zwei Zeichen: <b>0</b> und <b>1</b>. Wer mit Dualzahlen umgehen kann, darf gehen.“</i></p>
+<ul>
+<li>Tippt im Raum auf Gegenstände. Manche geben Hinweise, manche verstecken nützliche Dinge.</li>
+<li>Leuchtende Gegenstände sind <b>Stationen</b>. Jede gelöste Station gibt eine <b>Codekarte</b> – die Ziffer darauf steht als <b>Dualzahl</b>!</li>
+<li>Mit allen sechs Codekarten (A bis F) öffnet ihr am Ende die Tresortür.</li>
+<li>Die Zahlen werden bei jedem Spiel neu ausgelost. Kein Zeitlimit, aber die Uhr läuft mit.</li>
+</ul>`,
+items:{scr:['🪛','Schraubenzieher'],chip:['💳','Zugangschip']},
+codeOrder:['A','B','C','D','E','F'],
+rooms:[
+{id:'halle',name:'Eingangshalle',enter:'📍 <b>Eingangshalle.</b> BIT-0: „Die Tür zur Steuerzentrale öffnet sich, wenn ihr die Stellenwerte kennt und meine Anzeigetafel lesen könnt.“',
+ bg:'linear-gradient(#123a33,#0a1f1b)',floor:'repeating-linear-gradient(90deg,#1d3a33 0 60px,#183029 60px 120px)',
+ deco:'<div style="position:absolute;left:0;right:0;top:4%;text-align:center;font-family:Consolas,monospace;color:#39ff8822;font-size:2.2vw;letter-spacing:.3em;white-space:nowrap">01000010 01011001 01010100 01000101</div>',
+ objs:[
+  {x:24,y:36,e:'🧮',l:'Wandtafel',station:'A'},
+  {x:58,y:30,e:'📟',l:'Anzeigetafel',station:'C'},
+  {x:80,y:40,e:'📜',l:'Plakat',say:'Auf dem Plakat steht: <i>„Im Dualsystem gibt es nur die Ziffern 0 und 1. Jede Stelle ist doppelt so viel wert wie die rechts daneben: … 16 · 8 · 4 · 2 · 1. Eine Stelle nennt man <b>Bit</b>, 8 Bit sind ein <b>Byte</b>.“</i>'},
+  {x:40,y:76,e:'🧰',l:'Werkzeugkiste',item:'scr',got:'In der Werkzeugkiste liegt ein <b>Schraubenzieher</b>.',after:'Nur noch krumme Schrauben.'},
+  {x:91,y:66,e:'🚪',l:'Zur Steuerzentrale',door:'steuer',doorNeed:['A','C'],lockSay:'BIT-0: „Zugriff verweigert.“'}
+ ]},
+{id:'steuer',name:'Steuerzentrale',enter:'📍 <b>Steuerzentrale.</b> Lauter blinkende Lampen. BIT-0: „Stellt die Schalter richtig ein und rechnet mir eine Zahl ins Dualsystem um.“',
+ bg:'linear-gradient(#1b2b4a,#0b1426)',floor:'linear-gradient(#22324f,#141f33)',
+ deco:'<div style="position:absolute;left:8%;top:10%;width:84%;height:36%;background:radial-gradient(circle,#39ff88 2px,transparent 3px) 0 0/28px 28px;opacity:.25"></div>',
+ objs:[
+  {x:26,y:50,e:'🎛️',l:'Schaltkasten',station:'B',need:'scr',needSay:'Der Schaltkasten ist zugeschraubt. Ihr braucht Werkzeug – vielleicht in der Eingangshalle?'},
+  {x:56,y:46,e:'💻',l:'Rechner',station:'D'},
+  {x:78,y:76,e:'🗑️',l:'Papierkorb',item:'chip',small:true,got:'Zwischen alten Ausdrucken steckt ein <b>Zugangschip</b>!',after:'Nur zerknülltes Papier mit Nullen und Einsen.'},
+  {x:8,y:70,e:'🚪',l:'Zur Eingangshalle',door:'halle'},
+  {x:92,y:66,e:'🚪',l:'Zum Tresorraum',door:'tresor',doorNeed:['B','D'],lockSay:'BIT-0: „Erst Schaltkasten und Rechner!“'}
+ ]},
+{id:'tresor',name:'Tresorraum',enter:'📍 <b>Tresorraum.</b> Ein Wachroboter steht vor der Tresortür, daneben läuft ein Förderband mit Rechenaufgaben.',
+ bg:'linear-gradient(#3a2a12,#1a1206)',floor:'linear-gradient(#4a3a20,#2a1f0e)',
+ deco:'<div style="position:absolute;right:4%;top:12%;width:24%;height:60%;border-radius:50%;background:radial-gradient(circle,#9a8a6a,#5a4a2a 60%,#3a2a12 61%);opacity:.45"></div>',
+ objs:[
+  {x:26,y:62,e:'🏭',l:'Förderband',station:'E'},
+  {x:54,y:44,e:'🤖',l:'Wachroboter',station:'F',need:'chip',needSay:'Der Wachroboter piept: „Zugangschip fehlt.“ Vielleicht hat jemand in der Steuerzentrale einen weggeworfen?'},
+  {x:40,y:22,e:'📝',l:'Zettel',say:'Auf dem Zettel steht: <i>„Die Codekarten zeigen Ziffern als Dualzahlen. Das Tresorschloss will Dezimalziffern – in der Reihenfolge A, B, C, D, E, F.“</i>'},
+  {x:8,y:70,e:'🚪',l:'Zur Steuerzentrale',door:'steuer'},
+  {x:84,y:48,e:'🔐',l:'Tresortür',final:true}
+ ]}
+],
+stations:{
+A:{title:'Station A · Stellenwerte',type:'zones',code:codeF('A'),card:nib('A'),
+ sub:'Auf der Wandtafel steht ein Byte mit 8 Stellen. Legt die <b>Stellenwerte</b> von links (höchster Wert) nach rechts (kleinster Wert). Zwei Kärtchen sind Fallen.',
+ zones:[{label:'Stellenwerte eines Bytes: links → rechts',n:8,h:true,ans:['128','64','32','16','8','4','2','1']}],
+ chips:['1','2','4','8','16','32','64','128'].map(t=>({id:t,t})).concat([{id:'100',t:'100',why:'100 ist kein Stellenwert im Dualsystem. Die Werte verdoppeln sich: 1, 2, 4, 8 …'},{id:'10',t:'10',why:'10 ist ein Stellenwert im Zehnersystem, nicht im Dualsystem.'}]),
+ orderMsg:'Die richtigen Werte sind da, aber die Reihenfolge stimmt nicht. Ganz rechts steht der kleinste Wert.',
+ hints:['Ganz rechts steht die 1. Nach links verdoppelt sich der Wert jeweils.','1 · 2 · 4 · 8 · 16 · 32 · 64 · 128 – jetzt nur noch andersherum.'],
+ after:'Genau: 128 · 64 · 32 · 16 · 8 · 4 · 2 · 1. Ein Byte kann Zahlen von 0 bis 255 darstellen.'},
+B:{title:'Station B · Der Schaltkasten',type:'custom',code:codeF('B'),card:nib('B'),
+ sub:'Mit dem Schraubenzieher habt ihr den Kasten geöffnet. Stellt nacheinander <b>drei Zahlen</b> mit den 8 Schaltern ein. Eine gelbe Lampe bedeutet 1.',
+ hints:p=>['Fangt beim größten Stellenwert an, der noch in die Zahl passt. Zieht ihn ab und macht mit dem Rest weiter.',`Beispiel: ${p.b[0]} = ${VAL.filter((v,i)=>bin(p.b[0],8)[i]==='1').join(' + ')}`],
+ render(el,api){const p=api.p;let r=0;
+   const draw=()=>{el.innerHTML=`<div class="card2" style="text-align:center;font-size:1.15rem">Zahl ${r+1} von 3: Stellt <b style="font-size:1.6rem">${p.b[r]}</b> ein.</div><div id="bx"></div>`;row=bitRow(el.querySelector('#bx'),8,VAL)};let row;draw();
+   return{check(){const v=row.val();if(v!==p.b[r])return `Eure Schalter ergeben ${v}, gesucht ist ${p.b[r]}.`;
+     if(r===2)return true;r++;draw();api.fb('ok',`✔ Richtig! ${p.b[r-1]} = ${bin(p.b[r-1],8)}. Weiter mit der nächsten Zahl.`);return null}}},
+ after:'Alle drei Zahlen stimmen. Der Schaltkasten summt zufrieden.'},
+C:{title:'Station C · Die Anzeigetafel',type:'custom',code:codeF('C'),card:nib('C'),
+ sub:'Die Anzeigetafel zeigt drei Dualzahlen. Rechnet sie in Dezimalzahlen um.',
+ hints:p=>['Schreibt über jede Stelle ihren Stellenwert (128, 64, 32, 16, 8, 4, 2, 1). Addiert die Werte, über denen eine 1 steht.',`Beispiel: ${bin(p.c[0],8)} → ${VAL.filter((v,i)=>bin(p.c[0],8)[i]==='1').join(' + ')} = ?`],
+ render(el,api){const p=api.p;
+   el.innerHTML=p.c.map((n,i)=>`<div class="card2"><div class="row" style="justify-content:center">${lamps(bin(n,8))}<span style="font-size:1.5rem">=</span><input class="inp" inputmode="numeric" data-i="${i}" placeholder="?"></div></div>`).join('');
+   return{check(){let bad=0;el.querySelectorAll('input').forEach(x=>{const ok=+x.value===p.c[+x.dataset.i]&&x.value!=='';x.className='inp '+(ok?'ok':'bad');if(!ok)bad++});return bad?(bad===1?'Eine Zahl stimmt noch nicht.':bad+' Zahlen stimmen noch nicht.'):true}}},
+ after:'Die Anzeigetafel ist entschlüsselt.'},
+D:{title:'Station D · Das Restverfahren',type:'custom',code:codeF('D'),card:nib('D'),
+ sub:'Der Rechner will die Zahl in eine Dualzahl umwandeln – mit dem <b>Restverfahren</b>: immer durch 2 teilen und den Rest notieren, bis 0 herauskommt.',
+ hints:p=>['Rest 0 bei geraden Zahlen, Rest 1 bei ungeraden Zahlen. Das Ergebnis der Division (ohne Rest) wird in der nächsten Zeile weitergeteilt.','Am Ende lest ihr die Reste <b>von unten nach oben</b>. Der letzte Rest ist die vorderste Ziffer.'],
+ render(el,api){const p=api.p,rows=[];let n=p.d;while(n>0){rows.push([n,Math.floor(n/2),n%2]);n=Math.floor(n/2)}
+   let k=0;
+   const draw=()=>{el.innerHTML=`<div class="card2" style="text-align:center">Wandelt <b style="font-size:1.5rem">${p.d}</b> ins Dualsystem um.</div>
+     <table class="div">${rows.slice(0,k+1).map((r,i)=>`<tr><td>${r[0]} : 2 =</td><td>${i<k?r[1]:'<input class="inp" id="q" inputmode="numeric">'}</td><td>Rest</td><td>${i<k?`<b style="color:#0a7ea4">${r[2]}</b>`:'<input class="inp" id="r" inputmode="numeric" style="width:60px">'}</td></tr>`).join('')}</table>
+     ${k<rows.length?'<div class="row" style="justify-content:center"><button class="btn" id="rowok">Zeile prüfen</button></div>':`<div class="card2" style="text-align:center">Fertig! Lest die Reste von unten nach oben.<br>${p.d} als Dualzahl: <input class="inp" id="res" inputmode="numeric" style="width:180px"></div>`}`;
+     const b=el.querySelector('#rowok');if(b)b.onclick=()=>{const q=el.querySelector('#q').value,r=el.querySelector('#r').value,R=rows[k];
+       if(q===''||r===''){api.fb('bad','❌ Füllt Ergebnis und Rest aus.');return}
+       if(+q!==R[1]||+r!==R[2]){api.fb('bad','❌ Diese Zeile stimmt noch nicht.');return}
+       k++;api.fb('ok',k<rows.length?'✔ Richtig! Weiter mit der nächsten Zeile.':'✔ Ergebnis 0 – das Teilen ist fertig.');draw()}};
+   draw();
+   return{check(){if(k<rows.length)return 'Rechnet zuerst alle Zeilen aus (bis das Ergebnis 0 ist).';const v=(el.querySelector('#res').value||'').replace(/\s/g,'').replace(/^0+(?=.)/,'');
+     return v===bin(p.d)?true:'Die Dualzahl stimmt noch nicht. Lest die Reste von unten nach oben.'}}},
+ after:'Der Rechner bestätigt die Umwandlung.'},
+E:{title:'Station E · Binär addieren',type:'custom',code:codeF('E'),card:nib('E'),
+ sub:'Auf dem Förderband liegen zwei Dualzahlen. Addiert sie schriftlich und stellt das Ergebnis mit den Schaltern ein.',
+ hints:p=>['Wie beim schriftlichen Addieren, nur mit 0 und 1: 0+0=0, 0+1=1, 1+1=10 (also 0 schreiben, 1 merken), 1+1+1=11 (1 schreiben, 1 merken).','Zur Kontrolle: Rechnet beide Zahlen dezimal aus, addiert sie und wandelt zurück.'],
+ render(el,api){const [a,b]=api.p.e;
+   el.innerHTML=`<div class="card2"><table class="div" style="font-size:1.8rem;letter-spacing:.45em"><tr><td></td><td>${bin(a,5)}</td></tr><tr><td>+</td><td style="border-bottom:3px solid #333">${bin(b,5)}</td></tr></table></div><div id="bx"></div>`;
+   const row=bitRow(el.querySelector('#bx'),5,null);
+   return{check(){return row.val()===a+b?true:'Das Ergebnis stimmt noch nicht. Denkt an die Überträge!'}}},
+ after:'Richtig gerechnet! Das Förderband läuft wieder.'},
+F:{title:'Station F · Die Fragen des Wachroboters',type:'mc',code:codeF('F'),card:nib('F'),
+ sub:'Der Wachroboter liest euren Zugangschip und stellt fünf Fragen.',
+ qs:p=>{const k=p.f,o=[bin(k+1,4),bin(k-1,4),bin(k+2,4),bin(k,4).split('').reverse().join('')];const opts=[...new Set(o)];while(opts.length<4)opts.push(bin((k+5+opts.length)%16,4));
+   const sh=window.ESC.shuf(opts);
+   return[{q:`Welche Dualzahl kommt beim Zählen nach <span class="mono">${bin(k,4)}</span>?`,o:sh.map(x=>`<span class="mono">${x}</span>`),a:sh.indexOf(bin(k+1,4))},
+    {q:'Wie viele verschiedene Zahlen kann man mit 8 Bit darstellen?',o:['8','128','255','256'],a:3},
+    {q:'Welches ist die größte Zahl, die man mit 4 Bit darstellen kann?',o:['4','8','15','16'],a:2},
+    {q:'Was passiert mit dem Wert einer Dualzahl, wenn man rechts eine 0 anhängt?',o:['Nichts','Er verdoppelt sich','Er verzehnfacht sich','Er halbiert sich'],a:1},
+    {q:'Woran erkennt man eine ungerade Dualzahl?',o:['Sie beginnt mit 1','Sie endet mit 1','Sie hat viele Einsen','Sie hat genau 8 Stellen'],a:1}]},
+ hints:['Mit n Bit gibt es 2·2·…·2 (n-mal) Möglichkeiten – die Null zählt mit.','Rechts eine 0 anhängen ist wie im Zehnersystem eine 0 anhängen – nur dass die Basis 2 ist.'],
+ after:'Der Wachroboter tritt zur Seite.'}
+},
+final:{title:'🔐 Tresortür',text:'Das Schloss will die Ziffern der Codekarten als <b>Dezimalziffern</b>, in der Reihenfolge A bis F. Wandelt jede Codekarte um!',wrong:'Falscher Code. Jede Codekarte ist eine 4-stellige Dualzahl (8 · 4 · 2 · 1). Wandelt sie in eine Ziffer um.'},
+end:(t,h)=>`<div class="big">🎉🤖</div><h2>Ihr seid frei!</h2>
+<p>BIT-0: <i>„01000100 01100001 01101110 01101011 01100101!“</i> (Das heißt „Danke“ – rechnet es ruhig nach.)</p>
+<p>⏱ Zeit: <b>${t}</b> · 💡 Tipps: <b>${h}</b></p>
+<div class="card2" style="background:#ffffff14"><b>Das habt ihr geübt:</b><ul>
+<li>Dualsystem: nur 0 und 1, Basis 2</li>
+<li>Stellenwerte 128 · 64 · 32 · 16 · 8 · 4 · 2 · 1</li>
+<li>Dezimal → dual mit Stellenwerten (Schalter)</li>
+<li>Dual → dezimal: Stellenwerte der Einsen addieren</li>
+<li>Restverfahren: durch 2 teilen, Reste von unten nach oben lesen</li>
+<li>Binär addieren: 1 + 1 = 10, Übertrag merken</li>
+<li>Mit n Bit gibt es 2ⁿ Zahlen, 8 Bit = 1 Byte → 0 bis 255</li>
+<li>Rechts eine 0 anhängen verdoppelt den Wert, ungerade Zahlen enden auf 1</li>
+</ul></div>`
+};
+})();
+
+</script>
+<script>
+/* Kleine Escape-Room-Engine für Einzel-HTML (ohne Live-Modus): Räume mit Gegenständen, Stationen, Codekarten, Zahlenschloss. */
+(()=>{
+const G=window.GAME,$=id=>document.getElementById(id),app=$('app'),KEY='escape.'+G.key;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+let S=null,timer=null,sayT=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const ST=id=>G.stations[id];
+const codeOf=id=>{const s=ST(id);return typeof s.code==='function'?s.code(S.p):s.code};
+const cardOf=id=>{const s=ST(id);return s.card?s.card(S.p):codeOf(id)};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function say(t,keep){const el=$('say');if(el)el.innerHTML=t}
+
+/* ---------- Start ---------- */
+function intro(){clearInterval(timer);const old=load();
+  app.innerHTML=`<div class="intro">${G.intro}
+    <div class="row" style="margin-top:18px;justify-content:center">
+      ${old&&!old.won?`<button class="btn p" id="goOn">▶ Weiterspielen</button><button class="btn" id="goNew">Neu beginnen</button>`:`<button class="btn p" id="goNew">▶ Los geht's!</button>`}
+    </div></div>`;
+  $('goNew').onclick=()=>{S={room:G.rooms[0].id,items:{},solved:{},hints:0,used:{},t0:Date.now(),el:0,p:G.params?G.params():{},won:false};save();play()};
+  if($('goOn'))$('goOn').onclick=()=>{S=old;S.t0=Date.now()-(S.el||0);play()};
+}
+function play(){clearInterval(timer);timer=setInterval(()=>{S.el=Date.now()-S.t0;const t=$('tm');if(t)t.textContent=mmss(S.el);if(S.el%10000<1000)save()},1000);render(G.rooms.find(r=>r.id===S.room).enter)}
+
+/* ---------- Raum ---------- */
+function objState(o){
+  if(o.station)return S.solved[o.station]?'done':(o.need&&!S.items[o.need]?'':'todo');
+  if(o.door){return (o.doorNeed||[]).every(s=>S.solved[s])?'':'lock'}
+  if(o.final)return G.codeOrder.every(s=>S.solved[s])?'todo':'lock';
+  return '';
+}
+function render(msg){const R=G.rooms.find(r=>r.id===S.room);
+  app.innerHTML=`<div class="hud">
+     <div class="box">📍 <span>${esc(R.name)}</span></div>
+     <div class="box grow" style="justify-content:center">🗂 <span class="inv">${Object.entries(G.items).map(([k,v])=>`<span class="it${S.items[k]?' got':''}" title="${esc(v[1])}">${v[0]}</span>`).join('')}</span></div>
+     <div class="box">🔑 <span class="cards">${G.codeOrder.map(s=>`<span class="cd${S.solved[s]?' got':''}" title="Codekarte ${s}"><span><small>${s}</small>${S.solved[s]?esc(cardOf(s)):'?'}</span></span>`).join('')}</span></div>
+     <div class="box">⏱ <span id="tm">${mmss(S.el||0)}</span></div>
+     <div class="box">💡 ${S.hints}</div>
+   </div>
+   <div class="scene" style="background:${R.bg}"><div class="floor" style="background:${R.floor}"></div>${R.deco?`<div class="wall-deco">${R.deco}</div>`:''}
+     ${R.objs.map((o,i)=>{if(o.item&&S.items[o.item]&&o.hideAfter)return '';const cls=objState(o);
+       return `<button class="obj ${cls}" data-i="${i}" style="left:${o.x}%;top:${o.y}%">${o.small?`<span class="e" style="font-size:clamp(18px,3vw,34px)">${o.e}</span>`:`<span class="e">${o.e}</span>`}${o.l?`<span class="l">${esc(o.l)}</span>`:''}</button>`}).join('')}
+   </div>
+   <div class="say" id="say">${msg||R.enter||''}</div>`;
+  app.querySelectorAll('.obj').forEach(b=>b.onclick=()=>tap(R.objs[+b.dataset.i]));
+}
+function tap(o){
+  if(o.item&&o.need&&!S.items[o.need]&&!S.items[o.item]){say(o.needSay||'Abgeschlossen.');return}
+  if(o.item){if(S.items[o.item]){say(o.after||'Hier ist nichts mehr.');return}
+    S.items[o.item]=true;save();toast(G.items[o.item][0]+' '+G.items[o.item][1]+' gefunden!');render(o.got||'Gefunden!');return}
+  if(o.station){if(S.solved[o.station]){say('✓ Diese Station habt ihr schon gelöst. '+(o.after||''));return}
+    if(o.need&&!S.items[o.need]){say(o.needSay||'Dafür fehlt euch noch etwas.');return}
+    openStation(o.station);return}
+  if(o.door){const miss=(o.doorNeed||[]).filter(s=>!S.solved[s]);
+    if(miss.length){say('🔒 '+(o.lockSay||'Verriegelt.')+' Noch offen: <b>'+miss.map(s=>ST(s).title).join('</b>, <b>')+'</b>.');return}
+    S.room=o.door;save();const R=G.rooms.find(r=>r.id===o.door);render(R.enter);return}
+  if(o.final){finalLock(o);return}
+  if(o.say)say(o.say);
+}
+
+/* ---------- Stationen ---------- */
+function openStation(id){const st=ST(id),ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="pn"><button class="x" aria-label="Schließen">✕</button><h2>${esc(st.title)}</h2>${st.sub?`<p class="sub">${st.sub}</p>`:''}
+    <div id="sb"></div>
+    <div class="fb" id="hint"></div><div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:14px"><button class="btn p" id="chk">Prüfen</button>${st.hints&&st.hints.length?`<button class="btn" id="hb">💡 Tipp</button>`:''}<span class="grow"></span></div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove();render()};ov.querySelector('.x').onclick=close;
+  const fb=(cls,t)=>{const f=$('fb');f.className='fb '+cls;f.innerHTML=t};
+  let hi=0;if($('hb'))$('hb').onclick=()=>{const hs=typeof st.hints==='function'?st.hints(S.p):st.hints;if(hi<hs.length){if(!S.used[id+hi]){S.used[id+hi]=1;S.hints++;save()}hi++}
+    const h=$('hint');h.className='fb hi';h.innerHTML=hs.slice(0,hi).map(x=>'💡 '+x).join('<br>');if(hi>=hs.length)$('hb').disabled=true};
+  const win=()=>{S.solved[id]=true;save();
+    fb('ok',`✅ ${st.after||'Geschafft!'}<div class="card2" style="margin:10px 0 0;background:#fff;color:var(--ink)">🔑 Ihr bekommt <b>Codekarte ${id}</b>: <span class="mono" style="font-size:1.4rem;font-weight:800">${esc(cardOf(id))}</span></div>`);
+    const c=$('chk');c.style.display='';c.textContent='Weiter ▶';c.className='btn g';c.onclick=close;if($('hb'))$('hb').remove()};
+  const api={p:S.p,fb,win};
+  const T=TYPES[st.type](st,$('sb'),api);
+  if(T&&T.check){$('chk').onclick=()=>{const r=T.check();if(r===true)win();else if(r!==null)fb('bad','❌ '+(r||'Noch nicht richtig. Prüft eure Eingaben.'))}}
+  else $('chk').style.display='none';
+}
+const TYPES={
+  /* Bausteine antippen und in Zonen (in Reihenfolge) legen */
+  zones(st,el){const pl=st.zones.map(()=>[]);let act=0;const chips=shuf(st.chips);
+    function draw(){el.innerHTML=(st.text||'')+st.zones.map((z,i)=>`<div class="zone${i===act?' act':''}" data-z="${i}"><div class="zh">${z.label}${st.zones.length>1?(i===act?' · <span style="color:#0a7ea4">ausgewählt</span>':' · antippen zum Auswählen'):''}</div>
+        <div class="zl${z.h?' h':''}">${Array.from({length:z.n},(_,k)=>{const c=pl[i][k];return `<div class="slot${c?' f':''}" ${c?`data-rm="${i},${k}"`:''}><span class="n">${k+1}</span>${c?esc(st.chips.find(x=>x.id===c).t):''}</div>`}).join('')}</div></div>`).join('')
+        +`<div class="zh" style="font-weight:800;color:var(--ink2);margin-top:12px">Bausteine (antippen):</div><div class="pool">${chips.map(c=>`<button class="chip${pl.some(z=>z.includes(c.id))?' used':''}" data-c="${c.id}">${esc(c.t)}</button>`).join('')}</div>`;
+      el.querySelectorAll('[data-z]').forEach(z=>z.onclick=e=>{if(e.target.closest('[data-rm]'))return;act=+z.dataset.z;draw()});
+      el.querySelectorAll('[data-rm]').forEach(s=>s.onclick=()=>{const[i,k]=s.dataset.rm.split(',').map(Number);pl[i].splice(k,1);draw()});
+      el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(pl[act].length>=st.zones[act].n){const n=pl.findIndex((z,i)=>z.length<st.zones[i].n);if(n<0)return;act=n}pl[act].push(b.dataset.c);draw()});
+    }draw();
+    return{check(){for(let i=0;i<pl.length;i++)for(const c of pl[i]){const ch=st.chips.find(x=>x.id===c);if(!st.zones.some(z=>z.ans.includes(c)))return ch.why||('„'+ch.t+'“ gehört nicht hierher.')}
+      for(let i=0;i<pl.length;i++){const z=st.zones[i];if(z.ans.some(c=>!pl[i].includes(c))){const k=z.ans.find(c=>!pl[i].includes(c));const inOther=pl.some(p=>p.includes(k));return inOther?('Ein Baustein liegt im falschen Bereich: '+z.label.replace(/<[^>]+>/g,'')+' ist noch nicht richtig.'):'Es fehlt noch etwas in: '+z.label.replace(/<[^>]+>/g,'')}
+        if(z.ans.join()!==pl[i].join())return st.orderMsg||'Alle Bausteine sind da, aber die Reihenfolge stimmt noch nicht.'}
+      return true}}},
+  /* Mehrere Auswahlfragen */
+  mc(st,el,api){const qs=typeof st.qs==='function'?st.qs(api.p):st.qs,ch=qs.map(()=>-1);
+    function draw(bad){el.innerHTML=(st.text||'')+qs.map((q,i)=>`<div class="q"><div class="qt">${i+1}. ${q.q}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt${ch[i]===k?' on':''}" data-q="${i}" data-k="${k}" style="${bad&&bad[i]&&ch[i]===k?'border-color:var(--bad);background:var(--badbg)':''}">${o}</button>`).join('')}</div></div>`).join('');
+      el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ch[+b.dataset.q]=+b.dataset.k;draw()})}draw();
+    return{check(){if(ch.includes(-1))return 'Beantwortet zuerst alle Fragen.';const bad=qs.map((q,i)=>ch[i]!==q.a);const n=bad.filter(Boolean).length;if(!n)return true;draw(bad);return n===1?'Eine Antwort ist noch falsch (rot markiert).':n+' Antworten sind noch falsch (rot markiert).'}}},
+  /* Zuordnen per Auswahlliste */
+  match(st,el){const opts=shuf(st.pairs.map(p=>p[1]).concat(st.extra||[]));
+    el.innerHTML=(st.text||'')+`<div class="match">${st.pairs.map((p,i)=>`<b>${esc(p[0])}</b><select data-i="${i}"><option value="">– auswählen –</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`).join('')}</div>`;
+    return{check(){let n=0,empty=0;el.querySelectorAll('select').forEach(s=>{const ok=s.value===st.pairs[+s.dataset.i][1];if(!s.value)empty++;s.style.borderColor=s.value?(ok?'var(--ok)':'var(--bad)'):'';if(!ok)n++});
+      if(empty)return 'Ordnet zuerst alles zu.';return n?(n===1?'Eine Zuordnung stimmt noch nicht (rot).':n+' Zuordnungen stimmen noch nicht (rot).'):true}}},
+  /* Fehler im Text antippen */
+  find(st,el,api){const errs=[];let html='';
+    st.lines.forEach(line=>{let out='';const re=/\{\{(.+?)\|(.+?)\}\}/g;let last=0,m;
+      const plain=t=>t.split(/(\s+)/).map(w=>/^\s*$/.test(w)?w:`<span class="tk" data-w>${esc(w)}</span>`).join('');
+      while((m=re.exec(line))){out+=plain(line.slice(last,m.index));errs.push(m[2]);out+=`<span class="tk" data-e="${errs.length-1}">${esc(m[1])}</span>`;last=re.lastIndex}
+      out+=plain(line.slice(last));html+=`<div class="ln">${out||'&nbsp;'}</div>`});
+    const got=new Set();
+    el.innerHTML=(st.text||'')+`<div class="letter">${html}</div><div class="found"><b>Gefunden: <span id="fc">0</span> von ${errs.length}</b><ol id="fl"></ol></div>`;
+    el.querySelectorAll('[data-w]').forEach(t=>t.onclick=()=>{t.classList.remove('wr');void t.offsetWidth;t.classList.add('wr');setTimeout(()=>t.classList.remove('wr'),600)});
+    el.querySelectorAll('[data-e]').forEach(t=>t.onclick=()=>{const k=+t.dataset.e;if(got.has(k))return;got.add(k);t.classList.add('fd');
+      $('fl').insertAdjacentHTML('beforeend',`<li>„${esc(t.textContent)}“ – ${errs[k]}</li>`);$('fc').textContent=got.size;if(got.size===errs.length)api.win()});
+    return null},
+  /* Drehregler */
+  dial(st,el){const v=st.dials.map(d=>d.start??d.min);
+    function draw(){el.innerHTML=(st.text||'')+`<div class="dials">${st.dials.map((d,i)=>`<div class="dial"><div class="dl">${d.l}</div><div class="dv">${v[i]}</div><div class="row" style="justify-content:center"><button data-i="${i}" data-d="-1">−</button><button data-i="${i}" data-d="1">+</button></div></div>`).join('')}</div>`;
+      el.querySelectorAll('.dial button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,d=st.dials[i];v[i]=Math.min(d.max,Math.max(d.min,v[i]+ +b.dataset.d));draw()})}draw();
+    return{check(){const n=st.dials.filter((d,i)=>v[i]!==d.a).length;return n?(n===1?'Ein Regler steht noch falsch.':n+' Regler stehen noch falsch.'):true}}},
+  custom(st,el,api){return st.render(el,api)}
+};
+
+/* ---------- Ausgangstür ---------- */
+function finalLock(o){const F=G.final,ov=document.createElement('div');ov.className='ov';let code='';const len=G.codeOrder.length;
+  const sol=G.codeOrder.map(codeOf).join('');
+  ov.innerHTML=`<div class="pn" style="max-width:520px"><button class="x">✕</button><h2>${F.title}</h2><p class="sub">${F.text}</p>
+    <div class="card2" style="text-align:center">${G.codeOrder.map(s=>`<span class="cd${S.solved[s]?' got':''}" style="display:inline-grid;margin:2px;color:#0a7ea4;background:#fff"><span><small style="color:#567">${s}</small>${S.solved[s]?esc(cardOf(s)):'?'}</span></span>`).join('')}</div>
+    <div class="disp" id="dp"></div><div class="keypad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="ffb"></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('.x').onclick=()=>{ov.remove();render()};
+  const dp=()=>{$('dp').textContent=code.padEnd(len,'_')};dp();
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const f=$('ffb');
+    if(k==='⌫')code=code.slice(0,-1);else if(k==='✓'){
+      if(code===sol){ov.remove();won();return}
+      f.className='fb bad';f.innerHTML='❌ '+(G.codeOrder.every(s=>S.solved[s])?F.wrong:'Falscher Code. Euch fehlen auch noch Codekarten – sucht weiter!');code=''}
+    else if(code.length<len)code+=k;dp()});
+}
+function won(){clearInterval(timer);S.el=Date.now()-S.t0;S.won=true;save();
+  app.innerHTML=`<div class="intro end">${G.end(mmss(S.el),S.hints)}<div class="row" style="justify-content:center;margin-top:18px"><button class="btn p" id="again">Nochmal spielen</button></div></div>`;
+  $('again').onclick=()=>{localStorage.removeItem(KEY);intro()}}
+
+/* Link zurück zur Spielesammlung nur, wenn die Datei dort liegt */
+if(/\/quiz\/einzeln\//.test(location.pathname)){const b=$('back');if(b)b.style.display=''}
+window.ESC={esc,shuf};intro();
+})();
+
+</script>
+</body>
+</html>
