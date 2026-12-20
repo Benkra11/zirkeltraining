@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 15';
+const VERSION='Spiele 16';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -71,7 +71,7 @@ fsBtn.addEventListener('click',async()=>{
   fsTip.classList.remove('hidden')});
 fsTip.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'||e.target===fsTip)fsTip.classList.add('hidden')});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-/* Dezenter Knopf „Spiel beenden“ links unten (laufende Runde, wenn die Spielart endBtn:true setzt) */
+/* Dezenter Knopf „Spiel beenden“ links unten (laufende Runde, wenn die Spielart endBtn:true setzt; Spielarten mit eigenem Beenden-Knopf brauchen ihn nicht) */
 const endBtn=document.createElement('button');endBtn.id='endBtn';endBtn.type='button';endBtn.textContent='Spiel beenden';let endArm=0;
 endBtn.addEventListener('click',()=>{if(!G||G.ph==='end'||G.ph==='lobby')return;
   if(!endArm){endBtn.textContent='Wirklich beenden?';endBtn.classList.add('arm');endArm=setTimeout(endReset,4000);return}
