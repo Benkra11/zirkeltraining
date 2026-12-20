@@ -1,4 +1,4 @@
-/* Fragenpool für das Quiz: 7 Rubriken mit je 20 Fragen und je 20 Fragen der Sonderarten.
+/* Fragenpool für das Quiz: 13 Rubriken mit je 40 Fragen (20 Grundfragen + 20 schwierigere aus der Erweiterung Dez. 2026).
    Format einer Frage siehe game-quiz.js (t: mc | pic | vow | est | map | who | ord). */
 (()=>{
 const mc=(cat,q,a,c,s)=>({t:'mc',cat,q,a,c,s:s||20});
@@ -230,6 +230,231 @@ const ZT='Bringt die Ereignisse in die richtige Reihenfolge – das früheste zu
  ['Olympische Sommerspiele',[['1896','Athen: erste Spiele der Neuzeit'],['1936','Berlin'],['1972','München'],['2008','Peking'],['2024','Paris']]],
  ['Berühmte Forscher: Wer wurde zuerst geboren?',[['1452','Leonardo da Vinci'],['1564','Galileo Galilei'],['1643','Isaac Newton'],['1879','Albert Einstein'],['1942','Stephen Hawking']]],
  ['Nachrichten übermitteln',[['1840','Erste Briefmarke'],['1844','Erstes Telegramm per Morsecode'],['1971','Erste E-Mail'],['1973','Erstes Handy-Telefonat'],['1992','Erste SMS']]]]
+ .forEach(([title,it])=>P.push({t:'ord',cat:'Zeitstrahl',q:title+': '+ZT,it:it.map(([y,e])=>({y,e})),s:45}));
+
+/* ===== Erweiterung Dezember 2026: je 20 weitere, schwierigere Fragen pro Rubrik (Niveau 12–18 Jahre) ===== */
+add('Allgemeinwissen',[
+ ['Wie viele Chromosomen hat eine normale menschliche Körperzelle?',['23','44','46','48'],2],
+ ['Welches Organ bildet das Hormon Insulin?',['Leber','Bauchspeicheldrüse','Niere','Milz'],1],
+ ['Wer beschrieb 1687 das Gesetz der Schwerkraft?',['Galileo Galilei','Isaac Newton','Johannes Kepler','Nikolaus Kopernikus'],1],
+ ['Wie heißt das vom Volk gewählte Parlament der Bundesrepublik Deutschland?',['Bundesrat','Bundestag','Bundesversammlung','Landtag'],1],
+ ['Wer wählt in Deutschland den Bundeskanzler oder die Bundeskanzlerin?',['Das Volk direkt','Der Bundestag','Der Bundesrat','Der Bundespräsident'],1],
+ ['Welches Element hat das chemische Zeichen „Fe“?',['Fluor','Eisen','Phosphor','Blei'],1],
+ ['Welcher Komponist schrieb trotz Taubheit die Melodie der „Ode an die Freude“?',['Mozart','Beethoven','Bach','Haydn'],1],
+ ['Aus welcher Sprache stammt das Wort „Demokratie“?',['Latein','Griechisch','Arabisch','Französisch'],1],
+ ['In welchem Jahr endete der Zweite Weltkrieg in Europa?',['1944','1945','1946','1949'],1],
+ ['Was gibt die Einheit „Hertz“ an?',['Stromstärke','Frequenz','Leistung','Druck'],1],
+ ['Wie heißt die kleinste lebende Einheit aller Lebewesen?',['Atom','Zelle','Molekül','Organ'],1],
+ ['Welcher Farbstoff macht Blätter grün?',['Chlorophyll','Hämoglobin','Melanin','Keratin'],0],
+ ['Wer schrieb das Drama „Die Räuber“?',['Johann Wolfgang von Goethe','Friedrich Schiller','Gotthold Ephraim Lessing','Bertolt Brecht'],1],
+ ['Wie viele Sitze hat der Bundestag seit der Wahl 2025?',['598','630','709','736'],1],
+ ['Wie lange dauert eine Wahlperiode des Bundestags?',['3 Jahre','4 Jahre','5 Jahre','6 Jahre'],1],
+ ['Welche Blutgefäße führen das Blut vom Herzen weg?',['Venen','Arterien','Kapillaren','Lymphgefäße'],1],
+ ['Welcher Planet dreht sich entgegengesetzt zu den meisten anderen Planeten um sich selbst?',['Mars','Venus','Merkur','Jupiter'],1],
+ ['Welche Organisation ernennt Stätten zum „Welterbe“?',['UNICEF','UNESCO','WHO','NATO'],1],
+ ['Was ist die Hauptaufgabe der roten Blutkörperchen?',['Krankheitserreger abwehren','Sauerstoff transportieren','Wunden verschließen','Hormone bilden'],1],
+ ['Welches Gericht prüft, ob Gesetze mit dem Grundgesetz vereinbar sind?',['Bundesgerichtshof','Bundesverfassungsgericht','Europäischer Gerichtshof','Amtsgericht'],1]]);
+
+add('Gaming',[
+ ['Welchen Endgegner besiegt man in Minecraft im „End“?',['Wither','Enderdrache','Warden','Ghast'],1],
+ ['Welches Studio entwickelte „The Witcher 3“?',['Ubisoft','CD Projekt Red','Bethesda','Rockstar Games'],1],
+ ['In welcher fiktiven Stadt spielt „GTA V“?',['Vice City','Liberty City','Los Santos','San Fierro'],2],
+ ['Wie heißt die Spielwährung in „Fortnite“?',['V-Bucks','Robux','Coins','Juwelen'],0],
+ ['Welches Pokémon hat die Nummer 1 im Pokédex?',['Pikachu','Bisasam','Mew','Glumanda'],1],
+ ['Welches Spiel wurde bei den Game Awards 2023 „Spiel des Jahres“?',['Zelda: Tears of the Kingdom','Baldur’s Gate 3','Alan Wake 2','Marvel’s Spider-Man 2'],1],
+ ['Wie heißt Links Pferd in „The Legend of Zelda“?',['Epona','Navi','Midna','Impa'],0],
+ ['Wofür steht die Abkürzung „NPC“?',['New Player Character','Non-Player Character','Network Play Console','No Points Collected'],1],
+ ['In welchem Spiel erkundet man die Unterwasserstadt „Rapture“?',['Subnautica','BioShock','Half-Life','Dead Space'],1],
+ ['Wie heißt der Erfinder von Minecraft, bekannt als „Notch“?',['Markus Persson','Jens Bergensten','Gabe Newell','Hideo Kojima'],0],
+ ['Welche Firma betreibt die Spieleplattform „Steam“?',['Epic Games','Valve','Electronic Arts','Activision'],1],
+ ['Wofür steht „FPS“, wenn es um die Bildwiederholrate geht?',['Frames per Second','First Person Shooter','Fast Play Speed','Full Pixel Size'],0],
+ ['Welchen dieser Pokémon-Typen gibt es NICHT?',['Fee','Drache','Licht','Geist'],2],
+ ['Wer erfand „Super Mario“ und „The Legend of Zelda“?',['Hideo Kojima','Shigeru Miyamoto','Satoru Iwata','Hironobu Sakaguchi'],1],
+ ['In welchem Spiel muss man den gegnerischen „Nexus“ zerstören?',['Dota 2','League of Legends','Overwatch','Valorant'],1],
+ ['Welches ist das meistverkaufte Videospiel aller Zeiten?',['GTA V','Minecraft','Tetris','Wii Sports'],1],
+ ['In welchem Jahr erschien das erste „Super Mario Bros.“?',['1981','1985','1990','1993'],1],
+ ['Wie heißt der Held der „Half-Life“-Reihe?',['Gordon Freeman','Master Chief','Marcus Fenix','Nathan Drake'],0],
+ ['In welchem Spiel bekommt man nach dem Ausscheiden im „Gulag“ eine zweite Chance?',['Fortnite','Call of Duty: Warzone','Apex Legends','PUBG'],1],
+ ['In welcher Spielereihe fährt man auf der „Regenbogen-Boulevard“-Strecke?',['Mario Kart','F-Zero','Crash Team Racing','Sonic Racing'],0]]);
+
+add('Social Media',[
+ ['Was regelt die DSGVO?',['Den Schutz personenbezogener Daten','Die Geschwindigkeit des Internets','Den Jugendschutz im Fernsehen','Das Urheberrecht für Musik'],0],
+ ['Was ist „Phishing“?',['Gefälschte Nachrichten, die an Passwörter oder Daten kommen wollen','Ein Angelspiel','Besonders schnelles Herunterladen','Ein Fotofilter'],0],
+ ['Was ist ein „Deepfake“?',['Ein mit KI gefälschtes Video, Bild oder Tonstück','Ein sehr tiefer Bass','Ein gelöschtes Konto','Ein verstecktes Profil'],0],
+ ['Was beschreibt eine „Filterblase“?',['Man sieht vor allem Inhalte, die zur eigenen Meinung passen','Ein Foto mit Weichzeichner','Einen Spamfilter im Postfach','Einen geschlossenen Gruppenchat'],0],
+ ['Wofür steht „2FA“?',['Zwei-Faktor-Authentifizierung','Zwei Freunde anfragen','Zweite Foto-Ansicht','Zwei-Fenster-Ansicht'],0],
+ ['Was bedeutet „Doxing“?',['Private Daten einer Person ohne Erlaubnis veröffentlichen','Dokumente einscannen','Ein Video schneiden','Freunde blockieren'],0],
+ ['Was besagt das „Recht am eigenen Bild“?',['Fotos von Personen darf man meist nur mit Einwilligung posten','Jeder darf alle Fotos posten','Nur Profis dürfen fotografieren','Jedes Bild braucht ein Wasserzeichen'],0],
+ ['Was versteht man unter „Cybergrooming“?',['Erwachsene erschleichen sich online gezielt das Vertrauen von Kindern','Ein Schmink-Tutorial','Das Aufräumen des eigenen Feeds','Einen Gaming-Trick'],0],
+ ['Was ist ein „Social Bot“?',['Ein Konto, das automatisch von einem Programm gesteuert wird','Ein Moderator','Ein Werbevertrag','Ein gelöschter Beitrag'],0],
+ ['Was ist ein „Shitstorm“?',['Eine Welle von Empörung und Kritik im Netz','Ein Unwetter-Video','Ein Angriff auf einen Server','Ein Tanz-Trend'],0],
+ ['Was bedeutet die Kennzeichnung „Anzeige“ bei einem Influencer-Post?',['Der Beitrag ist bezahlt oder gesponsert','Der Beitrag ist besonders beliebt','Der Beitrag wurde gemeldet','Der Beitrag ist nur für Freunde'],0],
+ ['Was bedeutet „FOMO“?',['Die Angst, etwas zu verpassen','Ein neuer Messenger','Ein Fotoformat','Ein Gaming-Clan'],0],
+ ['Was ist eine „Echokammer“ im Netz?',['Ein Raum, in dem sich Gleichgesinnte nur gegenseitig bestätigen','Ein Tonstudio','Ein Filter für Sprachnachrichten','Ein Bluetooth-Lautsprecher'],0],
+ ['Welche Plattform startete Meta 2023 als Konkurrenz zu X?',['Mastodon','Threads','Bluesky','BeReal'],1],
+ ['Was speichert ein „Cookie“ beim Surfen?',['Informationen über deinen Besuch auf einer Webseite','Viren','Dein WLAN-Passwort','Werbeblocker-Listen'],0],
+ ['Was ist „Catfishing“?',['Sich online mit einer falschen Identität ausgeben','Fische im Netz verkaufen','Ein Katzenvideo-Trend','Ein Angelspiel'],0],
+ ['Was macht ein Passwort am sichersten?',['Länge und Zufälligkeit','Das eigene Geburtsdatum','Der Name des Haustiers','Eine einfache Folge wie „123456“'],0],
+ ['Was bedeutet „Ghosting“?',['Den Kontakt plötzlich und ohne Erklärung abbrechen','Unsichtbar online sein','Einen Gruselfilter benutzen','Ein Konto löschen'],0],
+ ['Was ist ein „Troll“ im Internet?',['Jemand, der absichtlich provoziert und Streit sucht','Ein Moderator','Eine Spielfigur','Ein Virenscanner'],0],
+ ['Wie heißt das EU-Gesetz, das große Plattformen seit 2024 verpflichtet, gegen illegale Inhalte vorzugehen?',['Digital Services Act','Data Protection Act','Cyber Security Act','Internet Freedom Act'],0]]);
+
+add('Mathematik',[
+ ['Löse: 3x − 7 = 11',['x = 4','x = 5','x = 6','x = 7'],2,30],
+ ['(−2)⁴ = ?',['−16','−8','8','16'],3],
+ ['2⁻³ = ?',['−8','−6','1/8','1/6'],2],
+ ['Welche Lösungen hat x² = 49?',['nur x = 7','x = 7 und x = −7','x = 24,5','keine'],1],
+ ['Die Katheten eines rechtwinkligen Dreiecks sind 6 cm und 8 cm lang. Wie lang ist die Hypotenuse?',['10 cm','12 cm','14 cm','48 cm'],0,30],
+ ['Ein Preis von 80 € steigt um 25 % und sinkt danach um 25 %. Wie hoch ist er jetzt?',['80 €','75 €','70 €','85 €'],1,30],
+ ['Wie groß ist die Wahrscheinlichkeit, mit zwei Würfeln einen Sechserpasch zu werfen?',['1/6','1/12','1/36','1/18'],2,30],
+ ['Was ist die Ableitung von f(x) = x³?',['3x²','x²','3x','x⁴/4'],0],
+ ['Welche Steigung hat die Gerade y = −2x + 5?',['5','−2','2','−5'],1],
+ ['log₁₀(1000) = ?',['2','3','10','100'],1],
+ ['Welches Volumen hat ein Würfel mit 3 cm Kantenlänge?',['9 cm³','18 cm³','27 cm³','54 cm³'],2],
+ ['Wie viele Diagonalen hat ein Sechseck?',['6','8','9','12'],2,30],
+ ['Wie berechnet man den Flächeninhalt eines Kreises mit Radius r?',['2πr','πr²','πd','2r²'],1],
+ ['(a + b)² = ?',['a² + b²','a² + 2ab + b²','2a + 2b','a² − 2ab + b²'],1],
+ ['Auf wie viele Arten kann man 4 Personen nebeneinander aufstellen?',['4','12','16','24'],3,30],
+ ['Welche Zahl ist KEINE Primzahl?',['29','31','51','53'],2],
+ ['sin(30°) = ?',['0','0,5','√2/2','1'],1],
+ ['0,2 · 0,3 = ?',['0,6','0,06','0,006','6'],1],
+ ['1000 € werden 2 Jahre lang mit 10 % Zinseszins angelegt. Wie viel Geld ist es danach?',['1200 €','1210 €','1100 €','1221 €'],1,30],
+ ['Wo liegt der Scheitelpunkt von f(x) = (x − 3)² + 2?',['(3 | 2)','(−3 | 2)','(3 | −2)','(2 | 3)'],0,30]]);
+
+add('Geografie',[
+ ['Wie heißt die Hauptstadt von Neuseeland?',['Auckland','Wellington','Christchurch','Queenstown'],1],
+ ['Welches Land hat mit seinen Überseegebieten die meisten Zeitzonen?',['Russland','USA','Frankreich','China'],2],
+ ['Welcher Staat liegt vollständig innerhalb Italiens?',['Monaco','San Marino','Andorra','Liechtenstein'],1],
+ ['Welches ist die größte Insel der Erde (Australien zählt als Kontinent)?',['Borneo','Grönland','Madagaskar','Neuguinea'],1],
+ ['Wie heißt die Hauptstadt von Brasilien?',['Rio de Janeiro','São Paulo','Brasília','Salvador'],2],
+ ['Welcher Fluss fließt durch Hamburg?',['Weser','Elbe','Ems','Oder'],1],
+ ['Welches ist der tiefste See der Erde?',['Kaspisches Meer','Baikalsee','Tanganjikasee','Oberer See'],1],
+ ['In welchem Land liegt die Atacama-Wüste?',['Peru','Chile','Argentinien','Mexiko'],1],
+ ['Welche Meerenge trennt Europa und Afrika?',['Bosporus','Straße von Gibraltar','Ärmelkanal','Straße von Messina'],1],
+ ['Welches deutsche Bundesland ist flächenmäßig das größte?',['Niedersachsen','Bayern','Baden-Württemberg','Nordrhein-Westfalen'],1],
+ ['Wie heißt die Hauptstadt von Nigeria?',['Lagos','Abuja','Accra','Kano'],1],
+ ['Welche Linie teilt die Erde in Nord- und Südhalbkugel?',['Nullmeridian','Äquator','Wendekreis des Krebses','Nördlicher Polarkreis'],1],
+ ['Durch welchen Londoner Stadtteil verläuft der Nullmeridian?',['Greenwich','Westminster','Camden','Chelsea'],0],
+ ['Welches ist der längste Fluss Europas?',['Donau','Wolga','Rhein','Dnepr'],1],
+ ['Welches dieser Länder hat keinen Zugang zum Meer?',['Portugal','Bolivien','Chile','Kroatien'],1],
+ ['Wie heißt die Landeshauptstadt von Sachsen-Anhalt?',['Halle (Saale)','Magdeburg','Dessau','Erfurt'],1],
+ ['Auf welchem Kontinent gibt es die meisten Staaten?',['Asien','Afrika','Europa','Südamerika'],1],
+ ['Welches Gebirge gilt traditionell als Grenze zwischen Europa und Asien?',['Kaukasus','Ural','Karpaten','Himalaya'],1],
+ ['Welche Stadt ist Sitz der Schweizer Regierung?',['Zürich','Bern','Genf','Basel'],1],
+ ['In welchem Ozean liegen die Malediven?',['Pazifik','Indischer Ozean','Atlantik','Arktischer Ozean'],1]]);
+
+[['ru',['Slowakei','Russland','Serbien','Slowenien'],1],['hu',['Italien','Ungarn','Bulgarien','Iran'],1],
+ ['lu',['Niederlande','Luxemburg','Frankreich','Paraguay'],1],['ee',['Finnland','Estland','Lettland','Litauen'],1],
+ ['lt',['Bolivien','Litauen','Ghana','Äthiopien'],1],['bg',['Ungarn','Bulgarien','Italien','Weißrussland'],1],
+ ['ro',['Tschad','Rumänien','Moldau','Andorra'],1],['ci',['Irland','Elfenbeinküste','Indien','Niger'],1],
+ ['lv',['Österreich','Lettland','Kanada','Peru'],1],['is',['Norwegen','Island','Färöer','Finnland'],1],
+ ['cn',['Vietnam','China','Nordkorea','Kirgisistan'],1],['vn',['China','Vietnam','Marokko','Türkei'],1],
+ ['gb',['Australien','Vereinigtes Königreich','Neuseeland','Island'],1],['us',['Liberia','USA','Malaysia','Chile'],1],
+ ['ar',['Uruguay','Argentinien','Guatemala','Nicaragua'],1],['in',['Niger','Indien','Irland','Elfenbeinküste'],1],
+ ['cl',['Panama','Chile','Kuba','Puerto Rico'],1],['th',['Costa Rica','Thailand','Nordkorea','Frankreich'],1],
+ ['co',['Ecuador','Kolumbien','Venezuela','Rumänien'],1],['jm',['Südafrika','Jamaika','Brasilien','Tansania'],1]]
+ .forEach(([f,a,c])=>P.push({t:'mc',cat:'Flaggen',q:'Zu welchem Land gehört diese Flagge?',a,c,s:15,img:'flag:'+f}));
+
+add('Logos',[
+ ['Welche Automarke hat ein rundes Logo mit blau-weißen Vierteln?',['Audi','BMW','Opel','Peugeot'],1,20],
+ ['Welche Automarke hat einen waagerechten Blitz im Kreis?',['Opel','Škoda','Renault','Citroën'],0,20],
+ ['Welche Automarke zeigt einen aufgerichteten Löwen?',['Peugeot','Renault','Ford','Fiat'],0,20],
+ ['Welche Automarke hat eine Raute als Logo?',['Citroën','Renault','Mitsubishi','Seat'],1,20],
+ ['Welche Automarke hat zwei übereinanderliegende Winkel als Logo?',['Citroën','Chevrolet','Peugeot','Mazda'],0,20],
+ ['Welche Automarke hat drei rote Rauten, die zusammen ein Dreieck bilden?',['Mitsubishi','Toyota','Honda','Suzuki'],0,20],
+ ['Welche Automarke zeigt im Wappen ein springendes Pferd und rot-schwarze Streifen?',['Ferrari','Porsche','Mercedes-Benz','Lamborghini'],1,20],
+ ['Welches Unternehmen hat eine gelb-rote Muschel im Logo?',['Shell','BP','Aral','Esso'],0,20],
+ ['Welches Unternehmen hat ein schwarzes Posthorn auf gelbem Grund im Logo?',['Deutsche Post','Hermes','UPS','GLS'],0,20],
+ ['Welche Fluggesellschaft hat einen fliegenden Kranich im Logo?',['Lufthansa','Eurowings','Condor','Air France'],0,20],
+ ['Für welches Betriebssystem ist der Pinguin „Tux“ das Maskottchen?',['Windows','Linux','Android','macOS'],1,20],
+ ['Welches Betriebssystem hat einen grünen Roboter als Logo?',['iOS','Android','Linux','Windows'],1,20],
+ ['Welcher Browser zeigt einen Fuchs, der sich um eine Weltkugel legt?',['Chrome','Firefox','Safari','Opera'],1,20],
+ ['Welcher Browser hat einen Kompass als Symbol?',['Safari','Edge','Firefox','Opera'],0,20],
+ ['Welche Plattform hat einen kleinen weißen Außerirdischen auf orangefarbenem Grund als Logo?',['Reddit','Discord','Twitch','Tumblr'],0,20],
+ ['Welche Plattform hat eine lila Sprechblase mit zwei senkrechten Strichen als Logo?',['Discord','Twitch','Viber','Microsoft Teams'],1,20],
+ ['Welche App hat ein Logo, das an ein lächelndes Controller-Gesicht auf Blau-Lila erinnert?',['Discord','Steam','Twitch','Skype'],0,20],
+ ['Welche Uhrenmarke hat eine goldene Krone im Logo?',['Rolex','Omega','Swatch','Casio'],0,20],
+ ['Bei welcher Sportmarke ist der geschwungene „Formstrip“ an der Schuhseite das Markenzeichen?',['Nike','Puma','Asics','New Balance'],1,20],
+ ['Welche Getränkemarke zeigt zwei rote Stiere vor einer gelben Sonne?',['Monster','Red Bull','Rockstar','Burn'],1,20]]);
+
+[['Redewendung','Jemandem einen Bären aufbinden'],['Redewendung','Etwas auf die lange Bank schieben'],['Redewendung','Mit jemandem ein Hühnchen rupfen'],
+ ['Redewendung','Den Teufel an die Wand malen'],['Redewendung','Die Katze im Sack kaufen'],['Redewendung','Jemandem reinen Wein einschenken'],
+ ['Redewendung','Sich ins eigene Fleisch schneiden'],['Sprichwort','Morgenstund hat Gold im Mund',['Morgenstunde hat Gold im Mund']],
+ ['Sprichwort','Wer zuletzt lacht, lacht am besten'],['Biologie','Fotosynthese',['Photosynthese']],['Mathematik','Satz des Pythagoras'],
+ ['Mathematik','Wahrscheinlichkeitsrechnung'],['Informatik','Verschlüsselung'],['Informatik','Algorithmus'],['Erdkunde','Kontinentaldrift'],
+ ['Klima','Treibhauseffekt'],['Land','Elfenbeinküste'],['Hauptstadt','Kopenhagen'],['Film','Fluch der Karibik'],['Märchen','Rumpelstilzchen']]
+ .forEach(([h,sol,alt])=>P.push({t:'vow',cat:'Konsonanten-Chaos',q:h,sol:[sol].concat(alt||[]),s:45}));
+
+[['🦥',['Koala','Faultier','Lemur','Gürteltier'],1],['🦦',['Biber','Otter','Robbe','Bisamratte'],1],['🦘',['Känguru','Wombat','Erdmännchen','Springmaus'],0],
+ ['🦚',['Fasan','Pfau','Truthahn','Paradiesvogel'],1],['🦭',['Seelöwe','Walross','Robbe','Seekuh'],2],['🦂',['Krebs','Skorpion','Tausendfüßer','Spinne'],1],
+ ['🐡',['Kugelfisch','Seeigel','Barsch','Rochen'],0],['🦫',['Murmeltier','Biber','Otter','Nutria'],1],['🦬',['Yak','Bison','Gnu','Wasserbüffel'],1],
+ ['🧭',['Uhr','Kompass','Barometer','Tachometer'],1],['🪗',['Dudelsack','Akkordeon','Mundharmonika','Orgel'],1],['🔬',['Teleskop','Mikroskop','Periskop','Lupe'],1],
+ ['🧲',['Hufeisen','Magnet','Zange','Stimmgabel'],1],['⚓',['Anker','Haken','Dreizack','Kreuz'],0],['🪂',['Drachen','Fallschirm','Heißluftballon','Segeldrachen'],1],
+ ['🛰️',['Raumstation','Satellit','Rakete','Teleskop'],1],['🗿',['Totempfahl','Moai-Statue der Osterinsel','Sphinx','Terrakotta-Krieger'],1],
+ ['🧬',['Spirale','DNA-Doppelhelix','Wendeltreppe','Feder'],1],['🪐',['Jupiter','Saturn','Mond','Komet'],1],['🥑',['Mango','Avocado','Kiwi','Birne'],1]]
+ .forEach(([e,a,c],i)=>P.push({t:'pic',cat:'Bilderrätsel',q:'Was ist auf dem Bild?',a,c,s:30,img:e,fx:i%2?'zoom':'pix'}));
+
+[['Wie lang ist der Rhein?',1233,'km'],['Wie hoch ist der Kölner Dom?',157,'m'],
+ ['Wie schnell breitet sich Schall in Luft bei 20 °C aus?',343,'m/s'],['Wie schnell ist das Licht im Vakuum?',299792,'km/s'],
+ ['Wie viele Zeichen durfte ein Tweet ursprünglich höchstens haben?',140,'Zeichen'],['In welchem Jahr erschien der erste Harry-Potter-Band auf Englisch?',1997,''],
+ ['Wie viele Staaten sind Mitglied der Vereinten Nationen?',193,'Staaten'],['Wie weit ist es Luftlinie von Berlin nach München?',504,'km'],
+ ['Wie viele Kilokalorien hat eine Tafel Vollmilchschokolade (100 g) etwa?',535,'kcal'],['Wie hoch ist der Mount Everest?',8849,'m'],
+ ['Wie lang ist die Donau?',2857,'km'],['Wie viele Menschen lebten 2024 auf der Erde?',8100,'Millionen'],
+ ['Wie weit ist die Erde im Mittel von der Sonne entfernt?',150,'Millionen km'],['Wie heiß ist die Oberfläche der Sonne etwa?',5500,'°C'],
+ ['Wie viele Byte hat ein Kibibyte (KiB)?',1024,'Byte'],['Wie tief ist der Bodensee an seiner tiefsten Stelle?',251,'m'],
+ ['Wie lang ist das deutsche Autobahnnetz etwa?',13200,'km'],['In welchem Jahr ging Wikipedia online?',2001,''],
+ ['Wie schwer ist ein ausgewachsener Afrikanischer Elefantenbulle etwa?',6000,'kg'],['Wie viele Einwohner hat Deutschland etwa (2024)?',84,'Millionen']]
+ .forEach(([q,v,u])=>P.push({t:'est',cat:'Schätzfragen',q,v,u,s:30}));
+
+[['Petra',30.3285,35.4444],['Angkor Wat',13.4125,103.867],['Stonehenge',51.1789,-1.8262],['Schloss Neuschwanstein',47.5576,10.7498],
+ ['die Akropolis',37.9715,23.7257],['die Golden Gate Bridge',37.8199,-122.4783],['die Victoriafälle',-17.9243,25.8572],['Chichén Itzá',20.6843,-88.5678],
+ ['die Osterinsel',-27.1127,-109.3497],['der Schiefe Turm von Pisa',43.723,10.3966],['die Sagrada Família',41.4036,2.1744],['der Kreml',55.752,37.6175],
+ ['Reykjavík',64.1466,-21.9426],['die Hagia Sophia',41.0086,28.9802],['Timbuktu',16.7666,-3.0026],['der Aconcagua',-32.6532,-70.0109],
+ ['Mount Rushmore',43.8791,-103.4591],['der Baikalsee',53.5587,108.165],['die Iguazú-Wasserfälle',-25.6953,-54.4367],['das Matterhorn',45.9763,7.6586]]
+ .forEach(([p,lat,lon])=>P.push({t:'map',cat:'Ortung',q:'Wo liegt '+p+'?',lat,lon,s:45}));
+
+[['Wer bin ich?',['Ich wurde 1867 in Warschau geboren.','Ich forschte in Paris.','Ich bekam als erster Mensch Nobelpreise in zwei verschiedenen Naturwissenschaften.','Ich entdeckte die Elemente Polonium und Radium.'],['Marie Curie','Curie','Marie Skłodowska-Curie','Marie Sklodowska Curie']],
+ ['Wer bin ich?',['Ich wurde 1756 in Salzburg geboren.','Schon als Kind trat ich vor Königen auf.','Ich schrieb über 600 Werke und wurde nur 35 Jahre alt.','Zu meinen Opern gehört „Die Zauberflöte“.'],['Mozart','Wolfgang Amadeus Mozart']],
+ ['Welches Land bin ich?',['Ich bestehe aus Tausenden Inseln.','Ich nutze drei verschiedene Schriftsysteme.','Bei mir fahren Hochgeschwindigkeitszüge namens Shinkansen.','Meine Hauptstadt ist Tokio.'],['Japan']],
+ ['Welcher Planet bin ich?',['Ich habe über 90 bekannte Monde.','Ein Sturm auf mir ist größer als die Erde.','Ich bestehe vor allem aus Wasserstoff und Helium.','Ich bin der größte Planet des Sonnensystems.'],['Jupiter']],
+ ['Welches Tier bin ich?',['Ich habe drei Herzen.','Mein Blut ist blau.','Ich kann Farbe und Muster meiner Haut blitzschnell ändern.','Ich habe acht Arme.'],['Oktopus','Krake','Octopus','Tintenfisch']],
+ ['Welches Organ bin ich?',['Ich bin das größte innere Organ.','Ich kann mich teilweise selbst erneuern.','Ich baue Giftstoffe wie Alkohol ab.','Ich liege im rechten Oberbauch und bilde Galle.'],['Leber','Die Leber']],
+ ['Wer bin ich?',['Ich war Mönch und Professor in Wittenberg.','1521 versteckte ich mich auf der Wartburg.','Ich übersetzte die Bibel ins Deutsche.','1517 veröffentlichte ich 95 Thesen.'],['Martin Luther','Luther']],
+ ['Wer bin ich?',['Ich lebte im 15. Jahrhundert in Mainz.','Ich war von Beruf Goldschmied.','Meine Erfindung machte Bücher viel billiger.','Ich erfand den Buchdruck mit beweglichen Lettern.'],['Gutenberg','Johannes Gutenberg']],
+ ['Welche Stadt bin ich?',['Ich wurde auf über 100 kleinen Inseln erbaut.','Ich liege in einer Lagune an der Adria.','Statt Autos fahren bei mir Boote.','Ich bin berühmt für Gondeln und Kanäle.'],['Venedig','Venezia']],
+ ['Welches chemische Element bin ich?',['Ich bin die Grundlage allen bekannten Lebens.','Als Graphit stecke ich in Bleistiften.','In anderer Form bin ich der härteste natürliche Stoff.','Mein chemisches Zeichen ist C.'],['Kohlenstoff']],
+ ['Wer bin ich?',['Ich wurde 1815 in London geboren.','Mein Vater war der Dichter Lord Byron.','Ich schrieb einen Algorithmus für eine mechanische Rechenmaschine.','Ich gelte als erste Programmiererin der Welt.'],['Ada Lovelace','Lovelace','Ada']],
+ ['Was bin ich?',['Ich wurde 1994 in Japan erfunden, um Autoteile zu verfolgen.','Ich bin quadratisch.','Ich bestehe aus schwarzen und weißen Feldern.','Ihr scannt mich mit der Handykamera.'],['QR-Code','QR Code','QR']],
+ ['Welches Tier bin ich?',['Ich bin ein Säugetier.','Ich schlafe kopfüber hängend.','Ich orientiere mich mit Ultraschall.','Ich bin das einzige Säugetier, das aktiv fliegen kann.'],['Fledermaus','Fledermäuse']],
+ ['Welches Land bin ich?',['Ich liege auf zwei Kontinenten.','Durch mich führt ein Kanal zwischen zwei Meeren.','Der längste Fluss Afrikas fließt durch mich.','Bei mir stehen die Pyramiden von Gizeh.'],['Ägypten']],
+ ['Welche Sportart bin ich?',['Bei mir zählt man 15, 30, 40.','Mein ältestes Turnier wird seit 1877 auf Rasen gespielt.','Es kann „Einstand“ stehen.','Man spielt mich mit Schläger und gelbem Filzball über ein Netz.'],['Tennis']],
+ ['Welches Bauwerk bin ich?',['Ich wurde vor fast 2000 Jahren eingeweiht.','In mir fanden etwa 50 000 Menschen Platz.','In mir kämpften Gladiatoren.','Ich stehe in Rom.'],['Kolosseum','Colosseum']],
+ ['Wer bin ich?',['Ich bin eine Romanfigur.','Als Kind schlief ich in einem Schrank unter der Treppe.','Beim Quidditch spiele ich als Sucher.','Ich habe eine blitzförmige Narbe auf der Stirn.'],['Harry Potter','Harry']],
+ ['Was bin ich?',['Ich entstehe durch Teilchen von der Sonne.','Ich leuchte meist grün, manchmal rot.','Am häufigsten sieht man mich im hohen Norden, etwa in Norwegen oder Island.','Man nennt mich auch Aurora borealis.'],['Polarlicht','Nordlicht','Polarlichter','Nordlichter','Aurora']],
+ ['Wer bin ich?',['Ich reiste fünf Jahre lang mit dem Schiff „Beagle“.','Auf den Galápagos-Inseln beobachtete ich Finken.','Mein berühmtestes Buch erschien 1859.','Ich begründete die Evolutionstheorie.'],['Darwin','Charles Darwin']],
+ ['Welche Zahl bin ich?',['Ich habe unendlich viele Nachkommastellen ohne Muster.','Am 14. März feiert man meinen Tag.','Ich verbinde Umfang und Durchmesser eines Kreises.','Ich beginne mit 3,14.'],['Pi','π','Kreiszahl']]]
+ .forEach(([q,hints,sol])=>P.push({t:'who',cat:'Wer bin ich?',q,hints,sol,s:60}));
+
+[['Musikformate',[['1877','Edisons Phonograph'],['1963','Musikkassette'],['1979','Walkman'],['1998','Erster MP3-Player'],['2008','Spotify startet']]],
+ ['Apple-Geräte',[['1984','Macintosh'],['2001','iPod'],['2007','iPhone'],['2010','iPad'],['2015','Apple Watch']]],
+ ['Kalter Krieg',[['1948','Berlin-Blockade'],['1961','Bau der Berliner Mauer'],['1962','Kubakrise'],['1989','Fall der Berliner Mauer'],['1991','Auflösung der Sowjetunion']]],
+ ['Französische Revolution und Napoleon',[['1789','Sturm auf die Bastille'],['1793','Hinrichtung von König Ludwig XVI.'],['1804','Napoleon krönt sich zum Kaiser'],['1812','Napoleons Russlandfeldzug'],['1815','Schlacht bei Waterloo']]],
+ ['Medizin',[['1796','Erste Pockenimpfung durch Edward Jenner'],['1846','Erste Operation mit Äther-Narkose'],['1882','Robert Koch entdeckt den Tuberkulose-Erreger'],['1967','Erste Herztransplantation'],['2020','Erste mRNA-Impfstoffe gegen Corona']]],
+ ['Weltraumteleskope und Sonden',[['1977','Start von Voyager 1'],['1990','Hubble-Weltraumteleskop'],['1997','Pathfinder landet auf dem Mars'],['2015','New Horizons fliegt an Pluto vorbei'],['2021','Start des James-Webb-Teleskops']]],
+ ['Bundeskanzler: Wer trat zuerst sein Amt an?',[['1949','Konrad Adenauer'],['1969','Willy Brandt'],['1982','Helmut Kohl'],['2005','Angela Merkel'],['2021','Olaf Scholz']]],
+ ['Europäische Einigung',[['1951','Montanunion'],['1957','Römische Verträge'],['1985','Schengener Abkommen'],['2002','Euro als Bargeld'],['2020','Austritt Großbritanniens']]],
+ ['Nintendo-Konsolen',[['1983','Famicom (NES)'],['1989','Game Boy'],['1996','Nintendo 64'],['2006','Wii'],['2017','Switch']]],
+ ['Maler: Wer wurde zuerst geboren?',[['1471','Albrecht Dürer'],['1606','Rembrandt'],['1853','Vincent van Gogh'],['1881','Pablo Picasso'],['1928','Andy Warhol']]],
+ ['Schriftsteller: Wer wurde zuerst geboren?',[['1564','William Shakespeare'],['1749','Johann Wolfgang von Goethe'],['1797','Annette von Droste-Hülshoff'],['1883','Franz Kafka'],['1965','Joanne K. Rowling']]],
+ ['Internetdienste',[['1996','ICQ'],['2003','Skype'],['2006','Twitter'],['2016','TikTok (in China als Douyin)'],['2022','ChatGPT']]],
+ ['Gastgeber der Fußball-WM der Männer',[['1966','England'],['1998','Frankreich'],['2006','Deutschland'],['2014','Brasilien'],['2022','Katar']]],
+ ['Physik und Chemie',[['1687','Newtons Gravitationsgesetz'],['1869','Periodensystem von Mendelejew'],['1898','Entdeckung von Polonium und Radium'],['1938','Entdeckung der Kernspaltung'],['2012','Nachweis des Higgs-Teilchens']]],
+ ['Deutschland im 20. Jahrhundert',[['1914','Beginn des Ersten Weltkriegs'],['1923','Hyperinflation'],['1933','Hitler wird Reichskanzler'],['1939','Beginn des Zweiten Weltkriegs'],['1953','Volksaufstand in der DDR']]],
+ ['Raumfahrt II',[['1965','Erster Weltraumspaziergang'],['1971','Erste Raumstation Saljut 1'],['1986','Challenger-Unglück'],['2012','Rover Curiosity landet auf dem Mars'],['2020','Erster bemannter Flug einer SpaceX-Kapsel']]],
+ ['Verkehrsgeschichte',[['1912','Untergang der Titanic'],['1937','Absturz des Zeppelins Hindenburg'],['1969','Erstflug der Concorde'],['1994','Eröffnung des Eurotunnels'],['2020','Eröffnung des Flughafens BER']]],
+ ['Mittelalter',[['476','Ende des Weströmischen Reichs'],['1066','Schlacht bei Hastings'],['1096','Erster Kreuzzug'],['1291','Rütlischwur der Eidgenossen'],['1453','Eroberung Konstantinopels']]],
+ ['Filme und Serien',[['1937','Schneewittchen, erster Disney-Zeichentrick-Kinofilm'],['1977','Star Wars'],['1995','Toy Story'],['2001','Erster Harry-Potter-Film'],['2016','Stranger Things']]],
+ ['Klima und Umwelt',[['1972','Erste UN-Umweltkonferenz in Stockholm'],['1986','Reaktorunglück von Tschernobyl'],['1997','Kyoto-Protokoll'],['2015','Pariser Klimaabkommen'],['2018','Erster Schulstreik von Greta Thunberg']]]]
  .forEach(([title,it])=>P.push({t:'ord',cat:'Zeitstrahl',q:title+': '+ZT,it:it.map(([y,e])=>({y,e})),s:45}));
 
 /* Richtige Antwort auf A–D verteilen (fest, damit die Reihenfolge immer gleich ist) */

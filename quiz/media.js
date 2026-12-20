@@ -23,8 +23,29 @@ const FLAGS={
   tr:`<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#E30A17"/><circle cx="105" cy="100" r="50" fill="#fff"/><circle cx="117.5" cy="100" r="40" fill="#E30A17"/><polygon points="${star(170,100,25,Math.PI)}" fill="#fff"/></svg>`,
   cz:'<svg viewBox="0 0 300 200"><rect width="300" height="100" fill="#fff"/><rect y="100" width="300" height="100" fill="#D7141A"/><polygon points="0,0 150,100 0,200" fill="#11457E"/></svg>',
   br:'<svg viewBox="0 0 300 210"><rect width="300" height="210" fill="#009C3B"/><polygon points="150,22 278,105 150,188 22,105" fill="#FFDF00"/><circle cx="150" cy="105" r="52" fill="#002776"/><path d="M100 95 Q150 80 200 112" stroke="#fff" stroke-width="9" fill="none"/></svg>'};
+/* Erweiterung Dez. 2026 */
+const up=-Math.PI/2;
+Object.assign(FLAGS,{
+  ru:h3('#fff','#0039A6','#D52B1E'),hu:h3('#CE2939','#fff','#477050'),lu:h3('#EA141D','#fff','#51ADDA'),ee:h3('#0072CE','#000','#fff'),
+  lt:h3('#FDB913','#006A44','#C1272D'),bg:h3('#fff','#00966E','#D62612'),ro:v3('#002B7F','#FCD116','#CE1126'),ci:v3('#F77F00','#fff','#009E60'),
+  lv:'<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#9E3039"/><rect y="60" width="300" height="30" fill="#fff"/></svg>',
+  is:nordic(500,360,'#02529C','#fff',140,80,140,80,'<rect x="160" width="40" height="360" fill="#DC1E35"/><rect y="160" width="500" height="40" fill="#DC1E35"/>'),
+  cn:`<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#EE1C25"/>${[[50,50,30],[100,20,10],[120,40,10],[120,70,10],[100,90,10]].map(([x,y,r])=>`<polygon points="${star(x,y,r,up)}" fill="#FFFF00"/>`).join('')}</svg>`,
+  vn:`<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#DA251D"/><polygon points="${star(150,104,62,up)}" fill="#FFFF00"/></svg>`,
+  gb:'<svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>',
+  us:(()=>{const h=100/13;let s='<svg viewBox="0 0 190 100"><rect width="190" height="100" fill="#fff"/>';
+    for(let i=0;i<13;i+=2)s+=`<rect y="${(i*h).toFixed(2)}" width="190" height="${h.toFixed(2)}" fill="#B22234"/>`;
+    s+=`<rect width="76" height="${(7*h).toFixed(2)}" fill="#3C3B6E"/>`;const dy=7*h/10,dx=76/12;
+    for(let k=0;k<9;k++){const n=k%2?5:6;for(let j=0;j<n;j++)s+=`<polygon points="${star((k%2?2*j+2:2*j+1)*dx,(k+1)*dy,2.4,up)}" fill="#fff"/>`}
+    return s+'</svg>'})(),
+  ar:h3('#74ACDF','#fff','#74ACDF').replace('</svg>','<circle cx="150" cy="100" r="17" fill="#F6B40E"/></svg>'),
+  in:h3('#FF9933','#fff','#138808').replace('</svg>','<circle cx="150" cy="100" r="26" fill="none" stroke="#000080" stroke-width="4"/><circle cx="150" cy="100" r="5" fill="#000080"/></svg>'),
+  cl:`<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#D52B1E"/><rect width="300" height="100" fill="#fff"/><rect width="100" height="100" fill="#0039A6"/><polygon points="${star(50,52,26,up)}" fill="#fff"/></svg>`,
+  th:'<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#A51931"/><rect y="33.3" width="300" height="133.4" fill="#F4F5F8"/><rect y="66.7" width="300" height="66.6" fill="#2D2A4A"/></svg>',
+  co:'<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#CE1126"/><rect width="300" height="150" fill="#003893"/><rect width="300" height="100" fill="#FCD116"/></svg>',
+  jm:'<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#009B3A"/><polygon points="0,0 150,75 0,150" fill="#000"/><polygon points="300,0 150,75 300,150" fill="#000"/><path d="M0,0 L300,150 M300,0 L0,150" stroke="#FED100" stroke-width="20"/></svg>'});
 Z.FLAGS=FLAGS;
-Z.flagNames={de:'Deutschland',fr:'Frankreich',it:'Italien',jp:'Japan',at:'Österreich',ch:'Schweiz',pl:'Polen',nl:'Niederlande',be:'Belgien',ie:'Irland',se:'Schweden',fi:'Finnland',dk:'Dänemark',no:'Norwegen',ua:'Ukraine',es:'Spanien',gr:'Griechenland',tr:'Türkei',cz:'Tschechien',br:'Brasilien'};
+Z.flagNames={de:'Deutschland',fr:'Frankreich',it:'Italien',jp:'Japan',at:'Österreich',ch:'Schweiz',pl:'Polen',nl:'Niederlande',be:'Belgien',ie:'Irland',se:'Schweden',fi:'Finnland',dk:'Dänemark',no:'Norwegen',ua:'Ukraine',es:'Spanien',gr:'Griechenland',tr:'Türkei',cz:'Tschechien',br:'Brasilien',ru:'Russland',hu:'Ungarn',lu:'Luxemburg',ee:'Estland',lt:'Litauen',bg:'Bulgarien',ro:'Rumänien',ci:'Elfenbeinküste',lv:'Lettland',is:'Island',cn:'China',vn:'Vietnam',gb:'Vereinigtes Königreich',us:'USA',ar:'Argentinien',in:'Indien',cl:'Chile',th:'Thailand',co:'Kolumbien',jm:'Jamaika'};
 
 /* ---------- Bild mit Effekt (verpixelt / hineingezoomt) ---------- */
 /* img: "flag:de" oder ein Emoji. fx: '', 'pix', 'zoom'. Fortschritt 0…1 über prog() */
