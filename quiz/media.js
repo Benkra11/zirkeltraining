@@ -87,12 +87,25 @@ Z.mapPicker=(el,{pin,onPick,height})=>{const w=WD();if(!w){el.textContent='Karte
     const r=vb.w/90;g.innerHTML=p?`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#ff4d6d" stroke="#fff" stroke-width="${r/3}"/><circle cx="${p[0]}" cy="${p[1]}" r="${r/4}" fill="#fff"/>`:''};
   apply();
   const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
-  let st=null;
-  svg.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,pan:false};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
-  svg.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.pan&&Math.hypot(dx,dy)>8)st.pan=true;
+  /* Ein Finger: tippen = Pin, ziehen = verschieben. Zwei Finger: auseinander/zusammen = zoomen (Pinch) */
+  let st=null,pz=null,multi=false;const P=new Map();
+  const two=()=>{const [a1,b1]=[...P.values()];return {d:Math.hypot(a1.x-b1.x,a1.y-b1.y)||1,x:(a1.x+b1.x)/2,y:(a1.y+b1.y)/2}};
+  const startPinch=()=>{const t=two(),r=svg.getBoundingClientRect(),s=vb.w/(r.width||1);pz={d:t.d,w:vb.w,ax:vb.x+(t.x-r.left)*s,ay:vb.y+(t.y-r.top)*s}};
+  svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    if(P.size===1){multi=false;pz=null;st={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,pan:false}}
+    else if(P.size===2){multi=true;st=null;startPinch()}});
+  svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size>=2&&pz){const t=two(),r=svg.getBoundingClientRect();vb.w=pz.w*pz.d/t.d;vb.h=vb.w*a();clamp();const s=vb.w/(r.width||1);
+      vb.x=pz.ax-(t.x-r.left)*s;vb.y=pz.ay-(t.y-r.top)*s;apply();return}
+    if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.pan&&Math.hypot(dx,dy)>8)st.pan=true;
     if(st.pan){const s=vb.w/(svg.clientWidth||1);vb.x=st.vx-dx*s;vb.y=st.vy-dy*s;apply()}});
-  svg.addEventListener('pointerup',e=>{if(st&&!st.pan){const q=toSvg(e);p=[q.x,q.y];apply();const ll=xy2ll(q.x,q.y);if(onPick)onPick(Math.max(-90,Math.min(90,ll[0])),((ll[1]+540)%360)-180)}st=null});
-  svg.addEventListener('pointercancel',()=>st=null);
+  const lift=(e,cancel)=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+    if(P.size===0){if(!cancel&&st&&!st.pan&&!multi){const q=toSvg(e);p=[q.x,q.y];apply();const ll=xy2ll(q.x,q.y);if(onPick)onPick(Math.max(-90,Math.min(90,ll[0])),((ll[1]+540)%360)-180)}st=null;pz=null;multi=false}
+    else if(P.size===1){pz=null;const [o]=[...P.values()];st={x:o.x,y:o.y,vx:vb.x,vy:vb.y,pan:true}}// nach dem Pinch mit einem Finger weiterschieben, ohne Pin
+    else startPinch()};
+  svg.addEventListener('pointerup',e=>lift(e,false));
+  svg.addEventListener('pointercancel',e=>lift(e,true));
+  ['gesturestart','gesturechange'].forEach(n=>box.addEventListener(n,e=>e.preventDefault()));// Safari: nicht die ganze Seite zoomen
   const zoom=(f,cx,cy)=>{if(cx==null){if(p&&f>1){cx=p[0];cy=p[1]}else{cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}}
     const nw=vb.w/f;vb.x=cx-(cx-vb.x)*nw/vb.w;vb.y=cy-(cy-vb.y)*(nw/vb.w);if(f>1&&p&&cx===p[0]){vb.x=cx-nw/2;vb.y=cy-nw*a()/2}vb.w=nw;apply()};
   box.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>zoom(+b.dataset.z));

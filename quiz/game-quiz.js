@@ -314,7 +314,7 @@ function sDraw(R,St){const n=R.n,x=R.x||{},t=x.t||'mc';
       <div class="row"><input id="qIn" class="grow" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eure Lösung" style="font-size:28px"><button class="gold" data-act="qSend" data-k="w">Senden ▶</button></div></div>`;
     if(t==='ord'){St.ord=St.ordN===n?(St.ord||[]):[];St.ordN=n;body=`<div class="stack" style="margin:auto 0;width:100%;max-width:760px;align-self:center"><div class="center" style="font-size:22px;font-weight:600">${esc(R.qt||'')}</div>
       <div class="mute center" style="font-size:17px">Tippt die Ereignisse in der richtigen Reihenfolge an – das früheste zuerst.</div><div id="ordBox"></div></div>`}
-    if(t==='map')body=`<div class="stack" style="flex:1"><div class="center" style="font-size:20px">Tippt auf die Stelle. Mit ＋ und − zoomen, mit dem Finger verschieben.</div><div id="qMap"></div>
+    if(t==='map')body=`<div class="stack" style="flex:1"><div class="center" style="font-size:20px">Tippt auf die Stelle. Mit zwei Fingern oder ＋ und − zoomen, mit einem Finger verschieben.</div><div id="qMap"></div>
       <button class="big gold" data-act="qSend" data-k="pos" id="qPosBtn" disabled>📍 Hier ist es!</button></div>`;
     Z.page(`<div style="display:flex;flex-direction:column;flex:1;padding-bottom:16px"><div class="top"><span class="pill">${esc(St.e)} ${esc(St.t)}</span><div class="ring" id="ring"><b id="rs">${R.s}</b></div><span class="pill">${n+1} / ${R.tot}</span></div>
       ${body}<div id="live"></div></div>`,{foot:false});
