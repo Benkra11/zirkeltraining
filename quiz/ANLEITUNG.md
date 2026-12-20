@@ -34,7 +34,7 @@ Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Sta
 | ⏳ Zeitstrahl | Ereignisse (ohne Jahreszahlen) in die richtige Reihenfolge tippen, bei der Auflösung erscheint der Zeitstrahl | alles richtig 1000 bis 500 nach Tempo, sonst 100 je richtigem Platz |
 
 Die Zeit zählt ab dem Moment, in dem die Frage auf dem jeweiligen Team-iPad erscheint.
-Die Sammlung **„Großer Fragenpool“** enthält 260 Fragen: je 20 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen, Ortung, Wer bin ich? und Zeitstrahl. Ein schon vorhandener Fragenpool bekommt die neuen Rubriken beim nächsten Anmelden automatisch dazu. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
+Die Sammlung **„Großer Fragenpool“** enthält 520 Fragen: je 40 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen, Ortung, Wer bin ich? und Zeitstrahl. Die zweiten 20 je Rubrik sind schwieriger (Niveau 12–18 Jahre). Ein schon vorhandener Fragenpool bekommt neue Rubriken und Fragen beim nächsten Anmelden automatisch dazu. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
 
 **Als Text einfügen** (Knopf „Als Text“ im Editor), Fragen durch Leerzeilen trennen:
 

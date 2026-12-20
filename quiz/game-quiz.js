@@ -366,6 +366,12 @@ Z.late('quiz','Fragenpool: Wer bin ich? und Zeitstrahl',items=>{const P=window.Q
   items.filter(i=>i.type==='quiz'&&i.name===P.name).forEach(it=>{const have=new Set((it.d.qs||[]).map(q=>q.t+'|'+q.q));
     const add=P.d.qs.filter(q=>(q.t==='who'||q.t==='ord')&&!have.has(q.t+'|'+q.q));
     if(add.length){it.d.qs=(it.d.qs||[]).concat(JSON.parse(JSON.stringify(add)));Z.saveItem(it,true)}})});
+/* Erweiterung Dez. 2026: je 20 weitere Fragen pro Rubrik in einen schon angelegten „Großen Fragenpool“ übernehmen */
+Z.late('quiz','Fragenpool: 20 weitere Fragen je Rubrik',items=>{const P=window.QUIZ_POOL;if(!P)return;
+  const key=q=>[q.t,q.q,q.img||'',(q.sol||[])[0]||''].join('|');
+  items.filter(i=>i.type==='quiz'&&i.name===P.name).forEach(it=>{const have=new Set((it.d.qs||[]).map(key));
+    const add=P.d.qs.filter(q=>!have.has(key(q)));
+    if(add.length){it.d.qs=(it.d.qs||[]).concat(JSON.parse(JSON.stringify(add)));Z.saveItem(it,true)}})});
 Z.register({type:'quiz',label:'Quiz',icon:'🏆',startLabel:'Rubriken wählen',endBtn:true,desc:'Multiple Choice, Bilderrätsel, Konsonanten-Chaos, Schätzen, Ortung, Wer bin ich?, Zeitstrahl',newName:'Neues Quiz',
   samples:[SAMPLE,window.QUIZ_POOL].filter(Boolean),blank:()=>({qs:[blankQ()]}),
   summary:d=>{const n=(d.qs||[]).length,c=cats(d).length;return n+' '+plural(n,'Frage','Fragen')+(c>1?' · '+c+' Rubriken':'')},
