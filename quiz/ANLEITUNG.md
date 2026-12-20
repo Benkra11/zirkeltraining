@@ -118,7 +118,7 @@ Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Die Schwierigkeit
 Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
 
 ### 💻 IT-Spiele
-Die Kachel **IT-Spiele** enthält drei Spielarten. Alle Teams spielen dieselben Level nacheinander, das Lehrer-iPad zeigt live, wer bei welchem Level ist. Sieger: die meisten geschafften Level, dann die kürzeste Zeit.
+Die Kachel **IT-Spiele** enthält mehrere Spielarten. Alle Teams spielen dieselben Level nacheinander, das Lehrer-iPad zeigt live, wer bei welchem Level ist. Sieger: die meisten geschafften Level, dann die kürzeste Zeit.
 
 | Spiel | Ablauf |
 |---|---|
@@ -160,6 +160,10 @@ Lampen: L aus
 **Mondbasis LUNA-5008 live mit Teams:** In den IT-Spielen gibt es die Mondbasis zusätzlich als Spielart mit Runden-Code. Die Team-iPads spielen das Pixel-Spiel (eingebettet aus `einzeln/mondbasis.html?live=1`), der Beamer zeigt wie beim Serverraum, in welchem Modul jedes Team steckt, Fehlversuche je Raum und „Wo steckt die Klasse?“. Im Editor stellen Sie die Zeit ein (Standard 40 Minuten). Sieger: die meisten gelösten Stationen (5 + Raketenstart), dann die kürzeste Zeit. Lädt ein iPad neu, geht das Team an derselben Stelle weiter. Sauerstoff: Verbrauch `O2_WALK`/`O2_BUSY` oben in `mondbasis.html`; ist er leer, startet die Notpumpe (3 Treffer im grünen Bereich = +40 %, zählt als Fehlversuch). Versteckte Behälter: im Rover (+40 %) und an der Flagge (+30 %). Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `luna`).
 
 **Formatkalypse 2087 (ohne Live-Modus):** Pixel-Escape-Game `quiz/einzeln/formatkalypse.html` (IT Modul 2.1.1, Schreibregeln und DIN 5008, Codewort BRIEF), ebenfalls unter „Ohne Live-Modus“ in den IT-Spielen.
+
+**Zombie-Alarm in der Mensa (ohne Live-Modus):** `quiz/einzeln/zombiemensa.html` (IT Modul 2.3.1, Datenbanksysteme I), in den IT-Spielen unter „Ohne Live-Modus“. Pixel-Escape-Game wie die Mondbasis, ca. 15–25 Minuten: Der Mensa-Pudding hat die Lehrkräfte zu Zombies gemacht. Vier Räume mit je einem Rätsel: 🗂️ Sekretariat (Frau Huber: Tabelle, Datensatz, Datenfeld, Abfrage, Formular, Bericht zuordnen; Dateneingabe/Datennutzung sortieren; DBMS), 🍳 Küche (Koch Bruno: atomare Datenfelder, Datentypen, Primärschlüssel), 🧟 Speisesaal (Terminal VORRATS-DB: Abfragen mit < >, Platzhalter `*`, UND, ODER, Sortierung; hier schlurfen Zombies herum), 🧪 Chemielabor (Dr. Petri: Serienbrief über die Datenbankschnittstelle, Seriendruckfelder, Abfrage als Datenquelle, Bericht). Versteckte Ausrüstung: Generalschlüssel, Tablett-Schild, Laborschlüssel. Die vier Buchstaben ergeben die geheime Zutat für den Gegenmittel-Mixer (SALZ). Energie: Verbrauch `E_WALK`/`E_BUSY`, Zombie-Treffer `ZHIT` oben in `zombiemensa.html`; ist sie leer, wird ein Zombie mit Knoblauch vertrieben (3 Treffer = +40 %, zählt als Fehlversuch). Versteckte Snacks: Blumentopf im Sekretariat (+30 %), Apfelkiste in der Küche (+30 %), Getränkeautomat (+40 %).
+
+**Zombie-Alarm live mit Teams:** Spielart in den IT-Spielen mit Runden-Code (Standard 20 Minuten), Ablauf und Beamer-Ansicht wie bei der Mondbasis: Balken je Raum, Fehlversuche, „Wo steckt die Klasse?“. Sieger: die meisten gelösten Rätsel (4 + Gegenmittel), dann die kürzeste Zeit. Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `zomb`).
 
 **Einzeln ohne Teams:** `quiz/einzeln/robo-parcours.html` und `quiz/einzeln/logikgatter.html` sind einzelne Dateien ohne Firebase, z. B. für die Tafel oder zum Üben am Schüler-iPad (Fortschritt wird auf dem Gerät gespeichert, beim Logikgatter gibt es zusätzlich „🔌 Strom zeigen“). Neu bauen nach Änderungen an den Leveln: `node quiz/einzeln/build.js`.
 
