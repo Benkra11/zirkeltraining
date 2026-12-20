@@ -126,6 +126,18 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
 .cur{display:inline-block;width:10px;height:1.1em;background:#ff8f8f;vertical-align:-3px;animation:bl .8s infinite}
 body.live .top{display:none}body.live .wrap{padding-top:6px}body.live .nolive{display:none!important}
 body:not(.live) .onlylive{display:none!important}
+.pump{max-width:620px;width:100%;background:#101a33;border:3px solid var(--red);border-radius:18px;padding:22px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.pump h2{margin:0 0 6px;color:#ff8f8f;font-size:1.5rem}.pump p{color:#c9d4ea;margin:6px 0 14px}
+.ptrack{position:relative;height:46px;border-radius:12px;background:#070b16;border:2px solid #34507f;overflow:hidden;margin:16px 0}
+.pzone{position:absolute;top:0;bottom:0;background:rgba(61,220,132,.35);border-left:3px solid #3ddc84;border-right:3px solid #3ddc84}
+.pneedle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#ffd54a;box-shadow:0 0 12px #ffd54a}
+.ptanks{display:flex;justify-content:center;gap:10px;margin:8px 0 14px}
+.ptank{width:44px;height:64px;border-radius:10px;border:3px solid #34507f;background:#070b16;position:relative;overflow:hidden}
+.ptank i{position:absolute;left:0;right:0;bottom:0;height:0;background:#3ddc84;transition:height .3s}
+.ptank.full{border-color:#3ddc84}.ptank.full i{height:100%}
+.pbtn{font-size:1.5rem;padding:18px 40px;touch-action:manipulation}
+.pfb{min-height:1.6em;font-weight:700;margin-top:10px}
+.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .skip{display:block;margin:12px auto 0;background:transparent;border:0;color:#b9c6e4;font:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
@@ -174,7 +186,7 @@ body:not(.live) .onlylive{display:none!important}
     <ul>
       <li>Jedes Schott öffnet sich nur, wenn ihr die <b>Station im Raum</b> löst <b>und</b> die nötige <b>Ausrüstung</b> gefunden habt.</li>
       <li>Ausrüstung ist <b>versteckt</b>: Lauft gegen Spinde, Kisten, Schränke und Rover, um sie zu durchsuchen.</li>
-      <li>Behaltet den <b>Sauerstoff (O₂)</b> im Blick. Jede falsche Antwort kostet Sauerstoff.</li>
+      <li>Behaltet den <b>Sauerstoff (O₂)</b> im Blick – er wird schnell knapp! Jede falsche Antwort kostet Sauerstoff. Ist er leer, müsst ihr die <b>Notpumpe</b> bedienen.</li>
       <li>Jede Station gibt einen <b>Buchstaben</b> für den Startcode des Raumschiffs.</li>
     </ul>
   </div>
@@ -182,6 +194,15 @@ body:not(.live) .onlylive{display:none!important}
 </div></div>
 
 <div class="ov" id="ovSt"><div class="panel" id="stPanel"></div></div>
+
+<div class="ov mid" id="ovPump" style="z-index:30"><div class="pump" id="pumpBox">
+  <h2>⚠ SAUERSTOFF LEER!</h2>
+  <p>Startet die Notpumpe: Drückt <b>PUMPEN</b>, wenn der gelbe Zeiger im <b style="color:#3ddc84">grünen Bereich</b> ist. Füllt alle 3 Tanks!</p>
+  <div class="ptanks" id="pTanks"></div>
+  <div class="ptrack"><div class="pzone" id="pZone"></div><div class="pneedle" id="pNeedle"></div></div>
+  <button class="btn go pbtn" id="btnPump">💨 PUMPEN</button>
+  <div class="pfb" id="pFb"></div>
+</div></div>
 
 <script>
 {
@@ -237,7 +258,12 @@ const OBJ=[
  {t:[[21,6]],tx:"Ein Spind voller Funkgeräte – alle kaputt."},
  {t:[[30,6]],tx:"Ersatzteile für den Reaktor."},
  {t:[[29,7],[30,7]],tx:"Leere Fächer."},
- {t:[[28,4],[29,4]],item:"start",tx:"In der Schreibtischschublade liegt der Startschlüssel!"}];
+ {t:[[28,4],[29,4]],item:"start",tx:"In der Schreibtischschublade liegt der Startschlüssel!"},
+ // neu: zweiter, versteckter Sauerstoffbehälter auf der Mondoberfläche (hinten anhängen, damit gespeicherte Spielstände passen)
+ {t:[[5,15]],item:"o2",amt:30,tx:"Am Fuß der Flagge ist ein Sauerstoffbehälter vergraben: +30 % O₂!"},
+ {t:[[8,13],[9,13],[10,13],[8,14],[9,14],[10,14]],tx:"Nur Mondstaub zwischen den Felsen."}];
+/* Sauerstoff: Verbrauch in % pro Sekunde beim Laufen / während eine Station offen ist (vorher 0,2 / 0,12) */
+const O2_WALK=.36,O2_BUSY=.22,PUMP_GAIN=40;
 const objAt=(x,y)=>OBJ.find(o=>o.t.some(([a,b])=>a===x&&b===y));
 
 const LIVE=/[?&]live\b/.test(location.search);if(LIVE)document.body.classList.add("live");
@@ -352,8 +378,8 @@ let lastT=0;
 function loop(tm){
   const dt=lastT?Math.min(.1,(tm-lastT)/1000):0;lastT=tm;
   if(st.start&&!st.done){
-    st.o2-=dt*(st.busy?.12:.2);
-    if(st.o2<=0){st.o2=40;st.errors++;st.err[RIX[st.room]]++;reportSoon();say("⚠ Sauerstoff leer! Notreserve aktiviert: 40 % (zählt als Fehlversuch)",3500)}
+    if(!st.pump)st.o2-=dt*(st.busy?O2_BUSY:O2_WALK);
+    if(st.o2<=0&&!st.pump){st.o2=0;st.errors++;st.err[RIX[st.room]]++;reportSoon();pumpGame()}
     $("timer").textContent=fmt(Date.now()-st.start);o2ui();
   }
   render(tm);requestAnimationFrame(loop);
@@ -382,7 +408,7 @@ function move(ax,ay){
 function search(o){
   if(o.done){say("Hier habt ihr schon nachgesehen.",1400);return}
   o.done=true;reportSoon();
-  if(o.item==="o2"){st.o2=Math.min(100,st.o2+40);o2ui();say("🫧 "+o.tx,3200,"item");return}
+  if(o.item==="o2"){st.o2=Math.min(100,st.o2+(o.amt||40));o2ui();say("🫧 "+o.tx,3200,"item");return}
   if(o.item){st.items[o.item]=true;inv();say("✨ Gefunden: "+ITEMS[o.item][0]+" "+ITEMS[o.item][1]+"! "+o.tx,3400,"item");return}
   say("🔍 "+o.tx,2200);
 }
@@ -563,6 +589,32 @@ function win(){
   $("btnOn").onclick=close;$("ovSt").scrollTop=0;
 }
 function close(){$("ovSt").classList.remove("show");st.busy=false;cur=null}
+
+/* ================= NOTPUMPE (Geschicklichkeitsspiel bei leerem Sauerstoff) ================= */
+let PG=null;
+function pumpGame(){
+  if(st.pump)return;st.pump=true;st.busy=true;stop();
+  if($("ovSt").classList.contains("show")){$("ovSt").classList.remove("show");if(cur){cur=null}}
+  PG={hits:0,need:3,pos:0,dir:1,speed:.55,zw:.24,zx:0,lock:0,t:0};newZone();
+  $("pTanks").innerHTML=[0,1,2].map(i=>`<div class="ptank" id="pt${i}"><i></i></div>`).join("");
+  $("pFb").textContent="";$("ovPump").classList.add("show");PG.t=performance.now();requestAnimationFrame(pumpStep);
+}
+function newZone(){PG.zx=.08+Math.random()*(.92-PG.zw-.08);const z=$("pZone");z.style.left=PG.zx*100+"%";z.style.width=PG.zw*100+"%"}
+function pumpStep(tm){if(!PG)return;const dt=Math.min(.05,(tm-PG.t)/1000);PG.t=tm;
+  PG.pos+=PG.dir*PG.speed*dt;if(PG.pos>1){PG.pos=1;PG.dir=-1}if(PG.pos<0){PG.pos=0;PG.dir=1}
+  $("pNeedle").style.left=PG.pos*100+"%";requestAnimationFrame(pumpStep)}
+function pump(){if(!PG||Date.now()<PG.lock)return;
+  const fb=$("pFb");
+  if(PG.pos>=PG.zx&&PG.pos<=PG.zx+PG.zw){
+    $("pt"+PG.hits).classList.add("full");PG.hits++;
+    if(PG.hits>=PG.need){fb.style.color="#3ddc84";fb.textContent="✅ Tanks voll! +"+PUMP_GAIN+" % O₂";PG.lock=Date.now()+99999;
+      setTimeout(()=>{$("ovPump").classList.remove("show");PG=null;st.o2=PUMP_GAIN;o2ui();st.pump=false;st.busy=false;report();
+        say("🫧 Notpumpe erfolgreich: "+PUMP_GAIN+" % Sauerstoff. Weiter geht’s!",3200)},900);return}
+    fb.style.color="#3ddc84";fb.textContent="Treffer! Noch "+(PG.need-PG.hits);PG.speed+=.18;PG.zw=Math.max(.12,PG.zw-.04);newZone()}
+  else{fb.style.color="#ff8f8f";fb.textContent="Daneben! Kurz warten …";PG.lock=Date.now()+900;
+    const b=$("pumpBox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}}
+$("btnPump").addEventListener("pointerdown",e=>{e.preventDefault();pump()});
+document.addEventListener("keydown",e=>{if(PG&&(e.key===" "||e.key==="Enter")){e.preventDefault();pump()}});
 
 /* ================= START ================= */
 function openLaunch(){

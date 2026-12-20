@@ -7,5 +7,8 @@
   "display_override": ["fullscreen", "standalone"],
   "background_color": "#120c28",
   "theme_color": "#120c28",
-  "icons": [{ "src": "../icon.png", "sizes": "180x180", "type": "image/png" }]
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
 }

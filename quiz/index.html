@@ -9,7 +9,8 @@
 <meta name="theme-color" content="#120c28">
 <meta name="apple-mobile-web-app-title" content="Spiele">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="../icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +145,12 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 .letter{font:700 clamp(90px,16vw,200px)/1 Fredoka;color:var(--gold);text-align:center}
 .slfin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
 .slfin input{font-size:26px;font-weight:600}
+.slfcd{display:flex;flex-direction:column;align-items:center;gap:10px;margin:30px 0}
+.slfcd b{font:700 clamp(140px,30vw,280px)/1 Fredoka;color:var(--gold);text-shadow:0 0 40px #ffcf3388}
+.slfcd span{color:var(--mute);font-size:22px}
+.slfwarn{background:#ff4d6d;color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 16px;text-align:center;animation:slfblink 1s infinite}
+.slfwarn b{display:block;font:700 clamp(30px,5vw,48px)/1.1 Fredoka}.slfwarn span{font-size:20px}
+@keyframes slfblink{50%{background:#b5173a}}
 .slft{width:100%;border-collapse:separate;border-spacing:6px;font-size:18px}
 .slft th{text-align:left;color:var(--mute);font-weight:600;padding:4px 8px}
 .slft td{background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;vertical-align:top}
@@ -255,6 +262,10 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 #fsBtn:hover,#fsBtn:focus-visible{opacity:1}
 body.isT #fsBtn{display:inline-flex}
 body.isT #app{padding-bottom:64px}
+#endBtn{display:none;position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:50;min-height:36px;padding:4px 12px;font-size:14px;border-radius:10px;background:#ffffff1a;color:#ffffffb0;box-shadow:none;opacity:.55}
+#endBtn:hover,#endBtn:focus-visible{opacity:1}
+#endBtn.arm{opacity:1;background:#e5484d;color:#fff}
+body.endOn #endBtn{display:inline-flex}
 #fsTip{position:fixed;inset:0;z-index:60;background:#0d0820;padding:20px}
 #fsTip>*{max-width:520px}
 #fsTip{font-size:19px}
@@ -268,26 +279,26 @@ body.isT #app{padding-bottom:64px}
 <div id="app"></div>
 <script src="../firebase-config.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script src="core.js?v=14"></script>
+<script src="core.js?v=18"></script>
 <script src="worldmap.js?v=6"></script>
-<script src="media.js?v=6"></script>
-<script src="quiz-pool.js?v=11"></script>
-<script src="game-quiz.js?v=11"></script>
+<script src="media.js?v=8"></script>
+<script src="quiz-pool.js?v=12"></script>
+<script src="game-quiz.js?v=15"></script>
 <script src="game-esc.js?v=10"></script>
-<script src="game-slf.js?v=6"></script>
+<script src="game-slf.js?v=7"></script>
 <script src="math-common.js?v=9"></script>
-<script src="game-sprint.js?v=9"></script>
-<script src="game-bingo.js?v=9"></script>
-<script src="game-stat.js?v=9"></script>
-<script src="game-graph.js?v=9"></script>
-<script src="game-duel.js?v=9"></script>
+<script src="game-sprint.js?v=10"></script>
+<script src="game-bingo.js?v=10"></script>
+<script src="game-stat.js?v=10"></script>
+<script src="game-graph.js?v=10"></script>
+<script src="game-duel.js?v=10"></script>
 <script src="it-common.js?v=16"></script>
 <script src="robo-engine.js?v=11"></script>
 <script src="logic-engine.js?v=11"></script>
 <script src="game-robo.js?v=11"></script>
 <script src="game-logic.js?v=11"></script>
 <script src="game-srv.js?v=12"></script>
-<script src="game-luna.js?v=15"></script>
+<script src="game-luna.js?v=16"></script>
 <script>Z.boot()</script>
 </body>
 </html>

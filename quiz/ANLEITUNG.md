@@ -34,7 +34,7 @@ Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Sta
 | ⏳ Zeitstrahl | Ereignisse (ohne Jahreszahlen) in die richtige Reihenfolge tippen, bei der Auflösung erscheint der Zeitstrahl | alles richtig 1000 bis 500 nach Tempo, sonst 100 je richtigem Platz |
 
 Die Zeit zählt ab dem Moment, in dem die Frage auf dem jeweiligen Team-iPad erscheint.
-Die Sammlung **„Großer Fragenpool“** enthält 260 Fragen: je 20 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen, Ortung, Wer bin ich? und Zeitstrahl. Ein schon vorhandener Fragenpool bekommt die neuen Rubriken beim nächsten Anmelden automatisch dazu. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
+Die Sammlung **„Großer Fragenpool“** enthält 520 Fragen: je 40 zu Allgemeinwissen, Gaming, Social Media, Mathematik, Geografie, Flaggen, Logos, Konsonanten-Chaos, Bilderrätsel, Schätzfragen, Ortung, Wer bin ich? und Zeitstrahl. Die zweiten 20 je Rubrik sind schwieriger (Niveau 12–18 Jahre). Ein schon vorhandener Fragenpool bekommt neue Rubriken und Fragen beim nächsten Anmelden automatisch dazu. Flaggen sind vereinfacht selbst gezeichnet; Logos werden nur beschrieben, nicht gezeigt (Markenrecht).
 
 **Als Text einfügen** (Knopf „Als Text“ im Editor), Fragen durch Leerzeilen trennen:
 
@@ -89,8 +89,8 @@ Auf dem Lehrer-iPad sehen Sie live, bei welchem Rätsel jedes Team ist.
 Beispiel: **„Der verschlossene Geräteraum“** (6 Rätsel, 15 Minuten).
 
 ### 🏙️ Stadt-Land-Fluss
-Rubriken wählen Sie unter **Bearbeiten**: Vorschläge antippen oder eigene Rubriken eintippen (2 bis 10). Zeit, Anzahl Runden und Buchstaben sind ebenfalls einstellbar. Für verschiedene Klassen einfach mit **Kopie anlegen** mehrere Varianten speichern. Ein Team kann „STOPP“ rufen, dann haben alle noch 10 Sekunden.
-Danach sehen Sie alle Antworten in einer Tabelle. Antworten, die nicht mit dem Buchstaben beginnen, sind schon als ungültig markiert;
+Rubriken wählen Sie unter **Bearbeiten**: Vorschläge antippen oder eigene Rubriken eintippen (2 bis 10). Zeit, Anzahl Runden und Buchstaben sind ebenfalls einstellbar. Für verschiedene Klassen einfach mit **Kopie anlegen** mehrere Varianten speichern. Vor jedem Buchstaben läuft auf allen iPads ein Countdown 3-2-1, erst dann erscheint der Buchstabe. Sobald ein Team alle Rubriken (mit dem richtigen Anfangsbuchstaben) ausgefüllt hat oder „STOPP“ ruft, blinkt auf allen iPads „Achtung, noch 10 s!“ mit Signalton.
+Danach sehen Sie alle Antworten in einer Tabelle. Antworten, die nicht mit dem Buchstaben beginnen oder nur aus einem einzelnen Buchstaben bestehen, sind schon als ungültig gestrichen;
 **Antippen** schaltet zwischen gültig und ungültig um. Wertung: 20 (nur ein Team hat etwas), 10 (eigene Antwort), 5 (doppelt), 0.
 
 ### 🧮 Mathe-Spiele
@@ -100,7 +100,7 @@ Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komm
 | Spiel | Ablauf | Punkte |
 |---|---|---|
 | ⚡ Kopfrechen-Sprint | Alle Teams rechnen gleichzeitig dieselben Aufgaben, z. B. 60 Sekunden. Am Lehrer-iPad läuft ein Balkenrennen. Aufgabenbereiche wählbar (Einmaleins bis Gleichungen, Prozent, Potenzen …). | 1 Punkt je richtige Aufgabe |
-| 🎱 Mathe-Bingo | Vorne erscheint eine Aufgabe, jedes Team hat eine eigene Karte mit Ergebnissen und tippt das Ergebnis an. Falsch getippt = 4 Sekunden Pause. Am Lehrer-iPad sieht man alle Karten im Kleinen. | Bingo-Reihenfolge, dann Treffer |
+| 🎱 Mathe-Bingo | Vorne erscheint eine Aufgabe, jedes Team hat eine eigene Karte mit Ergebnissen und tippt das Ergebnis an. Vor jeder Aufgabe läuft ein Countdown 3-2-1, dann tickt die Zeit der Aufgabe (je nach Schwierigkeit: leicht 5 s, mittel 8 s, schwer 12 s, knifflig 20 s; auch doppelte, feste oder keine Zeit einstellbar). Ist sie um, geht es automatisch weiter. Falsch getippt = 4 Sekunden Pause. Am Lehrer-iPad sieht man alle Karten im Kleinen. | Bingo-Reihenfolge, dann Treffer |
 | 📊 Live-Statistik | Teams würfeln (echt oder virtuell), geben Messwerte ein oder zählen Kategorien. Das Säulendiagramm wächst live. Danach berechnen alle Mittelwert, Median, Modalwert oder Spannweite. | genau richtig 1000, knapp daneben 500 |
 | 📈 Graphen-Treffer | Graph → passende Gleichung wählen, Gleichung → passenden Graphen wählen, oder einen Punkt antippen (Nullstelle, Scheitelpunkt …). | richtig: 1000 bis 500 nach Tempo |
 | 🔢 Mathe-Escape-Room | Wie der Escape-Room, mit Matherätseln. Beispiele für Klasse 5/6 und 7/8. | wie Escape-Room |
@@ -114,7 +114,7 @@ Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komm
 3x = 27 → x = 9
 ```
 
-Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
+Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Die Schwierigkeit schätzt die App aus der Aufgabe: kleines Einmaleins = leicht, großes Einmaleins, Klammern oder negative Zahlen = mittel, Brüche, Prozent, Gleichungen = schwer. Der Editor zeigt, wie viele Aufgaben in welche Stufe fallen. Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
 Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
 
 ### 💻 IT-Spiele
@@ -157,7 +157,7 @@ Lampen: L aus
 
 **Mondbasis LUNA-5008 (ohne Live-Modus):** In der Kategorie „IT-Spiele“ steht unter den Spielarten „Ohne Live-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Es öffnet sich direkt auf dem Gerät; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
 
-**Mondbasis LUNA-5008 live mit Teams:** In den IT-Spielen gibt es die Mondbasis zusätzlich als Spielart mit Runden-Code. Die Team-iPads spielen das Pixel-Spiel (eingebettet aus `einzeln/mondbasis.html?live=1`), der Beamer zeigt wie beim Serverraum, in welchem Modul jedes Team steckt, Fehlversuche je Raum und „Wo steckt die Klasse?“. Im Editor stellen Sie die Zeit ein (Standard 40 Minuten). Sieger: die meisten gelösten Stationen (5 + Raketenstart), dann die kürzeste Zeit. Lädt ein iPad neu, geht das Team an derselben Stelle weiter. Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `luna`).
+**Mondbasis LUNA-5008 live mit Teams:** In den IT-Spielen gibt es die Mondbasis zusätzlich als Spielart mit Runden-Code. Die Team-iPads spielen das Pixel-Spiel (eingebettet aus `einzeln/mondbasis.html?live=1`), der Beamer zeigt wie beim Serverraum, in welchem Modul jedes Team steckt, Fehlversuche je Raum und „Wo steckt die Klasse?“. Im Editor stellen Sie die Zeit ein (Standard 40 Minuten). Sieger: die meisten gelösten Stationen (5 + Raketenstart), dann die kürzeste Zeit. Lädt ein iPad neu, geht das Team an derselben Stelle weiter. Sauerstoff: Verbrauch `O2_WALK`/`O2_BUSY` oben in `mondbasis.html`; ist er leer, startet die Notpumpe (3 Treffer im grünen Bereich = +40 %, zählt als Fehlversuch). Versteckte Behälter: im Rover (+40 %) und an der Flagge (+30 %). Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `luna`).
 
 **Formatkalypse 2087 (ohne Live-Modus):** Pixel-Escape-Game `quiz/einzeln/formatkalypse.html` (IT Modul 2.1.1, Schreibregeln und DIN 5008, Codewort BRIEF), ebenfalls unter „Ohne Live-Modus“ in den IT-Spielen.
 

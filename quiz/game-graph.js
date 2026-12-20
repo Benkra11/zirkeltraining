@@ -141,7 +141,7 @@ async function send(val,extra){const R=Z.R(),St=Z.St(),n=R.n;St.ans=St.ans||{};i
 acts.gAns=d=>send(+d.j,{a:+d.j});
 acts.gSend=()=>{const St=Z.St();if(St.pick)send(St.pick,{pos:St.pick})};
 
-Z.register({ord:6,type:'graph',group:'mathe',label:'Graphen-Treffer',icon:'📈',desc:'Graph und Gleichung zuordnen, Punkte im Koordinatensystem treffen',newName:'Neue Graphen-Runde',
+Z.register({endBtn:true,ord:6,type:'graph',group:'mathe',label:'Graphen-Treffer',icon:'📈',desc:'Graph und Gleichung zuordnen, Punkte im Koordinatensystem treffen',newName:'Neue Graphen-Runde',
   intro:'Funktionsgraphen erkennen: Gleichung zum Graphen, Graph zur Gleichung oder einen Punkt antippen. Schnell sein bringt mehr Punkte.',
   samples:SAMPLES,blank:()=>({r:6,tasks:[T('pick','',null)]}),
   summary:d=>{const n=(d.tasks||[]).length;return n+' '+plural(n,'Aufgabe','Aufgaben')},

@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 13';
+const VERSION='Spiele 17';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -54,7 +54,7 @@ async function pinKey(pin){const k=await crypto.subtle.importKey('raw',enc(pin),
 /* ---------- Rahmen ---------- */
 let role=load('role',null);
 Z.role=()=>role;
-function page(html,{foot=true}={}){document.body.classList.toggle('isT',role==='teacher');fsSync();app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
+function page(html,{foot=true}={}){document.body.classList.toggle('isT',role==='teacher');document.body.classList.remove('endOn');fsSync();app.innerHTML=`<div class="wrap">${html}</div>`+(foot?`<footer>${VERSION} · <button class="ghost" data-act="role">Gerät umstellen</button> · <a href="../" style="color:#ffffff90">Zirkeltraining</a></footer>`:'');window.scrollTo(0,0)}
 /* ---------- Vollbild (Lehrer-iPad) ---------- */
 const de=document.documentElement;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -71,7 +71,15 @@ fsBtn.addEventListener('click',async()=>{
   fsTip.classList.remove('hidden')});
 fsTip.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'||e.target===fsTip)fsTip.classList.add('hidden')});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-document.body.append(fsBtn,fsTip);
+/* Dezenter Knopf „Spiel beenden“ links unten (laufende Runde, wenn die Spielart endBtn:true setzt; Spielarten mit eigenem Beenden-Knopf brauchen ihn nicht) */
+const endBtn=document.createElement('button');endBtn.id='endBtn';endBtn.type='button';endBtn.textContent='Spiel beenden';let endArm=0;
+endBtn.addEventListener('click',()=>{if(!G||G.ph==='end'||G.ph==='lobby')return;
+  if(!endArm){endBtn.textContent='Wirklich beenden?';endBtn.classList.add('arm');endArm=setTimeout(endReset,4000);return}
+  endReset();Z.finish()});
+function endReset(){clearTimeout(endArm);endArm=0;endBtn.textContent='Spiel beenden';endBtn.classList.remove('arm')}
+function endSync(){const on=role==='teacher'&&!!G&&T.where==='live'&&G.ph!=='lobby'&&G.ph!=='end'&&!!(Z.GAMES[G.type]||{}).endBtn;
+  document.body.classList.toggle('endOn',on);if(!on)endReset()}
+document.body.append(fsBtn,fsTip,endBtn);
 Z.fsSync=fsSync;
 const msg=(text,ok)=>text?`<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`:'';
 function setMsg(sel,text,ok){const el=app.querySelector(sel);if(el)el.innerHTML=msg(text,ok)}
@@ -199,17 +207,18 @@ T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.ite
   page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>'}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   ${g.solo&&g.solo.length?soloList(g.solo)+`<h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
+  ${g.catTop?g.catTop(its):''}
   <div class="stack">${its.map(it=>`<div class="card row"><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
-    <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ Starten</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
+    <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
-  <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`)};
+  <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`);g.catInit&&g.catInit()};
 acts.newItem=d=>{const g=Z.GAMES[d.t];const it=Z.addItem(d.t,g.newName||'Neues Spiel',g.blank());T.edit(it.id)};
 acts.edit=d=>T.edit(d.id);
 T.edit=id=>{Z.stop();const it=Z.item(id);if(!it)return T.home();T.where='edit';Z.GAMES[it.type].editor(it)};
 /* Gemeinsame Kopf- und Fußzeile für Editoren */
 Z.editHead=it=>`<div class="top"><button class="s" data-act="cat" data-t="${it.type}">← ${esc(Z.GAMES[it.type].label)}</button><span class="pill">${Z.GAMES[it.type].icon} wird automatisch gespeichert</span></div>
   <label for="iname">Name</label><input id="iname" data-item="${it.id}" data-f="iname" value="${esc(it.name)}" maxlength="60">`;
-Z.editFoot=it=>`<div id="editMsg"></div><div class="row" style="margin-top:18px"><span class="grow"></span><button class="go big" data-act="startGame" data-id="${it.id}">▶ Starten</button></div>
+Z.editFoot=it=>`<div id="editMsg"></div><div class="row" style="margin-top:18px"><span class="grow"></span><button class="go big" data-act="startGame" data-id="${it.id}">▶ ${esc(Z.GAMES[it.type].startLabel||'Starten')}</button></div>
   <div class="row" style="margin-top:28px"><button class="s red" data-act="delItem" data-id="${it.id}">Spiel löschen</button><button class="s" data-act="dupItem" data-id="${it.id}">Kopie anlegen</button></div>`;
 app.addEventListener('input',e=>{if(e.target.dataset.f==='iname'){const it=Z.item(e.target.dataset.item);if(it){it.name=e.target.value;Z.saveItem(it)}}});
 acts.delItem=(d,b)=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Wirklich löschen?';return}const it=Z.item(d.id);Z.delItem(d.id);T.cat(it.type,'')};
@@ -254,8 +263,8 @@ T.live=async()=>{Z.stop();keepAwake();T.where='live';
       const g=Z.GAMES[G.type];if(g.onTeams&&g.onTeams(G,teams))return;T.draw()},Z.liveMsg));
   T.draw()};
 T.draw=()=>{if(role!=='teacher'||!G||T.where!=='live')return;
-  if(G.ph==='lobby')return T.lobby();if(G.ph==='end')return T.rank(true);if(G.view==='rank')return T.rank(false);
-  Z.GAMES[G.type].tDraw(G)};
+  if(G.ph==='lobby')T.lobby();else if(G.ph==='end')T.rank(true);else if(G.view==='rank')T.rank(false);
+  else Z.GAMES[G.type].tDraw(G);endSync()};
 const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
 T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
   if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
