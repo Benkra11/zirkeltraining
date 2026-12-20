@@ -168,31 +168,52 @@ acts.qApply=d=>{const r=parseText(app.querySelector('#txt').value);
   if(!it)it=Z.addItem('quiz',r.name||'Neues Quiz',{qs:r.qs});else{it.d.qs=r.qs;if(r.name)it.name=r.name;Z.saveItem(it,true)}
   Z.T.edit(it.id)};
 
-/* ---------- Rubrikenwahl vor dem Start ---------- */
-function setup(it){const cs=cats(it.d);if(cs.length<2&&it.d.qs.length<=25)return false;
-  Z.stop();Z.T.where='setup';const all=it.d.qs.length;const last=Z.load('setup.'+it.id,null);
-  const sel=new Set(last&&last.cats?last.cats.filter(c=>cs.includes(c)):cs);
-  const cnt=c=>it.d.qs.filter(q=>q.cat===c).length;
+/* ---------- Rubrikenwahl vor dem Start ----------
+   Erscheint direkt oben auf der Quiz-Seite (Klick auf „Quiz“ in der Spielesammlung),
+   darunter die Optionen (Fragensammlungen, Bearbeiten, Neu, Text einfügen).
+   Aus dem Editor heraus („Rubriken wählen“) als eigene Seite. */
+function catsHtml(it){const cs=cats(it.d);const last=Z.load('setup.'+it.id,null);
+  const sel=new Set(last&&last.cats?last.cats.filter(c=>cs.includes(c)||c===''):cs.concat(['']));
+  const cnt=c=>it.d.qs.filter(q=>(q.cat||'')===c).length;
   const icon=c=>{if(CAT_IC[c])return CAT_IC[c];const ts=new Set(it.d.qs.filter(q=>q.cat===c).map(tOf));return ts.size===1?TYPES[[...ts][0]][0]:'🔀'};
   const N=[5,10,15,20,30,40];
-  Z.page(`<div class="top"><button class="s" data-act="edit" data-id="${it.id}">← Bearbeiten</button><span class="pill">🏆 ${esc(it.name)}</span></div>
-    <h2>Runde zusammenstellen</h2><p class="mute">Rubriken antippen. Ausgewählte Rubriken werden gemischt.</p>
+  return `<p class="mute">Rubriken antippen. Ausgewählte Rubriken werden gemischt.</p>
     <div class="hub small" id="cats">${cs.map(c=>`<button data-act="qCat" data-c="${esc(c)}" class="${sel.has(c)?'on':''}"><span class="ic">${icon(c)}</span>${esc(c)}<small>${cnt(c)} Fragen</small></button>`).join('')}
-      ${it.d.qs.some(q=>!q.cat)?`<button data-act="qCat" data-c="" class="${sel.has('')?'on':''}"><span class="ic">❔</span>Ohne Rubrik<small>${it.d.qs.filter(q=>!q.cat).length} Fragen</small></button>`:''}</div>
+      ${it.d.qs.some(q=>!q.cat)?`<button data-act="qCat" data-c="" class="${sel.has('')?'on':''}"><span class="ic">❔</span>Ohne Rubrik<small>${cnt('')} Fragen</small></button>`:''}</div>
     <div class="row" style="margin-top:18px;gap:18px"><button class="s" data-act="qCatAll">Alle</button><button class="s" data-act="qCatNone">Keine</button><span class="grow"></span>
       <label class="radio" style="font-size:18px">Anzahl Fragen <select id="qN" style="min-height:48px;width:auto">${N.map(n=>`<option value="${n}"${n===((last&&last.n)||10)?' selected':''}>${n}</option>`).join('')}<option value="0"${last&&last.n===0?' selected':''}>alle</option></select></label>
       <label class="check"><input type="checkbox" id="qMix"${!last||last.mix?' checked':''}> mischen</label></div>
-    <div id="m"></div>
-    <div class="row" style="margin-top:22px;justify-content:flex-end"><span class="mute grow" id="qSum"></span><button class="big gold" data-act="qGo" data-id="${it.id}">▶ Runde starten</button></div>`);
+    <div id="qm"></div>
+    <div class="row" style="margin-top:22px;justify-content:flex-end"><span class="mute grow" id="qSum"></span><button class="big gold" data-act="qGo" data-id="${it.id}">▶ Runde starten</button></div>`}
+function catsInit(it){const sum=app.querySelector('#qSum');if(!sum)return;
   const upd=()=>{const on=[...app.querySelectorAll('#cats [data-act=qCat].on')].map(b=>b.dataset.c);const n=it.d.qs.filter(q=>on.includes(q.cat||'')).length,k=+app.querySelector('#qN').value;
-    app.querySelector('#qSum').textContent=`${Math.min(n,k||n)} von ${n} Fragen aus ${on.length} ${plural(on.length,'Rubrik','Rubriken')}`};
-  upd();app.querySelector('#qN').onchange=upd;app._qUpd=upd;return true}
+    sum.textContent=`${Math.min(n,k||n)} von ${n} Fragen aus ${on.length} ${plural(on.length,'Rubrik','Rubriken')}`;
+    Z.save('setup.'+it.id,{cats:on,n:k,mix:app.querySelector('#qMix').checked})};
+  upd();app.querySelector('#qN').onchange=upd;app.querySelector('#qMix').onchange=upd;app._qUpd=upd}
+/* Welche Fragensammlung oben ausgewählt ist: zuletzt gewählte, sonst die größte */
+function selItem(its){const id=Z.load('quizSel',null);return its.find(i=>i.id===id)||its.slice().sort((a,b)=>(b.d.qs||[]).length-(a.d.qs||[]).length)[0]}
+function catTop(its){const it=selItem(its);if(!it||!(it.d.qs||[]).length)return '';
+  return `<div class="card" style="margin-bottom:26px">
+    <div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">Runde zusammenstellen</h3>
+      ${its.length>1?`<label class="radio" style="font-size:18px">Fragen aus <select id="qSel" style="min-height:48px;width:auto;max-width:320px">${its.map(i=>`<option value="${i.id}"${i.id===it.id?' selected':''}>${esc(i.name||'Ohne Namen')} (${(i.d.qs||[]).length})</option>`).join('')}</select></label>`:''}</div>
+    ${catsHtml(it)}</div>
+    <h3 style="margin:0 0 8px">Optionen · Fragensammlungen</h3>`}
+function catInit(){const its=Z.items('quiz'),it=selItem(its);if(!it)return;catsInit(it);
+  const s=app.querySelector('#qSel');if(s)s.onchange=()=>{Z.save('quizSel',s.value);Z.T.cat('quiz')}}
+function setup(it){
+  /* Aus der Liste auf der Quiz-Seite: diese Sammlung oben auswählen */
+  if(Z.T.where==='cat:quiz'){Z.save('quizSel',it.id);Z.T.cat('quiz');return true}
+  const cs=cats(it.d);if(cs.length<2&&it.d.qs.length<=25)return false;
+  Z.stop();Z.T.where='setup';
+  Z.page(`<div class="top"><button class="s" data-act="edit" data-id="${it.id}">← Bearbeiten</button><span class="pill">🏆 ${esc(it.name)}</span></div>
+    <h2>Runde zusammenstellen</h2>${catsHtml(it)}`);
+  catsInit(it);return true}
 acts.qCat=(d,b)=>{b.classList.toggle('on');app._qUpd&&app._qUpd()};
 acts.qCatAll=()=>{app.querySelectorAll('#cats [data-act=qCat]').forEach(b=>b.classList.add('on'));app._qUpd()};
 acts.qCatNone=()=>{app.querySelectorAll('#cats [data-act=qCat]').forEach(b=>b.classList.remove('on'));app._qUpd()};
 acts.qGo=d=>{const it=Z.item(d.id);const on=[...app.querySelectorAll('#cats [data-act=qCat].on')].map(b=>b.dataset.c);
-  const n=+app.querySelector('#qN').value,mix=app.querySelector('#qMix').checked;Z.save('setup.'+it.id,{cats:on,n,mix});
-  let qs=it.d.qs.filter(q=>on.includes(q.cat||''));if(!qs.length){Z.setMsg('#m','Bitte mindestens eine Rubrik wählen.');return}
+  const n=+app.querySelector('#qN').value,mix=app.querySelector('#qMix').checked;Z.save('setup.'+it.id,{cats:on,n,mix});Z.save('quizSel',it.id);
+  let qs=it.d.qs.filter(q=>on.includes(q.cat||''));if(!qs.length){Z.setMsg('#qm','Bitte mindestens eine Rubrik wählen.');return}
   if(mix)qs=Z.shuffle(qs);if(n)qs=qs.slice(0,n);Z.beginGame(it,{qs})};
 
 /* ---------- Für das Spiel prüfen ---------- */
@@ -370,7 +391,7 @@ Z.register({type:'quiz',label:'Quiz',icon:'🏆',startLabel:'Rubriken wählen',e
   samples:[SAMPLE,window.QUIZ_POOL].filter(Boolean),blank:()=>({qs:[blankQ()]}),
   summary:d=>{const n=(d.qs||[]).length,c=cats(d).length;return n+' '+plural(n,'Frage','Fragen')+(c>1?' · '+c+' Rubriken':'')},
   extraCatButtons:()=>'<button data-act="qText" data-id="">📋 Quiz aus Text einfügen</button>',
-  editor,setup,prepare:async d=>prepare(d),count:G=>G.d.qs.length,
+  editor,setup,catTop,catInit,prepare:async d=>prepare(d),count:G=>G.d.qs.length,
   round:G=>{const q=qs(G)[G.n];const o={};if(!q||G.ph==='lobby')return o;const t=tOf(q);
     o.qt=q.q;o.s=q.s;o.qa=isMC(t)?q.a:[];o.x={t};
     if(t==='vow')o.x.pat=q.pat;if(t==='est')o.x.u=q.u;
