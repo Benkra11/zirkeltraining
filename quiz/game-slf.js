@@ -158,7 +158,7 @@ acts.sDone=async(d,b)=>{const R=Z.R(),St=Z.St(),me=SL(St)[R.n];if(!me||me.done)r
   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sicher? Nochmal tippen';return}
   me.done=true;Z.saveSt();app.querySelectorAll('[data-sl]').forEach(i=>i.readOnly=true);b.disabled=true;b.textContent='Abgegeben ✓';await flush()};
 
-Z.register({type:'slf',label:'Stadt-Land-Fluss',icon:'🏙️',desc:'Buchstabe ziehen, Kategorien füllen, wer ruft zuerst STOPP?',newName:'Neues Stadt-Land-Fluss',
+Z.register({endBtn:true,type:'slf',label:'Stadt-Land-Fluss',icon:'🏙️',desc:'Buchstabe ziehen, Kategorien füllen, wer ruft zuerst STOPP?',newName:'Neues Stadt-Land-Fluss',
   samples:SAMPLES,blank:()=>({cats:['Stadt','Land','Fluss','Name','Tier','Beruf'],secs:120,rounds:3,letters:DEF_LETTERS,stop:true}),
   summary:d=>(d.cats||[]).length+' Kategorien · '+(d.rounds||3)+' '+plural(d.rounds||3,'Runde','Runden')+' · '+(d.secs>=60?(d.secs/60)+' Min':d.secs+' s'),
   editor,prepare:async d=>prepare(d),count:G=>G.d.rounds,

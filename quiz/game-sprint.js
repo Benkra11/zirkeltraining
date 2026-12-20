@@ -81,7 +81,7 @@ function answer(v){const R=Z.R(),St=Z.St();if(!R||R.ph!=='q'||!v)return;const me
   else{Z.beep(150,200);const d=app.querySelector('#spD');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');M.padSet('');if(f)f.innerHTML='<b style="color:var(--bad);font-size:24px">Nochmal!</b>'}}
 acts.spSkip=()=>{const R=Z.R(),St=Z.St();if(!R||R.ph!=='q')return;const me=SP(St,R.n);me.i++;Z.saveSt();const f=app.querySelector('#spF');if(f)f.innerHTML='';nextTask(St,R,me)};
 
-Z.register({ord:1,type:'sprint',group:'mathe',label:'Kopfrechen-Sprint',icon:'⚡',desc:'In 60 Sekunden so viele Aufgaben wie möglich – live als Balkenrennen',newName:'Neuer Sprint',
+Z.register({endBtn:true,ord:1,type:'sprint',group:'mathe',label:'Kopfrechen-Sprint',icon:'⚡',desc:'In 60 Sekunden so viele Aufgaben wie möglich – live als Balkenrennen',newName:'Neuer Sprint',
   intro:'Alle Teams rechnen gleichzeitig dieselben Aufgaben. Am Lehrer-iPad läuft ein Balkenrennen.',
   samples:SAMPLES,blank:()=>({levels:['mul'],secs:60,rounds:3}),
   summary:d=>(d.levels||[]).map(l=>M.LV[l]?M.LV[l].label.replace(/^\S+\s/,''):'').filter(Boolean).join(', ')+' · '+(d.rounds||3)+' '+plural(d.rounds||3,'Runde','Runden')+' à '+(d.secs<60?d.secs+' s':d.secs/60+' Min'),

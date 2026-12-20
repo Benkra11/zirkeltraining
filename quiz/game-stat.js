@@ -155,7 +155,7 @@ acts.stDone=()=>{const R=Z.R(),St=Z.St(),r=rOf(R),me=ST(St,R.n,r);if(me.done)ret
   if(r.k==='num'){me.v=[...Array(r.c)].map((_,i)=>me.v[i]).filter(v=>typeof v==='number'&&isFinite(v));if(!me.v.length){Z.liveMsg({message:'Bitte mindestens einen Wert eintragen.'});return}}
   me.done=true;Z.saveSt();send();sDraw(R,St)};
 
-Z.register({ord:5,type:'stat',group:'mathe',label:'Live-Statistik',icon:'📊',desc:'Würfeln, messen, zählen – das Diagramm wächst live, dann Kennwerte berechnen',newName:'Neue Statistik',
+Z.register({endBtn:true,ord:5,type:'stat',group:'mathe',label:'Live-Statistik',icon:'📊',desc:'Würfeln, messen, zählen – das Diagramm wächst live, dann Kennwerte berechnen',newName:'Neue Statistik',
   intro:'Die Teams sammeln Daten, am Lehrer-iPad wächst live ein Säulendiagramm. Danach berechnen alle eine Kennzahl.',
   samples:SAMPLES,blank:()=>({rounds:[blankR()]}),
   summary:d=>{const n=(d.rounds||[]).length;return n+' '+plural(n,'Runde','Runden')+' · '+[...new Set((d.rounds||[]).map(r=>KINDS[r.k]))].join(', ')},
