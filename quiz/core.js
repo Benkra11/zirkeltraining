@@ -207,10 +207,11 @@ T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.ite
   page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>'}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   ${g.solo&&g.solo.length?soloList(g.solo)+`<h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
+  ${g.catTop?g.catTop(its):''}
   <div class="stack">${its.map(it=>`<div class="card row"><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
-  <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`)};
+  <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`);g.catInit&&g.catInit()};
 acts.newItem=d=>{const g=Z.GAMES[d.t];const it=Z.addItem(d.t,g.newName||'Neues Spiel',g.blank());T.edit(it.id)};
 acts.edit=d=>T.edit(d.id);
 T.edit=id=>{Z.stop();const it=Z.item(id);if(!it)return T.home();T.where='edit';Z.GAMES[it.type].editor(it)};
