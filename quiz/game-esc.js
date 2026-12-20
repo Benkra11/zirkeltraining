@@ -177,7 +177,7 @@ const ESC={type:'esc',label:'Escape-Room',icon:'🔐',desc:'Rätsel lösen, Schl
   next,onTeams,tDraw,score,isLast:()=>true,progressText:G=>G.name,nextLabel:'Endergebnis',
   sDraw,busy:()=>true,endLine:(R,St)=>{const es=St.es||{st:0},n=(R.x&&R.x.st||[]).length;return `<h2 class="mute">${es.st} von ${n} Rätseln gelöst</h2>`}};
 /* Einzelspiele ohne Live-Modus (nur Escape-Room-Rubrik, nicht Mathe) */
-Z.register(Object.assign({},ESC,{solo:[{name:'Escape-Game: Cybermobbing',desc:'IT Modul 1.4 · Durchs Schulhaus laufen, Stationen lösen, Code für die Ausgangstür finden',href:'einzeln/cybermobbing.html'},{name:'Escape aus der Gruselvilla',desc:'Ausgrenzung, Mobbing & Cybermobbing · Pixel-Abenteuer als Werwolf oder Vampirin, interaktive Rätsel, kein Zeitlimit',href:'einzeln/gruselvilla.html'}]}));
+Z.register(Object.assign({},ESC,{solo:[{name:'Escape-Game: Cybermobbing',icon:'📱',desc:'IT Modul 1.4 · Durchs Schulhaus laufen, Stationen lösen, Code für die Ausgangstür finden',href:'einzeln/cybermobbing.html'},{name:'Escape aus der Gruselvilla',icon:'🏚️',desc:'Ausgrenzung, Mobbing & Cybermobbing · Pixel-Abenteuer als Werwolf oder Vampirin, interaktive Rätsel, kein Zeitlimit',href:'einzeln/gruselvilla.html'}]}));
 /* Gleiche Spielart, eigene Kachel in den Mathe-Spielen */
 Z.register(Object.assign({},ESC,{ord:7,type:'mesc',group:'mathe',label:'Mathe-Escape-Room',icon:'🔢',desc:'Matherätsel knacken die Zahlenschlösser – live sieht man, wer wie weit ist',newName:'Neuer Mathe-Escape-Room',
   intro:'Wie der Escape-Room, nur mit Matheaufgaben: Gleichungen, Brüche, Prozent, Geometrie und Zahlenfolgen.',samples:MATH}));

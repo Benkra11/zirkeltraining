@@ -117,7 +117,7 @@ function states(G){const B=G.br,o={},T=Z.teams(),nm=id=>id&&T[id]?((T[id].e||'')
   B.m.forEach(m=>{const S=(me,op,sm,so)=>{if(!me)return;o[me]=[nm(op),sm,so,!op?'bye':m.w?(m.w===me?'won':'lost'):'play']};S(m.a,m.b,m.sa,m.sb);S(m.b,m.a,m.sb,m.sa)});
   /* Verlierer bleiben bis zur nächsten Runde bei "lost", danach "out" */
   return o}
-Z.register({ord:8,type:'duel',group:'mathe',label:'Mathe-Duell',icon:'⚔️',desc:'Zwei Teams, eine Aufgabe – wer zuerst richtig rechnet, kommt weiter (K.-o.-Turnier)',newName:'Neues Duell',
+Z.register({endBtn:true,ord:8,type:'duel',group:'mathe',label:'Mathe-Duell',icon:'⚔️',desc:'Zwei Teams, eine Aufgabe – wer zuerst richtig rechnet, kommt weiter (K.-o.-Turnier)',newName:'Neues Duell',
   intro:'K.-o.-Turnier: Die Teams treten paarweise gegeneinander an, alle Duelle laufen gleichzeitig.',
   samples:SAMPLES,blank:()=>({levels:['mul'],txt:'',win:3,secs:20}),
   summary:d=>{const n=M.parseTasks(d.txt).tasks.length;return (n?n+' eigene Aufgaben':(d.levels||[]).map(l=>M.LV[l]?M.LV[l].label.replace(/^\S+\s/,''):'').filter(Boolean).join(', '))+' · Sieg bei '+(d.win||3)+' '+plural(d.win||3,'Punkt','Punkten')},
