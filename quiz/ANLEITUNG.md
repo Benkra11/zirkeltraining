@@ -161,7 +161,7 @@ Lampen: L aus
 |---|---|
 | Tasten-Regen | Fallende Buchstaben tippen, fünf Leben, jede Welle wird schneller. |
 | Finger-Rhythmus | Acht Bahnen für acht Finger, Tasten im Takt der Musik treffen. Drei eigene Stücke (Leicht: Sonnentakt, Mittel: Nachtflug, Schwer: Pausenhof-Funk), im Browser erzeugt, ohne fremde Musikrechte. Serien erhöhen den Faktor und machen die Musik voller. |
-| Tipp-Rennen | Cup aus drei Rennen (10/8/6/5 Punkte). Fehler bremsen, 12 richtige Anschläge in Folge = 1 Münze. Items (Enter): Turbo, Schutzschild, Ölfleck, Nebel, Buchstabensalat. In der Garage kaufen Münzen Lack, Karosserie, Felgen, Spoiler, Aufkleber, Auspuffflammen und Unterbodenlicht (nur Optik). |
+| Tipp-Rennen | Cup aus drei Rennen (10/8/6/5 Punkte). Fehler bremsen, 12 richtige Anschläge in Folge = 1 Münze. Items (Enter): Turbo, Schutzschild, Ölfleck, Nebel, Buchstabensalat. In der Garage (nur im Tipp-Rennen: auf der Startseite, zwischen den Rennen und live nach der Zieleinfahrt) kaufen Münzen Lack, Karosserie, Felgen, Spoiler, Aufkleber, Auspuffflammen und Unterbodenlicht (nur Optik). |
 | Tauziehen | Jeder richtige Anschlag zieht, fehlerfreie Wörter besonders stark. Gegner ist der Computer. |
 | Turmbau | Jedes Wort ist ein Stockwerk. Fehler lassen den Turm wackeln, bei zu vielen stürzen bis zu drei Stockwerke ab. |
 | Buchstabenwurm | Der Wurm kriecht frei umher (Pfeiltasten lenken), Wörter fliegen auf ihn zu und werden durch Tippen gefressen. Bei Begegnungen kann jeder das Wort des anderen klauen und das eigene verteidigen, die Reihenfolge ist frei. Der Schnellere bekommt oder behält die Buchstaben. |
