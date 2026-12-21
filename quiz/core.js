@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 20';
+const VERSION='Spiele 21';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -211,7 +211,7 @@ T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.ite
   <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   ${g.solo&&g.solo.length?soloList(g.solo,false,g.icon)+`<h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
   ${g.catTop?g.catTop(its):''}
-  <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
+  <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.itemIcon?g.itemIcon(it.d):esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
   <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`);g.catInit&&g.catInit()};
@@ -219,7 +219,7 @@ acts.newItem=d=>{const g=Z.GAMES[d.t];const it=Z.addItem(d.t,g.newName||'Neues S
 acts.edit=d=>T.edit(d.id);
 T.edit=id=>{Z.stop();const it=Z.item(id);if(!it)return T.home();T.where='edit';Z.GAMES[it.type].editor(it)};
 /* Gemeinsame Kopf- und Fußzeile für Editoren */
-Z.editHead=it=>`<div class="top"><button class="s" data-act="cat" data-t="${it.type}">← ${esc(Z.GAMES[it.type].label)}</button><span class="pill">${Z.GAMES[it.type].icon} wird automatisch gespeichert</span></div>
+Z.editHead=it=>`<div class="top"><button class="s" data-act="cat" data-t="${it.type}">← ${esc(Z.GAMES[it.type].label)}</button><span class="pill">${Z.GAMES[it.type].itemIcon?Z.GAMES[it.type].itemIcon(it.d):Z.GAMES[it.type].icon} wird automatisch gespeichert</span></div>
   <label for="iname">Name</label><input id="iname" data-item="${it.id}" data-f="iname" value="${esc(it.name)}" maxlength="60">`;
 Z.editFoot=it=>`<div id="editMsg"></div><div class="row" style="margin-top:18px"><span class="grow"></span><button class="go big" data-act="startGame" data-id="${it.id}">▶ ${esc(Z.GAMES[it.type].startLabel||'Starten')}</button></div>
   <div class="row" style="margin-top:28px"><button class="s red" data-act="delItem" data-id="${it.id}">Spiel löschen</button><button class="s" data-act="dupItem" data-id="${it.id}">Kopie anlegen</button></div>`;
@@ -270,7 +270,7 @@ T.draw=()=>{if(role!=='teacher'||!G||T.where!=='live')return;
   else Z.GAMES[G.type].tDraw(G);endSync()};
 const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
 T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
-  if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
+  if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.itemIcon?g.itemIcon(G.d):g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
     <div class="card row" style="gap:28px;align-items:center"><div class="qr" id="qr"></div><div class="grow stack">
       <div class="mute">Auf den Team-iPads die Kamera auf den QR-Code halten oder hier öffnen:</div><div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(location.host+location.pathname)}</b></div>
       <div class="mute">Runden-Code</div><div class="code">${esc(G.id)}</div></div></div>
