@@ -151,7 +151,12 @@ if(!/^\d{7}$/.test(MEM.car))MEM.car='0000000';
 const saveMem=()=>{try{localStorage.setItem(SK,JSON.stringify(MEM))}catch(e){}};
 
 /* ---------- Ton ---------- */
-let AC=null;function ac(){if(!MEM.snd)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+let AC=null;function ac(){if(!MEM.snd)return null;try{if(!AC||AC.state==='closed')AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}return AC}catch(e){return null}}
+/* iPhone und iPad: ohne diese Freigabe schaltet der Stummschalter auch den Spielton ab. Neuere Geräte kennen audioSession, ältere brauchen eine stumme Tondatei */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let quiet=null;
+function unlock(){if(!MEM.snd)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(IOS&&!quiet){const n=800,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);quiet=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));quiet.loop=true;quiet.play().catch(()=>{quiet=null})}}catch(e){}ac()}
+['pointerdown','touchend','click','keydown'].forEach(n=>addEventListener(n,unlock,{capture:true,passive:true}));
+const soundOk=()=>!!AC&&AC.state==='running';
 function tone(f,d=.09,type='triangle',vol=.12,when=0,to){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const SFX={hit:()=>tone(620,.05,'triangle',.06),bad:()=>tone(150,.14,'sawtooth',.06),word:()=>{tone(660,.08);tone(880,.1,'triangle',.1,.06)},coin:()=>{tone(990,.06,'square',.05);tone(1320,.14,'square',.05,.06)},
@@ -534,10 +539,15 @@ function pre(k){const I=INFO[k],best=MEM.best[k+'.'+MEM.lv+'.'+MEM.diff];show(`<
  ${k==='rennen'?`<div><label>Strecke</label>${seg('len',[[100,'Kurz'],[150,'Mittel'],[240,'Lang']],SET.len)}</div>`:''}
  ${k==='turm'||k==='wurm'?`<div><label>Spielzeit</label>${seg('secs',[[60,'1 Minute'],[120,'2 Minuten'],[180,'3 Minuten']],SET.secs)}</div>`:''}
  <p id="best">${best?'Dein Rekord auf diesem Gerät: <b>'+fmt(best)+'</b>':''}</p>
- <button class="gold big" id="go">${k==='rennen'?'Cup starten':'Spielen'}</button>${k==='rennen'?'<button class="dark" id="gg">Garage und Tuning</button>':''}</div></div></div>`);
+ ${k==='rhythmus'?`<div class="panel"><div class="row"><h3 class="grow">Musik: ${SONGS[MEM.diff].n}</h3><button class="s" id="tt">Ton testen</button><button class="s dark" id="ts">${MEM.snd?'Ton: an':'Ton: aus'}</button></div><p id="tn" role="status" style="margin-top:8px;font-size:16px">${MEM.snd?'':'Der Ton ist ausgeschaltet.'}</p></div>`:''}<button class="gold big" id="go">${k==='rennen'?'Cup starten':'Spielen'}</button>${k==='rennen'?'<button class="dark" id="gg">Garage und Tuning</button>':''}</div></div></div>`);
  $('#bh').onclick=home;$('#lv').onchange=e=>{MEM.lv=+e.target.value;saveMem();pre(k);$('#lv').focus()};
  view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const s=b.parentNode.dataset.seg,v=+b.dataset.v;if(s==='diff'){MEM.diff=v;saveMem()}else SET[s]=v;pre(k)});
+ if(k==='rhythmus'){$('#ts').onclick=()=>{MEM.snd^=1;saveMem();unlock();pre(k)};$('#tt').onclick=()=>{MEM.snd=1;saveMem();$('#ts').textContent='Ton: an';unlock();testSound()}}
  $('#go').onclick=()=>{cup=k==='rennen'?{n:0,p:{},c:0}:null;run(k)};if($('#gg'))$('#gg').onclick=()=>garage(()=>pre(k))}
+
+/* spielt zwei Takte des gewählten Stücks und sagt, woran es liegen kann */
+let tstT=0;function testSound(){const a=ac(),say=s=>{const e=$('#tn');if(e)e.textContent=s};if(!a)return say('Dieser Browser kann keinen Ton erzeugen. Öffne das Spiel in Safari, Chrome, Edge oder Firefox.');if(a.currentTime<tstT)return;say('Ton wird gestartet …');let n=0;
+  const go=()=>{if(a.state!=='running'){if(++n<15)return setTimeout(go,100);return say('Der Browser blockiert den Ton. Öffne die Seite direkt in Safari, Chrome oder Edge statt in einer Vorschau.')}const b=new Band(MEM.diff,0,99);b.bus(a);b.combo=12;const t=a.currentTime+.08;for(let i=0;i<32;i++)b.step(64+i,t+i*b.d);tstT=t+32*b.d;say('Jetzt läuft Musik. Hörst du nichts? '+(IOS?'Prüfe Lautstärke, Stummschalter und verbundene Bluetooth-Geräte.':'Prüfe Lautstärke, Kopfhörer und ob der Browser-Tab stummgeschaltet ist.'))};go()}
 
 /* ---------- Spielablauf ---------- */
 function run(k,L){ac();if(document.activeElement)document.activeElement.blur();
@@ -558,7 +568,7 @@ function loop(now){raf=0;if(!R)return;
     if(R){g2.setTransform(s,0,0,s,0,0);R.g.W=W;R.g.draw(g2,W,480);hud()}}
   if(R)raf=requestAnimationFrame(loop)}
 function hud(){const g=R.g,H=g.hud().map(([a,b])=>`<span>${a}<b>${esc(b)}</b></span>`);if(R.secs&&R.k!=='rhythmus'){const l=Math.max(0,Math.ceil(R.secs-R.t));H.unshift(`<span>Zeit<b>${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}</b></span>`)}
-  if(capsOn&&R.lv<3)H.push('<span style="color:#ff8a9a">Feststelltaste ist an</span>');const s=H.join('');if(s!==lastHud){lastHud=s;$('#st').innerHTML=s}
+  if(R.st==='play'&&MEM.snd&&R.k==='rhythmus'&&R.t>1.5&&!soundOk())H.push('<span style="color:#ff8a9a">Ton blockiert: einmal ins Spiel klicken</span>');if(capsOn&&R.lv<3)H.push('<span style="color:#ff8a9a">Feststelltaste ist an</span>');const s=H.join('');if(s!==lastHud){lastHud=s;$('#st').innerHTML=s}
   const it=$('#itm'),k=g.item||'';if(it.dataset.k!==k){it.dataset.k=k;it.classList.toggle('hide',!k);it.textContent=k?ITEMS[k][0]+' einsetzen (Enter)':''}
   const n=g.next()||'';if(kb._n!==n){kb._n=n;kbMark(n)}
   if(g.line){const q=g.line(),fog=g.me&&g.me.f.nebel>0,key=q.i+'|'+fog+'|'+q.t.slice(q.i,q.i+40);if(lineEl._k!==key){lineEl._k=key;const c=q.t[q.i],r=q.t.slice(q.i+1,q.i+60);lineEl.children[0].textContent=q.t.slice(Math.max(0,q.i-24),q.i);lineEl.children[1].innerHTML=`<span class="cur">${c===' '?'&nbsp;':esc(c)}</span>`+(fog?esc(r.slice(0,2))+`<span class="fog">${esc(r.slice(2))}</span>`:esc(r))}}}
@@ -581,8 +591,8 @@ const kb=$('#kb');{const rows=['^1234567890ß´','qwertzuiopü+','asdfghjklöä#
   kb.innerHTML=rows.map((r,i)=>`<div class="r" style="padding-left:${[0,3.5,5,0][i]}%">${i===3?sh('S1'):''}${[...r].map(c=>`<i data-k="${esc(c)}" class="${c==='f'||c==='j'?'home':''}" style="background:${FCOL[fingerOf(c)]}">${esc(c==='ß'?'ß':c.toUpperCase())}</i>`).join('')}${i===3?sh('S2'):''}</div>`).join('')+`<div class="r" style="justify-content:center"><i data-k=" " style="flex:0 1 46%;background:#e9e4f7"></i></div>`}
 const kbEl=c=>[...kb.querySelectorAll('i')].find(i=>i.dataset.k===c);
 function kbMark(n){kb.querySelectorAll('.on').forEach(i=>i.classList.remove('on'));if(!n)return;const a=kbEl(baseKey(n));if(a)a.classList.add('on');if(needShift(n))kbEl(fingerOf(n)<4?'S2':'S1').classList.add('on')}
-function kbSync(){kb.classList.toggle('hide',!MEM.help);$('#bkb').textContent=MEM.help?'Tastatur ausblenden':'Tastatur zeigen';$('#bsn').textContent=MEM.snd?'Ton aus':'Ton an'}
-$('#bkb').onclick=e=>{MEM.help^=1;saveMem();kbSync();e.currentTarget.blur()};$('#bsn').onclick=e=>{MEM.snd^=1;saveMem();kbSync();e.currentTarget.blur()};
+function kbSync(){kb.classList.toggle('hide',!MEM.help);$('#bkb').textContent=MEM.help?'Tastatur ausblenden':'Tastatur zeigen';$('#bsn').textContent=MEM.snd?'Ton: an':'Ton: aus'}
+$('#bkb').onclick=e=>{MEM.help^=1;saveMem();kbSync();e.currentTarget.blur()};$('#bsn').onclick=e=>{MEM.snd^=1;saveMem();unlock();kbSync();e.currentTarget.blur()};
 
 /* ---------- Ergebnis ---------- */
 function stats(){const min=R.t1?Math.max(5,(performance.now()-R.t1)/1000)/60:1,all=R.hits+R.errs;return {cpm:Math.round(R.hits/min),pct:all?R.errs/all*100:0,bad:Object.entries(R.bad).sort((a,b)=>b[1]-a[1]).slice(0,5)}}
