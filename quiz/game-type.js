@@ -72,7 +72,7 @@ function onTeams(G,teams){if(G.ph!=='q'||!G.hub)return false;G.cur=G.cur||{};con
       if(v[2]>(h.seen[id]||0)){h.seen[id]=v[2];/* Item: trifft den Führenden (führt der Werfer selbst, den Zweiten) */
         const o=order(G).filter(q=>q!==id&&!(G.cur[q]||{v:[]}).v[1]);if(o.length){h.fx.push([++h.fxn,v[3],o[0],teams[id].t]);urgent=true}}}
     if(G.d.g==='wurm'&&h.enc&&v[2]===h.enc.k){h.enc.p.forEach(p=>{const s=p.a===id?'ra':p.b===id?'rb':'';if(s&&!p[s]){p[s]=[v[3]||99999,v[4]||99999];urgent=true}});settle(G)}});
-  if(G.d.g==='tau'){const f=[0,1].map(s=>{const a=Object.keys(teams).filter(id=>h.s[id]===s);return a.length?a.reduce((q,id)=>q+((G.cur[id]||{v:[0]}).v[0]||0),0)/a.length:0});h.pos=Math.max(-1,Math.min(1,(f[0]-f[1])/90));if(Math.abs(h.pos)>=1){Z.saveG();endRound(G);return true}}
+  if(G.d.g==='tau'&&!h.won){const f=[0,1].map(s=>{const a=Object.keys(teams).filter(id=>h.s[id]===s);return a.length?a.reduce((q,id)=>q+((G.cur[id]||{v:[0]}).v[0]||0),0)/a.length:0});h.pos=Math.max(-1,Math.min(1,(f[0]-f[1])/90));if(Math.abs(h.pos)>=1){h.won=Date.now();urgent=true}/* Sieg: alle sehen noch kurz den Jubel, dann endet die Runde (siehe tDraw) */}
   Z.saveG();pushHub(G,urgent);
   const ids=Object.keys(teams);if(ids.length&&G.d.g!=='wurm'&&G.d.g!=='turm'&&G.d.g!=='tau'&&Date.now()-G.t0>8000&&ids.every(id=>(G.cur[id]||{}).done)){endRound(G);return true}
   return false}
@@ -101,7 +101,7 @@ function tDraw(G){if(G.ph!=='q'){G.view='rank';return Z.T.rank(false)}
     const w=app.querySelector('.wrap');if(w)w.style.maxWidth='1700px'}
   post(app.querySelector('#tgT .tg-frame'),beamData(G));
   const tick=()=>{const c=app.querySelector('#clk');if(!c||G!==Z.G()||G.ph!=='q')return Z.clearTick();const left=G.t0+secsOf(G.d)*1000-Date.now();c.textContent=mmss(left);c.classList.toggle('low',left<15000);
-    if(G.d.g==='wurm')encounters(G);if(left<-GRACE)endRound(G)};tick();Z.setTick(tick,500)}
+    if(G.d.g==='wurm')encounters(G);if(G.hub&&G.hub.won&&Date.now()-G.hub.won>4500)return endRound(G);if(left<-GRACE)endRound(G)};tick();Z.setTick(tick,500)}
 
 /* ---------- Schüler ---------- */
 let shown='',wT=null,lastW=0,lastHub='';

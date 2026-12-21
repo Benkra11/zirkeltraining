@@ -164,7 +164,7 @@ Lampen: L aus
 | Tipp-Rennen | Cup aus drei Rennen (10/8/6/5 Punkte). Fehler bremsen, 12 richtige Anschläge in Folge = 1 Münze. Items (Enter): Turbo, Schutzschild, Ölfleck, Nebel, Buchstabensalat. In der Garage (nur im Tipp-Rennen: auf der Startseite, zwischen den Rennen und live nach der Zieleinfahrt) kaufen Münzen Lack, Karosserie, Felgen, Spoiler, Aufkleber, Auspuffflammen und Unterbodenlicht (nur Optik). |
 | Tauziehen | Jeder richtige Anschlag zieht, fehlerfreie Wörter besonders stark. Gegner ist der Computer. |
 | Turmbau | Jedes Wort ist ein Stockwerk. Fehler lassen den Turm wackeln, bei zu vielen stürzen bis zu drei Stockwerke ab. |
-| Buchstabenwurm | Der Wurm kriecht frei umher (Pfeiltasten lenken), Wörter fliegen auf ihn zu und werden durch Tippen gefressen. Bei Begegnungen kann jeder das Wort des anderen klauen und das eigene verteidigen, die Reihenfolge ist frei. Der Schnellere bekommt oder behält die Buchstaben. |
+| Buchstabenwurm | Wörter fliegen auf den Wurm zu. Tippt man eines an, kriecht er in dessen Richtung und frisst es; dazwischen kriecht er frei umher (Pfeiltasten lenken). Bei Begegnungen kann jeder das Wort des anderen klauen und das eigene verteidigen, die Reihenfolge ist frei. Der Schnellere bekommt oder behält die Buchstaben. |
 
 Nach jedem Spiel gibt es Anschläge pro Minute, Fehlerquote und die häufigsten Fehlertasten mit dem zuständigen Finger. Münzen, Tuning und Rekorde liegen nur im Browser des Geräts; mit dem Garagen-Code nehmen Schüler ihre Garage auf ein anderes Gerät mit.
 
