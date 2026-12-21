@@ -160,11 +160,11 @@ Lampen: L aus
 | Spiel | Ablauf |
 |---|---|
 | Tasten-Regen | Fallende Buchstaben tippen, fünf Leben, jede Welle wird schneller. |
-| Finger-Rhythmus | Acht Bahnen für acht Finger, Tasten im Takt treffen, Serien erhöhen den Faktor. |
+| Finger-Rhythmus | Acht Bahnen für acht Finger, Tasten im Takt der Musik treffen. Drei eigene Stücke (Leicht: Sonnentakt, Mittel: Nachtflug, Schwer: Pausenhof-Funk), im Browser erzeugt, ohne fremde Musikrechte. Serien erhöhen den Faktor und machen die Musik voller. |
 | Tipp-Rennen | Cup aus drei Rennen (10/8/6/5 Punkte). Fehler bremsen, 12 richtige Anschläge in Folge = 1 Münze. Items (Enter): Turbo, Schutzschild, Ölfleck, Nebel, Buchstabensalat. In der Garage kaufen Münzen Lack, Karosserie, Felgen, Spoiler, Aufkleber, Auspuffflammen und Unterbodenlicht (nur Optik). |
 | Tauziehen | Jeder richtige Anschlag zieht, fehlerfreie Wörter besonders stark. Gegner ist der Computer. |
 | Turmbau | Jedes Wort ist ein Stockwerk. Fehler lassen den Turm wackeln, bei zu vielen stürzen bis zu drei Stockwerke ab. |
-| Buchstabenwurm | Wörter fressen und wachsen. Bei Begegnungen tippen beide Würmer dieselben Buchstaben: Der Schnellere klaut oder wehrt ab. |
+| Buchstabenwurm | Der Wurm kriecht frei umher (Pfeiltasten lenken), Wörter fliegen auf ihn zu und werden durch Tippen gefressen. Bei Begegnungen kann jeder das Wort des anderen klauen und das eigene verteidigen, die Reihenfolge ist frei. Der Schnellere bekommt oder behält die Buchstaben. |
 
 Nach jedem Spiel gibt es Anschläge pro Minute, Fehlerquote und die häufigsten Fehlertasten mit dem zuständigen Finger. Münzen, Tuning und Rekorde liegen nur im Browser des Geräts; mit dem Garagen-Code nehmen Schüler ihre Garage auf ein anderes Gerät mit.
 
