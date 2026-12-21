@@ -9,11 +9,11 @@
 const {esc,fmt,plural,acts,app,mmss}=Z;
 const TYPE='tipp',ICON='⌨️',GRACE=3500,PUSH=2000;
 const GS={regen:{n:'Tasten-Regen',ic:'🌧️',u:'Punkte',how:'Wer die meisten Punkte sammelt, gewinnt. Wer alle fünf Leben verliert, wartet bis zum Rundenende.'},
- rhythmus:{n:'Finger-Rhythmus',ic:'🎵',u:'Punkte',how:'Alle spielen dieselben Tasten im selben Takt. Eine Runde dauert etwa eine Minute.'},
+ rhythmus:{n:'Finger-Rhythmus',ic:'🎵',u:'Punkte',how:'Alle spielen dieselben Tasten zum selben Musikstück. Eine Runde dauert etwa eine Minute. Die Musik läuft auf den Schülergeräten, Kopfhörer sind sinnvoll. Der Ton lässt sich im Spiel ausschalten.'},
  rennen:{n:'Tipp-Rennen',ic:'🏎️',u:'Cup-Punkte',how:'Ein Cup hat drei Rennen. Items bremsen den Ersten oder helfen dem eigenen Wagen. Münzen und Tuning bleiben auf dem Gerät des Spielers gespeichert und verändern nur die Optik.'},
  tau:{n:'Tauziehen',ic:'🪢',u:'Punkte',how:'Die Teams Rot und Blau werden automatisch eingeteilt. Es zählt die durchschnittliche Zugkraft, damit auch ungleich große Teams fair spielen. Das Siegerteam bekommt 100 Punkte extra.'},
  turm:{n:'Turmbau',ic:'🏗️',u:'Stockwerke',how:'Alle bauen mit denselben Wörtern. Der höchste Turm gewinnt.'},
- wurm:{n:'Buchstabenwurm',ic:'🪱',u:'Glieder',how:'Etwa alle 20 Sekunden begegnen sich je zwei Würmer: Einer klaut, der andere verteidigt. Beide tippen dieselben Buchstaben, die schnellere Zeit gewinnt.'}};
+ wurm:{n:'Buchstabenwurm',ic:'🪱',u:'Glieder',how:'Etwa alle 20 Sekunden begegnen sich je zwei Würmer. Beide können das Wort des anderen klauen und das eigene verteidigen. Wer ein Wort schneller getippt hat, bekommt oder behält die Buchstaben.'}};
 const KEYS=Object.keys(GS);
 const LV=['Grundreihe','Obere Reihe','Untere Reihe','Großschreibung','Ziffern und Zeichen'],DIFF=['Leicht','Mittel','Schwer'];
 const SECS=[60,90,120,180,240,300],LEN={100:'Kurz',150:'Mittel',240:'Lang'};
@@ -59,7 +59,7 @@ function next(G){if(G.ph!=='lobby'&&G.n+1>=G.d.rounds)return Z.finish();
 function hubText(G){const h=G.hub||{},T=Z.teams(),g=G.d.g,o={};if(!hubOn(G)||G.ph!=='q')return '';
   if(g!=='tau'){o.t={};Object.keys(T).slice(0,40).forEach(id=>{const c=(G.cur||{})[id];o.t[id]={n:T[id].t,e:T[id].e,v:c?c.v.slice(0,2):[0,0],w:c?c.w:''}})}
   if(g==='rennen')o.fx=h.fx.slice(-12);
-  if(g==='wurm'){if(h.enc)o.enc=[h.enc.k,h.enc.p.map(x=>[x.a,x.b,x.w])];o.res=h.res}
+  if(g==='wurm'){if(h.enc)o.enc=[h.enc.k,h.enc.p.map(x=>[x.a,x.b,x.wa,x.wb])];o.res=h.res}
   if(g==='tau'){o.s=h.s;o.pos=Math.round(h.pos*1000)/1000;o.tn=[0,1].map(s=>Object.keys(T).filter(id=>h.s[id]===s).length)}
   return JSON.stringify(o)}
 function pushHub(G,now){if(!hubOn(G)||G.ph!=='q')return;clearTimeout(pushT);const w=(now?900:PUSH)-(Date.now()-lastPush);
@@ -71,17 +71,18 @@ function onTeams(G,teams){if(G.ph!=='q'||!G.hub)return false;G.cur=G.cur||{};con
     if(G.d.g==='rennen'){v[0]=Math.min(v[0],G.d.len*10);
       if(v[2]>(h.seen[id]||0)){h.seen[id]=v[2];/* Item: trifft den Führenden (führt der Werfer selbst, den Zweiten) */
         const o=order(G).filter(q=>q!==id&&!(G.cur[q]||{v:[]}).v[1]);if(o.length){h.fx.push([++h.fxn,v[3],o[0],teams[id].t]);urgent=true}}}
-    if(G.d.g==='wurm'&&h.enc&&v[2]===h.enc.k){h.enc.p.forEach(p=>{if(p.a===id&&!p.ma){p.ma=v[3]||99999;urgent=true}if(p.b===id&&!p.mb){p.mb=v[3]||99999;urgent=true}});settle(G)}});
+    if(G.d.g==='wurm'&&h.enc&&v[2]===h.enc.k){h.enc.p.forEach(p=>{const s=p.a===id?'ra':p.b===id?'rb':'';if(s&&!p[s]){p[s]=[v[3]||99999,v[4]||99999];urgent=true}});settle(G)}});
   if(G.d.g==='tau'){const f=[0,1].map(s=>{const a=Object.keys(teams).filter(id=>h.s[id]===s);return a.length?a.reduce((q,id)=>q+((G.cur[id]||{v:[0]}).v[0]||0),0)/a.length:0});h.pos=Math.max(-1,Math.min(1,(f[0]-f[1])/90));if(Math.abs(h.pos)>=1){Z.saveG();endRound(G);return true}}
   Z.saveG();pushHub(G,urgent);
   const ids=Object.keys(teams);if(ids.length&&G.d.g!=='wurm'&&G.d.g!=='turm'&&G.d.g!=='tau'&&Date.now()-G.t0>8000&&ids.every(id=>(G.cur[id]||{}).done)){endRound(G);return true}
   return false}
-/* Begegnung auswerten, sobald beide Zeiten da sind oder die Zeit um ist */
-function settle(G,force){const e=G.hub.enc;if(!e)return;e.p.forEach(p=>{if(p.ok||!(force||(p.ma&&p.mb)))return;p.ok=1;const a=p.ma||99999,b=p.mb||99999,win=a<b;G.hub.res[p.a]=[e.k,win?1:0];G.hub.res[p.b]=[e.k,win?0:1]})}
+/* Begegnung auswerten, sobald beide Meldungen da sind oder die Zeit um ist. Meldung = [Zeit fürs Klauen, Zeit fürs Verteidigen], 99999 = nicht geschafft.
+   res[Spieler] = [Nummer, geklaut?, bestohlen?]; 2 = niemand hat das Wort getippt */
+function settle(G,force){const e=G.hub.enc;if(!e)return;e.p.forEach(p=>{if(p.ok||!(force||(p.ra&&p.rb)))return;p.ok=1;const N=99999,a=p.ra||[N,N],b=p.rb||[N,N],f=(att,def)=>att>=N&&def>=N?2:att<def?1:0,x=f(a[0],b[1]),y=f(b[0],a[1]);G.hub.res[p.a]=[e.k,x,y];G.hub.res[p.b]=[e.k,y,x]})}
 function encounters(G){const h=G.hub,t=Date.now()-G.t0,e=h.enc;if(e&&!e.end&&Date.now()-e.at>24000){settle(G,true);e.end=1;pushHub(G,true)}
   const left=G.d.secs*1000-t;if(t<14000||left<22000||(e&&!e.end&&e.p.some(p=>!p.ok))||(e&&Date.now()-e.at<20000))return;
   const T=Z.teams(),ids=Object.keys(T).filter(id=>G.cur[id]).sort(()=>Math.random()-.5),p=[];
-  for(let i=0;i+1<ids.length;i+=2){let[a,b]=[ids[i],ids[i+1]];const L=id=>G.cur[id].v[0];if(L(a)>L(b)&&Math.random()<.6)[a,b]=[b,a];if(L(b)<8)[a,b]=[b,a];if(L(b)<8)continue;const w=G.cur[b].w;p.push({a,b,w:w&&w.length>2?w.slice(0,9):['falls','fall','bahn','Haus','2026'][G.d.lv]})}
+  for(let i=0;i+1<ids.length;i+=2){const a=ids[i],b=ids[i+1],F=[['falls','jagd'],['taste','quiz'],['wolke','banane'],['Wolke','Haus'],['2026','100%']][G.d.lv],W=id=>{const w=G.cur[id].w;return w&&w.length>2?w.slice(0,9):F[0]},wa=W(a);let wb=W(b);/* verschiedene Anfangsbuchstaben, damit klar ist, welches Wort gemeint ist */if(wa[0].toLowerCase()===wb[0].toLowerCase())wb=F.find(q=>q[0].toLowerCase()!==wa[0].toLowerCase());p.push({a,b,wa,wb})}
   if(!p.length)return;h.enc={k:(e?e.k:0)+1,at:Date.now(),p};Z.saveG();pushHub(G,true)}
 const order=G=>Object.keys(Z.teams()).sort((a,b)=>{const x=(G.cur[a]||{v:[0,0]}).v,y=(G.cur[b]||{v:[0,0]}).v;if(x[1]||y[1])return (x[1]||1e9)-(y[1]||1e9)||y[0]-x[0];return y[0]-x[0]});
 function endRound(G){if(!G||G.ph!=='q')return;Z.clearTick();clearTimeout(pushT);G.cur=G.cur||{};const ids=Object.keys(Z.teams()),g=G.d.g,ord=order(G);
