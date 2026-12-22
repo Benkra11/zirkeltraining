@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',live:true,icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 23';
+const VERSION='Spiele 24';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -191,7 +191,7 @@ acts.group=d=>T.group(d.t);
 T.group=(grp,note)=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='grp:'+grp;const gr=Z.GROUPS[grp];
   const types=Z.ORDER.filter(t=>Z.GAMES[t].group===grp).sort((a,b)=>(Z.GAMES[a].ord||0)-(Z.GAMES[b].ord||0));const COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
   page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${gr.icon} ${esc(gr.label)}</span></div>
-  <h2 style="margin-bottom:14px">${esc(gr.label)}</h2>
+  <h2 style="margin-bottom:14px">${esc(gr.label)}${gr.live?LIVE_TAG:''}</h2>
   <div class="hub">${types.map((t,k)=>{const g=Z.GAMES[t],n=Z.items(t).length;
     return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span><span>${esc(g.label)}${LIVE_TAG}</span><small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
   ${soloList(gr.solo,true,gr.icon)}
@@ -210,10 +210,10 @@ acts.home=()=>T.home();
 T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.items(type);
   const gr=g.group&&Z.GROUPS[g.group];
   page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>'}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
-  <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
-  ${g.solo&&g.solo.length?soloList(g.solo,false,g.icon)+`<h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
+  <h2 style="margin-bottom:14px">${esc(g.label)}${g.solo&&g.solo.length?'':LIVE_TAG}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
+  ${g.solo&&g.solo.length?soloList(g.solo,false,g.icon)+`<h3 style="margin:0 0 8px">Mit Teams${LIVE_TAG}</h3>`:''}
   ${g.catTop?g.catTop(its):''}
-  <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.itemIcon?g.itemIcon(it.d):esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}${LIVE_TAG}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
+  <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.itemIcon?g.itemIcon(it.d):esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
   <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`);g.catInit&&g.catInit()};
