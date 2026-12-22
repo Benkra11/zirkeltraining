@@ -20,6 +20,8 @@ Quizfragen aus der früheren Version werden beim ersten Anmelden übernommen.
 
 ## Rubriken
 
+In den Übersichten steht **(Live-Modus)** hinter jedem Spiel, das mit Runden-Code und Teams live gespielt werden kann. Einzelspiele zum direkten Öffnen stehen unter „Ohne Live-Modus“.
+
 ### 🏆 Quiz
 Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Start wählen Sie die Rubriken aus, die Anzahl der Fragen und ob gemischt wird. So lassen sich alle Fragearten in einer Runde mischen.
 
