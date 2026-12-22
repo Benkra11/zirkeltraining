@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Parabel-Apokalypse</title>
+<meta name="claude:search" content="Pixel-Escape-Game für Mathe Klasse 10 zu Scheitelform und Normalform. Man steuert eine Pixelfigur durch acht Räume einer Schule voller Zombies, löst Parabel-Rätsel, sammelt Buchstaben und mischt das Gegenmittel. Dunkles Retro-Pixel-Design mit Steuerkreuz und Zahlentastatur.">
+<style>
+:root{--acid:#c8ff3e;--or:#ff8a3d;--pk:#ff4f8b;--night:#120f26;--n2:#1e1940;--n3:#362e6b;--ink:#1d2433;--ink2:#566077;--line:#d3d8e6;--ok:#1f8a55;--okb:#e0f5ea;--bad:#c5304a;--badb:#fde8ec;--pap:#faf9f4}
+*{box-sizing:border-box}
+html,body{overscroll-behavior:none}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Calibri,Arial,sans-serif;background:radial-gradient(ellipse at 80% -10%,#4a2a63,#120f26 60%) fixed;color:#fff;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+button{font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.px{font-family:"Courier New",Consolas,monospace;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:10px 14px 24px}
+.back{color:#fff;text-decoration:none;font-weight:700;background:#ffffff22;border-radius:10px;padding:8px 12px;font-size:.9rem;display:inline-block}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.box{background:var(--n2);border:2px solid var(--n3);border-radius:12px;padding:6px 11px;min-height:44px;font-weight:700;display:flex;align-items:center;gap:8px;font-size:.95rem}
+.box.gr1{flex:1}
+.inv,.slots{display:flex;gap:4px}
+.it{width:32px;height:32px;border-radius:8px;background:var(--night);border:2px dashed #5a4fa0;display:grid;place-items:center;font-size:1.05rem;filter:grayscale(1);opacity:.35}
+.it.got{filter:none;opacity:1;border:2px solid var(--acid)}
+.en{width:110px;height:14px;border-radius:7px;background:var(--night);border:2px solid #5a4fa0;overflow:hidden}
+.en i{display:block;height:100%;background:#3ddc84;transition:width .4s}.en.low i{background:var(--or)}.en.crit i{background:#ff4d4d;animation:bl .6s infinite}
+.slot{width:26px;height:32px;border-radius:7px;background:var(--night);border:2px dashed #5a4fa0;display:grid;place-items:center;font-family:"Courier New",monospace;font-size:1.15rem;font-weight:800;color:var(--acid)}
+.slot.got{border:2px solid var(--acid)}
+.main{display:flex;gap:18px;align-items:center;justify-content:center}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;flex:1;max-width:max(320px,calc((100vh - 150px) * 1.6923));box-shadow:0 0 0 3px var(--n3),0 14px 40px #0009}
+canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+.msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#120f26f2;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;width:max-content;max-width:94%;text-align:center;border:2px solid var(--acid);display:none;font-size:.95rem}
+.msg.item{border-color:#ffd54a}.msg.hit{border-color:#ff4d4d}
+.dpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:6px;touch-action:none;flex:none}
+.dpad button{border:0;border-radius:14px;background:var(--n3);color:#fff;font-size:1.5rem;font-weight:800;touch-action:none;box-shadow:0 4px 0 #0008}
+.dpad button.pressed{background:var(--acid);color:#1a2400;transform:translateY(3px);box-shadow:none}
+.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+.help{color:#cdc6ee;font-size:.9rem;margin-top:10px;line-height:1.5}
+@media(max-width:820px){.main{flex-direction:column}.stage{width:100%;flex:none}.en{width:70px}.wrap{padding:8px 10px 20px}.box{padding:4px 9px;font-size:.88rem}}
+@media(max-width:520px){.hud{gap:6px}.box{min-height:38px;padding:3px 7px}.it{width:24px;height:26px;font-size:.85rem}.slot{width:19px;height:26px;font-size:.95rem}.inv,.slots{gap:3px}}
+@keyframes bl{50%{opacity:.3}}
+.ov{position:fixed;inset:0;background:#0d0a1ee6;display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto;z-index:20;-webkit-overflow-scrolling:touch}
+.ov.show{display:flex}.ov.mid{align-items:center}.ov.mid>*{margin:auto}
+.panel{background:var(--pap);color:var(--ink);border-radius:18px;max-width:800px;width:100%;padding:20px;border:3px solid var(--n3);line-height:1.45}
+.panel h2{margin:0;font-size:1.35rem;color:#2a2060}
+.who{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.who canvas{width:64px;height:64px;border-radius:12px;background:var(--n3);flex:none;image-rendering:pixelated}
+.who .t{color:var(--ink2);font-size:.95rem}
+.q{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;margin:14px 0}
+.q.right{border-color:var(--ok);background:var(--okb)}.q.wrong{border-color:var(--bad)}
+.qt{font-weight:650;margin-bottom:10px}
+.qt .nr{display:inline-block;background:#2a2060;color:#fff;border-radius:7px;padding:0 8px;margin-right:6px}
+.q.right .nr{background:var(--ok)}
+.gr{display:block;width:100%;height:auto;margin:6px auto 12px;border-radius:8px;border:1px solid var(--line);font-family:"Segoe UI",system-ui,sans-serif}
+.gr text{user-select:none}
+.fx{font-size:1.15rem;line-height:2.5}
+.fx hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.fld{display:inline-grid;place-items:center;min-width:68px;height:44px;padding:0 10px;border:2px solid #9aa3bb;border-radius:10px;background:#fff;font-weight:700;font-size:1.15rem;color:var(--ink);vertical-align:middle;line-height:1;margin:0 3px;cursor:pointer}
+.fld.act{border-color:var(--or);box-shadow:0 0 0 3px #ff8a3d55}
+.fld.good{border-color:var(--ok);background:var(--okb)}.fld.bad{border-color:var(--bad);background:var(--badb)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 14px;margin:7px 0;cursor:pointer;color:var(--ink);font-size:1.05rem}
+.opt.sel{border-color:#5a3fd0;background:#ece8ff;font-weight:700}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+.optg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.optg .opt{margin:0;padding:8px;text-align:center;font-weight:700}
+.optg .gr{margin:4px auto 0}
+.prow{display:flex;align-items:center;gap:8px 14px;justify-content:space-between;flex-wrap:wrap;padding:10px 6px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}.prow.bad{background:var(--badb);border-radius:8px}.prow.good{background:var(--okb);border-radius:8px}
+.prow .tx{font-weight:650;font-size:1.08rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;min-height:44px;font-size:.95rem;cursor:pointer;font-weight:600;color:var(--ink)}
+.chip.sel{background:#5a3fd0;border-color:#5a3fd0;color:#fff}
+.hint{margin-top:10px;background:#fff4d9;border-radius:10px;padding:10px 12px;font-size:.97rem}
+.exb{margin-top:8px}
+.ex{margin-top:8px;background:#eef1fb;border-radius:10px;padding:10px 12px;font-size:.97rem}
+.ex .s{margin:4px 0 0 0;line-height:1.9}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span:last-child{padding:0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{background:#2a2060;color:#fff;border:0;border-radius:12px;padding:12px 20px;min-height:46px;font-weight:700;cursor:pointer}
+.btn.go{background:#1f8a55}.btn.acid{background:var(--acid);color:#1a2400}.btn.light{background:#e6e3f5;color:#2a2060}.btn.s{padding:8px 14px;min-height:42px;font-size:.95rem}
+.btn:disabled{opacity:.5}
+.foot{position:sticky;bottom:-20px;background:var(--pap);margin:14px -20px -20px;padding:10px 20px 16px;border-top:2px solid var(--line);border-radius:0 0 16px 16px;z-index:3}
+.foot .row{margin-top:0}
+.pad{display:none;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+.pad.on{display:grid}
+.pad button{border:0;border-radius:10px;background:var(--n3);color:#fff;font-size:1.25rem;font-weight:700;min-height:46px;padding:0}
+.pad button.x{background:var(--or);color:#2a1200}
+.fb{font-weight:700;margin-bottom:8px}.fb.bad{color:var(--bad)}.fb.good{color:var(--ok)}
+.c{text-align:center}
+.big{font-family:"Courier New",monospace;font-size:4rem;font-weight:800;color:#5a3fd0;text-align:center;line-height:1.1;margin:8px 0}
+.code{font:inherit;font-size:1.7rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;text-align:center;width:100%;max-width:420px;padding:10px;border:3px solid #9aa3bb;border-radius:12px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.poster{background:#23402f;color:#f3f6ea;border:8px solid #8a6038;border-radius:10px;padding:16px 18px;font-size:1.08rem;line-height:1.9}
+.poster b{color:#ffe27a}.poster h3{margin:0 0 6px;color:#ffb0c8}
+.title{max-width:720px;width:100%;text-align:center}
+.title h1{font-family:"Courier New",Consolas,monospace;font-weight:900;font-size:clamp(2.1rem,8.5vw,4.2rem);line-height:.95;margin:6px 0 10px;color:var(--acid);text-shadow:4px 4px 0 #5a3fd0}
+.title p{font-size:1.05rem;color:#e3def7;line-height:1.5;margin:8px auto;max-width:600px}
+#tcv{width:100%;max-width:520px;image-rendering:pixelated;border-radius:14px}
+.heroes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.heroes button{background:var(--n2);border:3px solid var(--n3);border-radius:14px;padding:8px 10px 6px;color:#fff;font-weight:700;min-width:82px;cursor:pointer}
+.heroes button.on{border-color:var(--acid);background:#33285f}
+.heroes canvas{width:60px;height:75px;image-rendering:pixelated;display:block;margin:0 auto 2px}
+.radio{max-width:700px;width:100%;background:#0b1a10;border:4px solid #3b4a33;border-radius:16px;padding:18px;color:#b9ff8a;font-family:"Courier New",Consolas,monospace;font-weight:700;font-size:1.05rem;line-height:1.55;white-space:pre-wrap;min-height:330px}
+.story li{margin:5px 0}
+.fight{max-width:640px;width:100%;background:var(--n2);border:3px solid #ff4d4d;border-radius:18px;padding:18px;text-align:center}
+.fight h2{margin:0 0 4px;color:#ff9aa8}.fight p{margin:4px 0 10px;color:#e3def7}
+#fcv{width:100%;border-radius:10px;display:block;background:#0d0a1e}
+.fopts{display:grid;gap:8px;margin-top:10px}.fopts button{background:#fff;color:var(--ink);border:0;border-radius:12px;min-height:50px;font-weight:700;font-size:1.12rem;cursor:pointer}
+.fopts button:disabled{opacity:.55}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}.stats div{background:#ece8ff;border-radius:12px;padding:8px 16px;min-width:104px}.stats b{display:block;font-size:1.4rem;color:#2a2060}
+.lnk{background:none;border:0;color:#cdc6ee;text-decoration:underline;padding:12px;cursor:pointer}
+body.live .nolive{display:none!important}body:not(.live) .onlylive{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <a class="back nolive" id="back" href="../" hidden>← Spielesammlung</a>
+    <div class="box">📍 <span id="roomName"></span></div>
+    <div class="box" title="Energie">🍫 <div class="en" id="en"><i id="enbar"></i></div><span id="ent"></span></div>
+    <div class="box"><div class="inv" id="inv"></div></div>
+    <div class="box"><div class="slots" id="slots"></div></div>
+    <div class="box nolive">⏱ <span id="timer">00:00</span></div>
+    <button class="box" id="snd" aria-label="Ton an oder aus">🔊</button>
+  </div>
+  <div class="main">
+    <div class="stage"><canvas id="game" width="352" height="208"></canvas><div class="msg" id="msg" role="status"></div></div>
+    <div class="dpad" id="dpad"><button class="u" data-d="0,-1" aria-label="Hoch">▲</button><button class="l" data-d="-1,0" aria-label="Links">◀</button><button class="r" data-d="1,0" aria-label="Rechts">▶</button><button class="d" data-d="0,1" aria-label="Runter">▼</button></div>
+  </div>
+  <div class="help">Steuerung: Steuerkreuz, Pfeiltasten oder WASD. Lauft zu Personen mit gelbem <b style="color:#ffd54a">!</b> für die Rätsel und gegen Möbel, um sie zu durchsuchen. An der Wand hängen Merkplakate <b style="color:var(--pk)">?</b>.</div>
+</div>
+
+<div class="ov show mid" id="ovTitle"><div class="title">
+  <canvas id="tcv" width="260" height="84"></canvas>
+  <h1>PARABEL-<br>APOKALYPSE</h1>
+  <p>Eure Schule ist abgeriegelt. Draußen schlurfen Zombies, und das Gegenmittel liegt im Chemiesaal hinter sieben Parabel-Schlössern.</p>
+  <div class="heroes" id="heroes"></div>
+  <div class="row" style="justify-content:center"><button class="btn acid" id="btnTitle" style="font-size:1.2rem;padding:14px 34px">Spiel starten</button><button class="btn nolive" id="btnLoad" hidden>Weiterspielen</button></div>
+</div></div>
+
+<div class="ov mid" id="ovLog"><div style="width:100%;max-width:700px"><div class="radio" id="scr"></div>
+  <div class="row" style="justify-content:center"><button class="btn acid" id="btnLog">Weiter</button></div></div></div>
+
+<div class="ov mid" id="ovStory"><div class="panel">
+  <h2>So kommt ihr hier raus</h2>
+  <ul class="story">
+    <li>Acht Räume liegen zwischen euch und dem Gegenmittel. Jede Tür öffnet sich erst, wenn ihr <b>die Rätsel im Raum</b> gelöst habt. Manche Türen brauchen zusätzlich einen <b>Gegenstand</b>. Durchsucht die Möbel!</li>
+    <li>Jeder Raum bringt euch einen <b>Buchstaben</b>. Zusammen ergeben sie das Lösungswort.</li>
+    <li>Die <b>Merkplakate</b> an den Wänden helfen beim Rechnen. Habt ihr eins gelesen, könnt ihr es im Rätsel wieder öffnen.</li>
+    <li>Laufen, Fehler und Zombies kosten <b>Energie</b>. Rechnen kostet nichts, lasst euch also Zeit.</li>
+    <li>Legt Stift, Papier und Taschenrechner bereit.</li>
+  </ul>
+  <div class="row"><button class="btn go" id="btnGo">Los geht's</button></div>
+</div></div>
+
+<div class="ov" id="ovSt"><div class="panel" id="stPanel"></div></div>
+<div class="ov mid" id="ovPo" style="z-index:26"><div class="panel" id="poPanel"></div></div>
+<div class="ov mid" id="ovF" style="z-index:30"><div class="fight">
+  <h2>Keine Energie mehr!</h2>
+  <p id="fTx"></p>
+  <canvas id="fcv" width="600" height="300"></canvas>
+  <div class="fopts" id="fOpts"></div>
+</div></div>
+
+<script>
+{
+"use strict";
+/* ================= MATHE: Schreibweise, Graphen, Aufgaben =================
+   TASKS[Raum] = Liste von Aufgaben, jede Aufgabe hat mehrere Varianten (Zahlen), die pro Team ausgelost werden.
+   t(v) liefert {k:"num"|"mc"|"pick", q, svg?, f?/a?, o?/ok?, lab?/rows?, h (Tipp), s (Rechenweg)} */
+const N=x=>{x=Math.round(x*1e6)/1e6;return (x<0?"−":"")+String(Math.abs(x)).replace(".",",")};
+const Kl=x=>x<0?"("+N(x)+")":N(x);
+const pm=x=>(x<0?"− ":"+ ")+N(Math.abs(x));
+const I=s=>"<i>"+s+"</i>";
+const xS="x<sub>S</sub>",yS="y<sub>S</sub>";
+const bin=xs=>xs===0?"x²":`(x ${xs<0?"+":"−"} ${N(Math.abs(xs))})²`;
+const co=(a,dot)=>a===1?"":a===-1?"−":N(a)+(dot?" · ":"");
+const SR=(a,xs,ys)=>co(a,xs!==0)+bin(xs)+(ys?" "+pm(ys):"");
+const SF=(a,xs,ys)=>"y = "+SR(a,xs,ys||0);
+const AR=(a,b,c)=>co(a)+"x²"+(b?" "+(b<0?"− ":"+ ")+(Math.abs(b)===1?"":N(Math.abs(b)))+"x":"")+(c?" "+pm(c):"");
+const AF=(a,b,c)=>"y = "+AR(a,b,c);
+const P=(n,x,y)=>`${n}(${typeof x==="number"?N(x):x}|${typeof y==="number"?N(y):y})`;
+const W=(a,ys)=>`W = { y | y ${a>0?"≥":"≤"} ${N(ys)} }`;
+const fr=(z,n)=>`<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const val=(a,xs,ys,x)=>Math.round((a*(x-xs)**2+ys)*1e6)/1e6;
+const aus=(a,xs,ys)=>[a,Math.round(-2*a*xs*1e6)/1e6,Math.round((a*xs*xs+ys)*1e6)/1e6];
+const COL=["#d4286a","#1769c2","#128a4c","#c26a00"];
+/* Koordinatensystem mit Parabeln, 1 Einheit = 1 Kästchenpaar */
+let clipNr=0;
+function graph({x0=-5,x1=5,y0=-5,y1=5,cur=[],pts=[],u=26,mini}){
+  const w=(x1-x0)*u,h=(y1-y0)*u,X=x=>(x-x0)*u,Y=y=>(y1-y)*u,id="cl"+(++clipNr);let s="";
+  for(let x=x0;x<=x1;x+=.5)s+=`<path d="M${X(x)} 0V${h}" stroke="#cfd8e6" stroke-width="${x%1?".5":"1"}"/>`;
+  for(let y=y0;y<=y1;y+=.5)s+=`<path d="M0 ${Y(y)}H${w}" stroke="#cfd8e6" stroke-width="${y%1?".5":"1"}"/>`;
+  s+=`<path d="M0 ${Y(0)}H${w-3}M${X(0)} ${h}V3" stroke="#1d2433" stroke-width="1.6"/><path d="M${w} ${Y(0)}l-9 -4v8zM${X(0)} 0l-4 9h8z" fill="#1d2433"/>`;
+  const fs=mini?10:11.5;
+  for(let x=x0+1;x<x1;x++)if(x)s+=`<path d="M${X(x)} ${Y(0)-3}v6" stroke="#1d2433"/><text x="${X(x)}" y="${Y(0)+14}" font-size="${fs}" text-anchor="middle">${N(x)}</text>`;
+  for(let y=y0+1;y<y1;y++)if(y)s+=`<path d="M${X(0)-3} ${Y(y)}h6" stroke="#1d2433"/><text x="${X(0)-6}" y="${Y(y)+4}" font-size="${fs}" text-anchor="end">${N(y)}</text>`;
+  s+=`<text x="${X(0)-3}" y="${Y(0)+13}" font-size="${fs}" text-anchor="end">O</text><text x="${w-8}" y="${Y(0)-8}" font-size="13" font-style="italic" text-anchor="middle">x</text><text x="${X(0)+12}" y="11" font-size="13" font-style="italic" text-anchor="middle">y</text>`;
+  s+=`<g clip-path="url(#${id})">`;
+  cur.forEach((c,i)=>{let d="";for(let x=x0;x<=x1+.001;x+=.05){const y=c.a*(x-c.xs)**2+c.ys;if(y<y0-3||y>y1+3)continue;d+=(d?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1)}
+    s+=`<path d="${d}" fill="none" stroke="${c.c||COL[i]}" stroke-width="2.6" stroke-linejoin="round"/>`});
+  s+="</g>";
+  cur.forEach((c,i)=>{if(!c.l)return;const [lx,ly]=c.lp;s+=`<text x="${X(lx)}" y="${Y(ly)}" font-size="15" font-weight="700" fill="${c.c||COL[i]}" stroke="#fff" stroke-width="4" paint-order="stroke">p<tspan font-size="11" dy="4">${c.l}</tspan></text>`});
+  pts.forEach(p=>{s+=`<path d="M${X(p.x)-4} ${Y(p.y)-4}l8 8m0 -8l-8 8" stroke="#1d2433" stroke-width="2"/><text x="${X(p.x)+7}" y="${Y(p.y)-6}" font-size="14" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${p.n}</text>`});
+  return `<svg class="gr${mini?" mini":""}" viewBox="0 0 ${w} ${h}" style="max-width:${w*(mini?1:1.25)}px"><defs><clipPath id="${id}"><rect width="${w}" height="${h}"/></clipPath></defs><rect width="${w}" height="${h}" fill="#fff"/>${s}</svg>`}
+/* Beschriftung einer Ursprungsparabel: Punkt am Rand */
+const lp=(a,side)=>{const y=a>0?4.2:-4.4,x=Math.sqrt(Math.abs(y/a));return [side*x+(side>0?.25:-.95),y]};
+
+const AUF="liegt auf p",NEIN="liegt nicht auf p";
+const probe=(a,xs,ys,x,y)=>{const r=val(a,xs,ys,x),d=N(a)+" · ("+N(x)+" "+(xs<0?"+ ":"− ")+N(Math.abs(xs))+")²"+(ys?" "+pm(ys):"");return `x = ${N(x)} einsetzen: y = ${d} = ${N(r)} ${r===y?"✓ liegt auf p":"≠ "+N(y)+" → liegt nicht auf p"}`};
+
+const TASKS=[
+/* ---------- Raum 1: y = ax² ---------- */
+[
+ {n:4,t:v=>{const as=[[3,-.5,.25,-2],[-4,.2,1.5,-.75],[.4,-3,-.1,5],[-.25,2.5,-1.5,.5]][v],lab=["↑ gestreckt","↑ gestaucht","↓ gestreckt","↓ gestaucht"],c=a=>(a>0?0:2)+(Math.abs(a)>1?0:1);
+  return {k:"pick",q:"Welche Eigenschaften hat die Parabel? (↑ nach oben geöffnet, ↓ nach unten geöffnet)",lab,rows:as.map(a=>[SF(a,0,0),c(a)]),
+   h:"Das Vorzeichen von a sagt: a &gt; 0 nach oben, a &lt; 0 nach unten geöffnet. Der Betrag sagt: |a| &gt; 1 gestreckt, |a| &lt; 1 gestaucht.",
+   s:as.map(a=>`${SF(a,0,0)}: a = ${N(a)} ${a>0?"&gt; 0 → nach oben":"&lt; 0 → nach unten"} geöffnet; |a| = ${N(Math.abs(a))} ${Math.abs(a)>1?"&gt; 1 → gestreckt":"&lt; 1 → gestaucht"}`)}}},
+ {n:4,t:v=>{const as=[[2,.5,-1],[3,-.5,-2],[1,.25,-3],[.5,-.25,-1]][v],sd=[[1,-1,1],[1,1,-1],[1,-1,1],[1,-1,1]][v];
+  return {k:"num",q:"Lest für jede Parabel den Öffnungsfaktor a ab. Alle haben die Form y = ax².",svg:graph({cur:as.map((a,i)=>({a,xs:0,ys:0,l:i+1,lp:lp(a,sd[i])}))}),
+   f:as.map((_,i)=>`p<sub>${i+1}</sub>: a = {${i}}`).join("&emsp;"),a:as,
+   h:"Geht vom Scheitelpunkt aus 1 nach rechts. Wie viel geht es dann nach oben oder unten? Genau das ist a. Bei flachen Parabeln: 2 nach rechts, dann den Höhenunterschied durch 4 teilen.",
+   s:as.map((a,i)=>`p<sub>${i+1}</sub>: Der Punkt ${P("",2,4*a)} liegt auf der Parabel, also a = ${N(4*a)} : 2² = ${N(a)}`)}}},
+ {n:4,t:v=>{const [a,x,b,z]=[[-2,3,.5,-4],[3,-2,-.25,6],[-.5,-6,4,1.5],[1.5,4,-3,-3]][v];
+  return {k:"num",q:`Berechnet die fehlende y-Koordinate.`,f:`p<sub>1</sub>: ${SF(a,0,0)}&emsp;P(${N(x)}|{0})<br>p<sub>2</sub>: ${SF(b,0,0)}&emsp;R(${N(z)}|{1})`,a:[a*x*x,b*z*z],
+   h:"Setzt die x-Koordinate in die Gleichung ein. Erst quadrieren, dann mit a multiplizieren. Eine negative Zahl kommt in Klammern: (−2)² = 4.",
+   s:[`y = ${N(a)} · ${Kl(x)}² = ${N(a)} · ${N(x*x)} = ${N(a*x*x)}`,`y = ${N(b)} · ${Kl(z)}² = ${N(b)} · ${N(z*z)} = ${N(b*z*z)}`]}}}
+],
+/* ---------- Raum 2: a berechnen bei y = ax² ---------- */
+[
+ {n:4,t:v=>{const p=[[[2,6],[-3,-4.5]],[[-2,-12],[4,8]],[[3,-6.75],[-5,10]],[[-4,-4],[2,10]]][v];const a=p.map(([x,y])=>y/x/x);
+  return {k:"num",q:"Die Parabeln haben die Form y = ax². Berechnet jeweils a.",f:p.map(([x,y],i)=>`${P("P<sub>"+(i+1)+"</sub>",x,y)} ∈ p<sub>${i+1}</sub>: a = {${i}}`).join("<br>"),a,
+   h:"Setzt x und y des Punktes in y = ax² ein und löse nach a auf: a = y : x².",
+   s:p.map(([x,y],i)=>`${N(y)} = a · ${Kl(x)}² ⇔ ${N(y)} = ${N(x*x)}a ⇔ a = ${N(a[i])}`)}}},
+ {n:4,t:v=>{const [a,ps]=[[-2,[[3,-18],[-2,8],[.5,-.5]]],[.5,[[-4,8],[3,4],[-1,-.5]]],[3,[[-2,-12],[4,48],[.5,.75]]],[-.25,[[6,-9],[-2,-1],[4,4]]]][v];
+  return {k:"pick",q:`Liegt der Punkt auf der Parabel p: ${SF(a,0,0)}?`,lab:[AUF,NEIN],rows:ps.map(([x,y],i)=>[P("ABC"[i],x,y),a*x*x===y?0:1]),
+   h:"Setzt die x-Koordinate ein und rechnet y aus. Kommt genau die y-Koordinate des Punktes heraus, liegt er auf p.",
+   s:ps.map(([x,y],i)=>`${"ABC"[i]}: y = ${N(a)} · ${Kl(x)}² = ${N(a*x*x)} ${a*x*x===y?"✓ liegt auf p":"≠ "+N(y)+" → liegt nicht auf p"}`)}}},
+ {n:4,t:v=>{const [b,h,d]=[[8,4,2],[6,4.5,2],[4,6,1],[10,5,3]][v],r=b/2,a=-h/r/r;const u=22,W0=250,cx=125,ty=24,sc=Math.min(200/b,110/h);
+  let pth="";for(let x=-r;x<=r+.001;x+=r/30)pth+=(pth?"L":"M")+(cx+x*sc).toFixed(1)+" "+(ty-a*x*x*sc).toFixed(1);const by=ty+h*sc;
+  const svg=`<svg class="gr" viewBox="0 0 ${W0} ${by+34}" style="max-width:420px"><rect width="${W0}" height="${by+34}" fill="#e9e4f5"/><path d="${pth}Z" fill="#2a2546"/><path d="${pth}" fill="none" stroke="#d4286a" stroke-width="3"/><path d="M10 ${ty}H242M${cx} ${by+8}V8" stroke="#1d2433" stroke-width="1.4"/><path d="M246 ${ty}l-8 -4v8zM${cx} 4l-4 8h8z" fill="#1d2433"/><text x="238" y="${ty-7}" font-size="12" font-style="italic">x</text><text x="${cx+8}" y="14" font-size="12" font-style="italic">y</text><text x="${cx-5}" y="${ty-6}" font-size="11" text-anchor="end">O</text><path d="M${cx-r*sc} ${by+14}H${cx+r*sc}m-6 -4l6 4l-6 4M${cx-r*sc+6} ${by+10}l-6 4l6 4" fill="none" stroke="#1d2433" stroke-width="1.4"/><text x="${cx}" y="${by+29}" font-size="12" text-anchor="middle">${N(b)} m</text><text x="${cx+7}" y="${ty+h*sc/2+10}" font-size="12" fill="#fff">${N(h)} m</text></svg>`;
+  return {k:"num",q:`Fluchttunnel! Der Bogen hat die Form y = ax². Er ist am Boden ${N(b)} m breit und in der Mitte ${N(h)} m hoch (1 LE ≙ 1 m).`,svg,
+   f:`Öffnungsfaktor: a = {0}<br>Höhe des Tunnels ${N(d)} m neben der Mitte: {1} m`,a:[a,Math.round((h+a*d*d)*100)/100],
+   h:`Der Ursprung liegt ganz oben im Bogen. Der rechte Fußpunkt ist dann ${P("P","halbe Breite","−Höhe")}. Für die Höhe: Wie weit ist die Decke dort nach unten gerutscht? Zieht das von ${N(h)} m ab.`,
+   s:[`${P("P",r,-h)} einsetzen: ${N(-h)} = a · ${N(r)}² ⇔ a = ${N(a)}`,`x = ${N(d)}: y = ${N(a)} · ${N(d)}² = ${N(a*d*d)}`,`Höhe: ${N(h)} m − ${N(-a*d*d)} m = ${N(h+a*d*d)} m`]}}}
+],
+/* ---------- Raum 3: y = a(x − xS)² ---------- */
+[
+ {n:4,t:v=>{const [[a,x],[b,z]]=[[[2,3],[-.5,-4]],[[-1,5],[3,-2]],[[.25,-6],[-2,1.5]],[[-3,2],[.5,-7]]][v];
+  return {k:"num",q:"Gebt den Scheitelpunkt S und die Symmetrieachse an.",f:`p<sub>1</sub>: ${SF(a,x,0)}<br>S<sub>1</sub>({0}|{1})&emsp;Symmetrieachse: x = {2}<hr>p<sub>2</sub>: ${SF(b,z,0)}<br>S<sub>2</sub>({3}|{4})&emsp;Symmetrieachse: x = {5}`,a:[x,0,x,z,0,z],
+   h:`Vorzeichen-Falle! In der Formel steht (x − ${xS})². Bei (x + 3)² = (x − (−3))² ist ${xS} = −3.`,
+   s:[[a,x],[b,z]].map(([q,w],i)=>`${bin(w)}${w<0?" = (x − "+Kl(w)+")²":""} → ${xS} = ${N(w)}, also ${P("S<sub>"+(i+1)+"</sub>",w,0)} und x = ${N(w)}`)}}},
+ {n:4,t:v=>{const [a,x,ok,al]=[[-.5,2,2,[[.5,2],[-.5,-2],[-.5,2],[-2,2]]],[2,-3,0,[[2,-3],[2,3],[.5,-3],[-2,-3]]],[-1,-2,3,[[1,-2],[-1,2],[-.25,-2],[-1,-2]]],[.5,3,1,[[.5,-3],[.5,3],[2,3],[-.5,3]]]][v];
+  return {k:"mc",q:`Welcher Graph gehört zu p: ${SF(a,x,0)}?`,gr:1,o:al.map(([b,z])=>graph({x0:-5,x1:5,y0:-4,y1:4,u:20,mini:1,cur:[{a:b,xs:z,ys:0}]})),ok,
+   h:"Prüft der Reihe nach: Wo liegt der Scheitelpunkt? Nach oben oder unten geöffnet? 1 nach rechts vom Scheitelpunkt: Wie weit geht es hoch oder runter?",
+   s:[`Scheitelpunkt ${P("S",x,0)}`,`a = ${N(a)}: nach ${a>0?"oben":"unten"} geöffnet, von S aus 1 nach rechts und ${N(Math.abs(a))} nach ${a>0?"oben":"unten"}`,`→ Graph ${"ABCD"[ok]}`]}}},
+ {n:4,t:v=>{const [xs,x,y]=[[3,5,-2],[-2,1,18],[4,2,-12],[-5,-1,8]][v],a=y/(x-xs)**2;
+  return {k:"num",q:`Eine Parabel p hat den Scheitelpunkt ${P("S",xs,0)} und verläuft durch ${P("P",x,y)}. Berechnet a.`,f:"a = {0}",a:[a],
+   h:`Setzt zuerst S in y = a · (x − ${xS})² ein, danach x und y von P. Dann bleibt nur a übrig.`,
+   s:[`y = a · ${bin(xs)}`,`P einsetzen: ${N(y)} = a · (${N(x)} ${xs<0?"+":"−"} ${N(Math.abs(xs))})² = a · ${Kl(x-xs)}² = ${N((x-xs)**2)}a`,`a = ${N(a)}`]}}}
+],
+/* ---------- Raum 4: y = a(x − xS)² + yS ---------- */
+[
+ {n:4,t:v=>{const [a,x,y]=[[-2,1,3],[.5,-2,-3],[2,3,-4],[-.5,-1,2]][v];
+  return {k:"num",q:"Lest den Scheitelpunkt und den Öffnungsfaktor aus dem Graphen ab.",svg:graph({cur:[{a,xs:x,ys:y}]}),f:"S({0}|{1})&emsp;a = {2}",a:[x,y,a],
+   h:"Scheitelpunkt = höchster oder tiefster Punkt. Geht von dort 1 nach rechts (oder 2 nach rechts und teilt durch 4), dann seht ihr a.",
+   s:[`Der ${a>0?"tiefste":"höchste"} Punkt ist ${P("S",x,y)}`,`Von S aus 2 nach rechts: ${N(Math.abs(4*a))} nach ${a>0?"oben":"unten"} → a = ${N(4*a)} : 4 = ${N(a)}`]}}},
+ {n:4,t:v=>{const c=[[[2,1,-3],[-.5,-3,4],[-1,4,-3]],[[-3,2,5],[.25,-5,2],[1,2,-5]],[[4,-1,2],[-2,2,-1],[-.5,-1,2]],[[-1,-6,1],[3,1,-6],[.5,6,1]]][v];
+  const lb=[];c.forEach(([a,,y])=>lb.push(W(a,y)));const x=c[0];lb.push(W(-x[0],x[2]));const u=[...new Set(lb)];const L=u.slice().sort();
+  return {k:"pick",q:"Welche Wertemenge gehört zu welcher Parabel?",lab:L,rows:c.map(([a,p,y])=>[SF(a,p,y),L.indexOf(W(a,y))]),
+   h:`${yS} ist der kleinste oder größte y-Wert. Nach oben geöffnet: y ≥ ${yS}. Nach unten geöffnet: y ≤ ${yS}.`,
+   s:c.map(([a,p,y])=>`${SF(a,p,y)}: ${P("S",p,y)}, nach ${a>0?"oben":"unten"} geöffnet → ${W(a,y)}`)}}},
+ {n:4,t:v=>{const [a,x,y,ok]=[[-2,-3,5,1],[.5,4,-1,3],[-.25,2,-6,0],[3,-1,-2,2]][v];const al=[[a,-x,y],[-a,x,y],[a,y,x]];al.splice(ok,0,[a,x,y]);
+  return {k:"mc",q:`Eine Parabel hat den Öffnungsfaktor a = ${N(a)} und den Scheitelpunkt ${P("S",x,y)}. Welche Gleichung passt?`,o:al.map(z=>SF(...z)),ok,
+   h:`${xS} wird in der Klammer abgezogen, ${yS} wird am Ende addiert. Minus und minus ergibt plus.`,
+   s:[`y = a · (x − ${xS})² + ${yS}`,`y = ${N(a)} · (x − ${Kl(x)})² + ${Kl(y)}`,SF(a,x,y)]}}},
+ {n:4,t:v=>{const [a,x,y]=[[-.5,4,9],[-.25,6,11],[-1,3,10],[-.5,2,4]][v];
+  return {k:"num",q:`Ihr werft eine Stinkbombe über die Zombies. Flugbahn: ${SF(a,x,y)}. Dabei ist x die Entfernung vom Abwurf und y die Höhe (in m).`,
+   f:`Größte Höhe: {0} m, und zwar {1} m vom Abwurf entfernt<br>Abwurfhöhe (x = 0): {2} m`,a:[y,x,val(a,x,y,0)],
+   h:"Der höchste Punkt einer nach unten geöffneten Parabel ist der Scheitelpunkt. Für die Abwurfhöhe setzt ihr x = 0 ein.",
+   s:[`${P("S",x,y)} → größte Höhe ${N(y)} m bei x = ${N(x)}`,`x = 0: y = ${N(a)} · (0 − ${N(x)})² + ${N(y)} = ${N(a)} · ${N(x*x)} + ${N(y)} = ${N(val(a,x,y,0))}`]}}}
+],
+/* ---------- Raum 5: Punkte und Parabel ---------- */
+[
+ {n:4,t:v=>{const [a,x,y,ps]=[[2,1,-3,[[2,-1],[-1,4],[3,5]]],[-.5,-2,6,[[2,-1],[0,4],[-6,-2]]],[-3,4,2,[[3,-1],[5,-1],[2,10]]],[.5,-3,-4,[[-1,-2],[1,4],[-5,0]]]][v];
+  return {k:"pick",q:`Liegt der Punkt auf p: ${SF(a,x,y)}?`,lab:[AUF,NEIN],rows:ps.map(([q,w],i)=>[P("QRT"[i],q,w),val(a,x,y,q)===w?0:1]),
+   h:"x-Koordinate einsetzen. Reihenfolge: Klammer, quadrieren, mal a, dann der Rest. Stimmt das Ergebnis mit der y-Koordinate überein?",
+   s:ps.map(([q,w],i)=>"QRT"[i]+": "+probe(a,x,y,q,w))}}},
+ {n:4,t:v=>{const [a,x,y,p]=[[-2,3,5,5],[.5,-1,-4,5],[3,-2,-7,-4],[-.25,4,3,-2]][v];
+  return {k:"num",q:`Der Punkt P liegt auf p: ${SF(a,x,y)}. Berechnet die fehlende Koordinate.`,f:`P(${N(p)}|{0})`,a:[val(a,x,y,p)],
+   h:"Die x-Koordinate ist bekannt. Setzt sie ein und rechnet y aus.",
+   s:[`y = ${N(a)} · (${N(p)} ${x<0?"+":"−"} ${N(Math.abs(x))})² ${pm(y)}`,`y = ${N(a)} · ${N((p-x)**2)} ${pm(y)} = ${N(val(a,x,y,p))}`]}}},
+ {n:4,t:v=>{const [a,x,y,w]=[[.5,1,2,4],[2,-1,-4,4],[-1,3,8,4],[-.5,-2,12,4]][v],q=(w-y)/a,r=Math.sqrt(q);
+  return {k:"num",q:`Diesmal fehlt die x-Koordinate: P(x|${N(w)}) liegt auf p: ${SF(a,x,y)}. Es gibt zwei solche Punkte.`,f:`kleinerer Wert: x<sub>1</sub> = {0}<br>größerer Wert: x<sub>2</sub> = {1}`,a:[x-r,x+r],
+   h:`Setzt y = ${N(w)} ein. Bringt dann alles weg, bis nur noch die Klammer im Quadrat dasteht, und zieht die Wurzel. Denkt an + und −!`,
+   s:[`${N(w)} = ${SR(a,x,y)}`,`${N(w-y)} = ${co(a,1)}${bin(x)}`+(a===1?"":` ⇔ ${N(q)} = ${bin(x)}`),`x ${x<0?"+":"−"} ${N(Math.abs(x))} = ${N(-r)} oder x ${x<0?"+":"−"} ${N(Math.abs(x))} = ${N(r)}`,`x<sub>1</sub> = ${N(x-r)}, x<sub>2</sub> = ${N(x+r)}`]}}},
+ {n:4,t:v=>{const [x,y,p,q]=[[2,-3,4,5],[-1,6,3,-2],[3,4,1,-8],[-4,-5,-1,-.5]][v],a=(q-y)/(p-x)**2;
+  return {k:"num",q:`p hat den Scheitelpunkt ${P("S",x,y)} und verläuft durch ${P("P",p,q)}. Berechnet a.`,f:"a = {0}",a:[a],
+   h:`Setzt S und P in y = a · (x − ${xS})² + ${yS} ein. Bringt zuerst ${yS} auf die andere Seite, dann teilt.`,
+   s:[`y = a · ${bin(x)} ${pm(y)}`,`${N(q)} = a · (${N(p)} ${x<0?"+":"−"} ${N(Math.abs(x))})² ${pm(y)}`,`${N(q-y)} = ${N((p-x)**2)}a ⇔ a = ${N(a)}`]}}}
+],
+/* ---------- Raum 6: Scheitelform → Normalform ---------- */
+[
+ {n:4,t:v=>{const [x,y]=[[3,2],[-4,-6],[5,-20],[-2,7]][v],[,b,c]=aus(1,x,y);
+  return {k:"num",q:`Wandelt in die Normalform y = x² + bx + c um: ${SF(1,x,y)}`,f:"b = {0}&emsp;c = {1}",a:[b,c],
+   h:"Löst die binomische Formel auf: (x − d)² = x² − 2dx + d² und (x + d)² = x² + 2dx + d². Fasst dann die Zahlen zusammen.",
+   s:[`y = x² ${pm(b)}x + ${N(x*x)} ${pm(y)}`,AF(1,b,c),`b = ${N(b)}, c = ${N(c)}`]}}},
+ {n:4,t:v=>{const [a,x,y]=[[2,-1,-5],[-3,2,7],[.5,-4,-1],[-2,-3,10]][v],[,b,c]=aus(a,x,y);
+  return {k:"num",q:`Jetzt mit Öffnungsfaktor. Wandelt in die Normalform y = ax² + bx + c um: ${SF(a,x,y)}`,f:"a = {0}&emsp;b = {1}&emsp;c = {2}",a:[a,b,c],
+   h:"Erst die binomische Formel, dann jeden Summanden in der Klammer mit a multiplizieren, zum Schluss zusammenfassen. a bleibt gleich.",
+   s:[`y = ${N(a)} · (x² ${pm(-2*x)}x + ${N(x*x)}) ${pm(y)}`,`y = ${co(a)}x² ${pm(b)}x ${pm(a*x*x)} ${pm(y)}`,AF(a,b,c)]}}},
+ {n:3,t:v=>{const [a,x,y,e]=[[-2,3,4,1],[3,-2,-5,2],[.5,4,3,0]][v],[,b,c]=aus(a,x,y);
+  const L=[`y = ${N(a)} · (x² ${pm(-2*x)}x + ${N(x*x)}) ${pm(y)}`,`y = ${co(a)}x² ${pm(b)}x ${pm(a*x*x)} ${pm(y)}`,AF(a,b,c)];let bad,why;
+  if(e===0){bad=[`y = ${N(a)} · (x² + ${N(x*x)}) ${pm(y)}`,`y = ${co(a)}x² ${pm(a*x*x)} ${pm(y)}`,`y = ${co(a)}x² ${pm(a*x*x+y)}`];why=`Zeile 1: Das gemischte Glied fehlt. Richtig: ${L[0]}`}
+  if(e===1){bad=[L[0],`y = ${co(a)}x² ${pm(b)}x ${pm(x*x)} ${pm(y)}`,`y = ${co(a)}x² ${pm(b)}x ${pm(x*x+y)}`];why=`Zeile 2: Die ${N(x*x)} wurde nicht mit ${N(a)} multipliziert. Richtig: ${L[1]}`}
+  if(e===2){bad=[L[0],L[1],`y = ${co(a)}x² ${pm(b)}x ${pm(a*x*x-y)}`];why=`Zeile 3: Falsch zusammengefasst. Richtig: ${L[2]}`}
+  return {k:"mc",q:`Ein Zombie hat ${SF(a,x,y)} umgewandelt. In welcher Zeile passiert der <b>erste</b> Fehler?`,o:bad.map((z,i)=>`Zeile ${i+1}: ${z}`),ok:e,
+   h:"Rechnet selbst Zeile für Zeile mit: Ist die binomische Formel vollständig? Wurde jeder Summand mit a multipliziert? Stimmt die letzte Summe?",s:[why,`Richtiges Ergebnis: ${AF(a,b,c)}`]}}}
+],
+/* ---------- Raum 7: Normalform → Scheitelform ---------- */
+[
+ {n:4,t:v=>{const [x,y]=[[3,-4],[-5,2],[4,1],[-2,-9]][v],[a,b,c]=aus(1,x,y);
+  return {k:"num",q:`Berechnet den Scheitelpunkt von p: ${AF(a,b,c)}`,f:"S({0}|{1})",a:[x,y],
+   h:`${xS} = −${fr("b","2a")} und ${yS} = c − ${fr("b²","4a")}. Achtung bei negativem b: Minus und minus ergibt plus.`,
+   s:[`a = 1, b = ${N(b)}, c = ${N(c)}`,`${xS} = −${fr(N(b),"2 · 1")} = ${N(x)}`,`${yS} = ${N(c)} − ${fr(Kl(b)+"²","4 · 1")} = ${N(c)} − ${N(b*b/4)} = ${N(y)}`]}}},
+ {n:4,t:v=>{const [x,y,a]=[[2,5,-3],[-3,7,-.5],[-1,-8,2],[4,-6,.5]][v],[,b,c]=aus(a,x,y);
+  return {k:"num",q:`Wandelt in die Scheitelform y = a · (x − ${xS})² + ${yS} um: ${AF(a,b,c)}`,f:`a = {0}&emsp;${xS} = {1}&emsp;${yS} = {2}`,a:[a,x,y],
+   h:`a bleibt gleich. ${xS} = −${fr("b","2a")} und ${yS} = c − ${fr("b²","4a")}. Setzt negative Zahlen in Klammern.`,
+   s:[`a = ${N(a)}, b = ${N(b)}, c = ${N(c)}`,`${xS} = −${fr(N(b),"2 · "+Kl(a))} = ${N(x)}`,`${yS} = ${N(c)} − ${fr(Kl(b)+"²","4 · "+Kl(a))} = ${N(c)} − ${Kl(b*b/4/a)} = ${N(y)}`,SF(a,x,y)]}}},
+ {n:3,t:v=>{const c=[[[1,2,3],[-1,-2,3],[2,-2,-3]],[[1,-3,-1],[-2,3,1],[-1,3,-1]],[[.5,4,-2],[1,-4,2],[-1,4,2]]][v],d=[[1,-2,3],[1,3,-1],[.5,-4,-2]][v];
+  const lab=c.concat([d]).map(z=>SF(...z)).sort();
+  return {k:"pick",q:"Welche Scheitelform gehört zu welcher Normalform?",lab,rows:[c[1],c[2],c[0]].map(z=>[AF(...aus(...z)),lab.indexOf(SF(...z))]),
+   h:`Vergleicht zuerst a. Berechnet dann ${xS} = −${fr("b","2a")}. Oder rechnet zur Probe die Scheitelform wieder in die Normalform um.`,
+   s:[c[1],c[2],c[0]].map(z=>{const [a,b]=aus(...z);return `${AF(...aus(...z))}: ${xS} = −${fr(N(b),"2 · "+Kl(a))} = ${N(z[1])}, ${yS} = ${N(z[2])} → ${SF(...z)}`})}}}
+],
+/* ---------- Raum 8: alles gemischt ---------- */
+[
+ {n:4,t:v=>{const [a,b,c,ps]=[[2,-4,1,[[2,1],[-1,7],[3,5]]],[-1,3,5,[[-2,-5],[4,1],[1,9]]],[.5,2,-3,[[2,3],[-4,-3],[-2,-9]]],[-2,-3,4,[[-3,-5],[1,1],[-1,5]]]][v],f=x=>a*x*x+b*x+c;
+  return {k:"pick",q:`Liegt der Punkt auf p: ${AF(a,b,c)}?`,lab:[AUF,NEIN],rows:ps.map(([x,y],i)=>[P("QRT"[i],x,y),f(x)===y?0:1]),
+   h:"Setzt x an beiden Stellen ein. Negative Zahlen in Klammern, erst quadrieren.",
+   s:ps.map(([x,y],i)=>`${"QRT"[i]}: y = ${co(a,1)}${Kl(x)}² ${b<0?"−":"+"} ${Math.abs(b)===1?"":N(Math.abs(b))+" · "}${Kl(x)} ${pm(c)} = ${N(f(x))} ${f(x)===y?"✓ liegt auf p":"≠ "+N(y)+" → liegt nicht auf p"}`)}}},
+ {n:4,t:v=>{const [b,c,x,y]=[[-4,1,2,-3],[3,-5,-2,-3],[6,2,-4,10],[-2,7,4,-9]][v],a=(y-b*x-c)/x/x;
+  return {k:"num",q:`Die Parabel p: y = ax² ${pm(b)}x ${pm(c)} verläuft durch ${P("P",x,y)}. Berechnet a.`,f:"a = {0}",a:[a],
+   h:"Setzt x und y von P ein. Rechnet alles ohne a zusammen, bringt es auf die andere Seite und teilt durch die Zahl vor a.",
+   s:[`${N(y)} = a · ${Kl(x)}² ${pm(b).slice(0,2)}${N(Math.abs(b))} · ${Kl(x)} ${pm(c)}`,`${N(y)} = ${N(x*x)}a ${pm(b*x)} ${pm(c)}`,`${N(y-b*x-c)} = ${N(x*x)}a ⇔ a = ${N(a)}`]}}},
+ {n:4,t:v=>{const [x,y,p,q]=[[2,-6,4,2],[-3,8,-1,6],[1,9,4,0],[-2,-7,0,-1]][v],a=(q-y)/(p-x)**2,[,b,c]=aus(a,x,y);
+  return {k:"num",q:`Der Virus-Code! p hat den Scheitelpunkt ${P("S",x,y)} und verläuft durch ${P("P",p,q)}. Bestimmt die Normalform y = ax² + bx + c.`,f:"a = {0}&emsp;b = {1}&emsp;c = {2}",a:[a,b,c],
+   h:"Zwei Schritte: 1. S und P in die Scheitelform einsetzen und a berechnen. 2. Die Scheitelform in die Normalform umwandeln.",
+   s:[`${N(q)} = a · (${N(p)} ${x<0?"+":"−"} ${N(Math.abs(x))})² ${pm(y)} ⇔ ${N(q-y)} = ${N((p-x)**2)}a ⇔ a = ${N(a)}`,SF(a,x,y),`y = ${N(a)} · (x² ${pm(-2*x)}x + ${N(x*x)}) ${pm(y)}`,AF(a,b,c)]}}}
+],
+/* ---------- Kühlschrank: Anwendung ---------- */
+[
+ {n:4,t:v=>{const [a,x,y]=[[-2,6,80],[-3,5,90],[-1,8,70],[-4,4,72]][v],[,b,c]=aus(a,x,y);
+  return {k:"num",q:`Die Virus-Kurve: ${AF(a,b,c)} gibt an, wie viele Zombies (y) es x Stunden nach dem Ausbruch in der Schule gibt. Wann sind es am meisten, und wie viele sind es dann?`,f:"nach {0} Stunden&emsp;{1} Zombies",a:[x,y],
+   h:"Gesucht ist der höchste Punkt der Parabel, also der Scheitelpunkt.",
+   s:[`${xS} = −${fr(N(b),"2 · "+Kl(a))} = ${N(x)}`,`${yS} = ${N(c)} − ${fr(Kl(b)+"²","4 · "+Kl(a))} = ${N(c)} − ${Kl(b*b/4/a)} = ${N(y)}`,`Nach ${N(x)} Stunden sind es ${N(y)} Zombies.`]}}},
+ {n:1,t:()=>({k:"word",q:"Ordnet eure acht Buchstaben zum Lösungswort. Tipp: Davon habt ihr heute wirklich genug gesehen.",a:"PARABELN",h:"Mehrzahl! Das Wort beginnt mit P und endet mit N.",s:["PARABELN"]})}
+]];
+/* ================= SPIEL ================= */
+const $=id=>document.getElementById(id);
+const LIVE=/[?&]live\b/.test(location.search)&&parent!==window;if(LIVE)document.body.classList.add("live");
+if(/github\.io$/.test(location.hostname)||location.hostname==="localhost")$("back").hidden=false;
+
+/* ---------- Räume ---------- */
+const RW=15,RH=10,CW=4,W0=CW*(RW+1)+1,H0=2*(RH+1)+1,T=16;
+const PO=(t,h)=>`<div class="poster"><h3>${t}</h3>${h}</div>`;
+const ROOMS=[
+{n:"Klassenzimmer 10b",who:"Notfall-Terminal",role:"Lehrerpult",spr:"term",li:"B",fl:["#6f7fa6","#6878a0"],po:3,
+ say:"NOTFALLPROTOKOLL AKTIV. Alle Türen sind mit Parabel-Schlössern gesichert, denn Zombies können kein Mathe. Beweist, dass ihr noch Menschen seid.",
+ map:["LL....n.....SSS","...............",".TT..TT..TT....","...............",".TT..TT..TT...P","...............",".TT..TT..TT....","...............","..............C","KK....@.....PPC"],
+ poster:PO("Die Parabel y = ax²","Scheitelpunkt <b>S(0|0)</b>, a heißt <b>Öffnungsfaktor</b><br>a &gt; 0: nach oben geöffnet<br>a &lt; 0: nach unten geöffnet<br>|a| = 1: Normalparabel<br>|a| &gt; 1: gestreckt<br>|a| &lt; 1: gestaucht")},
+{n:"Turnhalle",who:"Frau Schwung",role:"Sportlehrerin, noch menschlich",spr:"schwung",li:"N",fl:["#c98f52","#c08749"],po:5,
+ say:"„Endlich normale Leute! Ich halte die Zombies mit Medizinbällen auf Abstand. Aber für jeden Wurf brauche ich den richtigen Öffnungsfaktor. Helft mir rechnen!“",
+ map:["MMM.....n....BB","MMM..........BB","...............","....QQ....QQ...","...............","...............","...............","....QQ....QQ...","K............MM","KK..BBBB.....MM"],
+ poster:PO("a berechnen","Die Parabel y = ax² verläuft durch P(x|y).<br><b>1.</b> x und y in die Gleichung einsetzen<br><b>2.</b> nach a auflösen<br>Beispiel: P(2|−8): −8 = a · 2² ⇔ −8 = 4a ⇔ <b>a = −2</b><br><br><b>Liegt P auf p?</b> x einsetzen und y vergleichen.")},
+{n:"Pausenhalle",who:"Herr Riegel",role:"Hausmeister mit 63 Schlüsseln",spr:"riegel",li:"A",fl:["#8d86a8","#857ea0"],po:9,
+ say:"„Keiner meiner 63 Schlüssel passt! Jemand hat alle Schlösser entlang der x-Achse verschoben. Wo sitzen jetzt die Scheitelpunkte?“",
+ map:["VV....n....PP..","...............","..XXXXXXX......","..XXXXXXX...T..","............T..","...............","...TT...TT.....","...TT...TT...K.",".............KK","PP....LLLL...LL"],
+ poster:PO("Auf der x-Achse verschoben","y = a · (x − x<sub>S</sub>)²<br>Scheitelpunkt <b>S(x<sub>S</sub>|0)</b><br>Symmetrieachse: <b>x = x<sub>S</sub></b><br>Beispiel: y = 2 · (x + 1)² = 2 · (x − (−1))²<br>→ S(−1|0) und x = −1")},
+{n:"Mensa",who:"Köchin Rosa",role:"hinter der Essensausgabe",spr:"rosa",li:"R",fl:["#d9dde4","#cdd2db"],po:7,
+ say:"„Pssst! Drei Zombies am Salatbuffet. Ich habe Stinkbomben aus altem Käse gebaut. Sagt mir, wie sie fliegen, dann lenken wir die Bande ab.“",
+ map:["GGHHHH...n...VV","...............","UUUUUU.........","...............","..TTT...TTT....","...............","..TTT...TTT....","...............","K............QQ","KK...........QQ"],
+ poster:PO("Die Scheitelform","y = a · (x − x<sub>S</sub>)² + y<sub>S</sub><br>Scheitelpunkt <b>S(x<sub>S</sub>|y<sub>S</sub>)</b><br>Symmetrieachse: x = x<sub>S</sub><br>a &gt; 0: W = { y | y ≥ y<sub>S</sub> }<br>a &lt; 0: W = { y | y ≤ y<sub>S</sub> }")},
+{n:"Bibliothek",who:"Frau Leise",role:"Bibliothekarin",spr:"leise",li:"L",fl:["#7a5b46","#725440"],po:9,
+ say:"„Schhh! Zombies hassen Stille. Im Archiv sind Punkte aus den Parabeln gefallen. Welche gehören dazu, und welche Koordinaten fehlen? Flüstert mir die Lösung.“",
+ map:["SSSSS......SSSS","...............",".SS.SS...SS.SS.",".SS.SS...SS.SS.","...............","...........n...",".SS.SS...SS.SS.",".SS.SS...SS.SS.","...............","C..TT....TT...P"],
+ poster:PO("Punkte und Parabeln","<b>y fehlt:</b> x einsetzen, y ausrechnen<br><b>x fehlt:</b> y einsetzen, nach der Klammer auflösen, Wurzel ziehen. Es gibt oft <b>zwei</b> Lösungen!<br>Beispiel: 9 = (x − 2)²<br>x − 2 = −3 oder x − 2 = 3<br>x = −1 oder x = 5<br><b>a fehlt:</b> S und P einsetzen, nach a auflösen")},
+{n:"Musiksaal",who:"Herr Moll",role:"Musiklehrer, summt nervös",spr:"moll",li:"P",fl:["#7d4f66","#74485e"],po:7,
+ say:"„Die Zombies tanzen, solange ich spiele! Aber meine Noten stehen in der falschen Form. Schreibt sie in die Normalform um, schnell!“",
+ map:["LL..n.....NN...","..........NN...","...............","..DD..DD..DD...","...............","...............","..DD..DD..DD...","...............","K.............P","KKK...XXXX...LL"],
+ poster:PO("Scheitelform → Normalform","Normalform (allgemeine Form): <b>y = ax² + bx + c</b><br><b>1.</b> binomische Formel auflösen<br><b>2.</b> ausmultiplizieren<br><b>3.</b> zusammenfassen<br>y = 2 · (x − 1)² + 3<br>&nbsp;&nbsp;= 2 · (x² − 2x + 1) + 3<br>&nbsp;&nbsp;= 2x² − 4x + 2 + 3<br>&nbsp;&nbsp;= 2x² − 4x + 5")},
+{n:"Heizungskeller",who:"KESSEL-3",role:"Heizungsroboter, Baujahr 1986",spr:"robot",li:"E",fl:["#4b4f5e","#454957"],po:6,dark:1,
+ say:"PIEP. DRUCK ZU HOCH. VENTILE STEHEN IN NORMALFORM. BENÖTIGE SCHEITELPUNKT ZUM ABLASSEN. SONST: BUMM. PIEP.",
+ map:["OOOO....n...OOO","O............OO","...QQ...OO.....","...QQ...OO....K","..............K","...............",".OO...KK...QQ..",".OO...KK...QQ..","...............","KK...OOOO....QQ"],
+ poster:PO("Normalform → Scheitelform",`Aus y = ax² + bx + c wird S(x<sub>S</sub>|y<sub>S</sub>) mit<br><b>x<sub>S</sub> = −${fr("b","2a")}</b> &emsp; <b>y<sub>S</sub> = c − ${fr("b²","4a")}</b><br>a bleibt gleich.<br>Beispiel: y = x² − 4x + 7<br>x<sub>S</sub> = −${fr("−4","2 · 1")} = 2 &emsp; y<sub>S</sub> = 7 − ${fr("(−4)²","4 · 1")} = 3<br>→ y = (x − 2)² + 3`)},
+{n:"Chemiesaal",who:"Dr. Ampulla",role:"Chemielehrerin und letzte Hoffnung",spr:"ampulla",li:"A",fl:["#7fa39a","#769a91"],po:8,
+ say:"„Ihr habt es wirklich geschafft! Das Gegenmittel steht im Kühlschrank, aber ich habe den Code vergessen. Knackt erst die drei Virus-Formeln, dann den Kühlschrank.“",
+ map:["EEE...n....SSSS","...............",".IIII...IIII...",".IIII...IIII...","z..............","...............",".IIII...IIII...",".IIII...IIII...","...............","SSS..EEE....KKK"],
+ poster:PO("Alles auf einen Blick","<b>Scheitelform:</b> y = a · (x − x<sub>S</sub>)² + y<sub>S</sub><br><b>Normalform:</b> y = ax² + bx + c<br><b>→ Normalform:</b> binomische Formel, ausmultiplizieren<br>"+`<b>→ Scheitelform:</b> x<sub>S</sub> = −${fr("b","2a")}, y<sub>S</sub> = c − ${fr("b²","4a")}<br><b>S und P gegeben:</b> in die Scheitelform einsetzen, a berechnen`)}
+];
+const org=k=>k<4?[k*(RW+1)+1,1]:[(7-k)*(RW+1)+1,RH+2];// linke obere Ecke im Weltgitter
+const GRID=Array.from({length:H0},()=>Array(W0).fill("#"));
+ROOMS.forEach((r,k)=>{const [ox,oy]=org(k);r.map.forEach((l,y)=>[...l].forEach((c,x)=>GRID[oy+y][ox+x]=c==="@"?".":c))});
+/* Türen 0–6 zwischen Raum k und k+1 */
+const DOOR=[0,1,2].map(k=>[org(k)[0]+RW,org(k)[1]+5]).concat([[org(3)[0]+7,org(3)[1]+RH]],[4,5,6].map(k=>[org(k)[0]-1,org(k)[1]+5]));
+DOOR.forEach(([x,y],k)=>GRID[y][x]=String(k));
+const at=(x,y)=>(GRID[y]||[])[x]||"#";
+const roomAt=(x,y)=>{const c=Math.min(3,Math.floor((x-1)/(RW+1)));return y<=RH?c:7-c};
+const ITEMS=[["🔑","Zentralschlüssel"],["🔧","Rohrzange"],["🔦","Taschenlampe"],["😷","Schutzmaske"]];
+const NEED={0:0,2:1,5:2,6:3};// Tür → Gegenstand
+const LOOT=[[0,14,8,"i0","Im Lehrerpult-Rechner steckt noch der Zentralschlüssel!"],[1,0,8,"en","Eine Sporttasche mit Müsliriegeln."],[2,13,7,"i1","Zwischen dem Werkzeug liegt eine schwere Rohrzange. Die Tür zur Mensa klemmt nämlich."],[2,0,0,"en","Der Automat spuckt einen Schokoriegel aus."],[3,13,0,"en","Kakao! Noch warm. Fragt nicht, warum."],[3,0,0,"en","Ein vergessener Obstsalat, erstaunlich frisch."],[4,0,9,"en","Neben dem Rechner liegt Traubenzucker."],[5,13,9,"i2","Im Schrank liegt eine Taschenlampe. Im Keller ist nämlich das Licht aus."],[5,0,8,"en","Im Trompetenkoffer: eine ganze Tafel Schokolade."],[6,14,3,"i3","In der Kiste liegen Schutzmasken. Ohne die lässt euch niemand in den Chemiesaal."],[6,0,9,"en","Hausmeister-Vorrat: Wurstsemmel, eingeschweißt."],[7,12,9,"en","Laborkekse. Hoffentlich nur Kekse."]];
+const FLAV={T:["Unter dem Tisch klebt Kaugummi. Viel Kaugummi.","Jemand hat „Mathe ist toll“ in den Tisch geritzt. Verdächtig.","Ein Hausaufgabenheft. Leer.","Nur Krümel."],S:["Lauter Bücher. Keins über Zombies.","„Parabeln für Untote“. Leider nur der Einband.","Staub. Hatschi!","Ein Atlas von 1974."],L:["Der Spind ist voller Turnbeutel. Besser schnell wieder zu.","Verschlossen.","Eine einzelne Socke winkt euch zu. Ihr habt euch das eingebildet."],K:["Leere Pfandflaschen.","Alte Elternbriefe.","Eine Kiste voller Kreide."],P:["Die Pflanze ist aus Plastik.","Hier wohnt eine Spinne. Hallo."],C:["Der Rechner installiert Updates. 3 %."],M:["Die Matten riechen nach 30 Jahren Sportunterricht."],B:["Unter der Bank liegt ein Trikot mit der Nummer 10."],Q:["Schwer und leer.","Klopft hohl."],X:["Die Bühne knarzt.","Hier probt sonst die Theatergruppe."],V:["Ausverkauft."],G:["Vier Kilo Käse. Das erklärt den Geruch."],H:["Der Herd ist noch warm."],U:["Nur noch Rosenkohl übrig. Den mögen nicht mal Zombies."],N:["Pling! Die Zombies horchen kurz auf."],D:["Ein Notenständer. Das Stück heißt „Marsch der Untoten“."],O:["Heiß! Finger weg.","Es gluckert."],E:["Der Abzug brummt."],I:["Reagenzgläser. Nicht trinken!","Ein Versuch blubbert vor sich hin."]};
+/* zusammenhängende gleiche Möbel = ein Objekt */
+const OBJ=[],OID={};
+for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const c=at(x,y);if(!/[A-Z]/.test(c)||OID[x+","+y]!=null)continue;
+  const o={c,t:[]},q=[[x,y]];OID[x+","+y]=OBJ.length;while(q.length){const [a,b]=q.pop();o.t.push([a,b]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([i,j])=>{const k=(a+i)+","+(b+j);if(at(a+i,b+j)===c&&OID[k]==null){OID[k]=OBJ.length;q.push([a+i,b+j])}})}
+  o.tx=FLAV[c][OBJ.length%FLAV[c].length];OBJ.push(o)}
+LOOT.forEach(([r,x,y,w,tx])=>{const [ox,oy]=org(r),o=OBJ[OID[(ox+x)+","+(oy+y)]];o.w=w;o.tx=tx});
+const POSTER=ROOMS.map((r,k)=>[org(k)[0]+r.po,org(k)[1]-1]);
+
+/* ---------- Spielstand ---------- */
+const NR=8,DONE=9;
+const mk=()=>({px:org(0)[0]+6,py:org(0)[1]+9,room:0,hero:0,solved:Array(9).fill(false),open:{},items:{},found:[],seenP:{},vis:{0:1},en:100,errs:0,err:Array(9).fill(0),
+  va:TASKS.map(r=>r.map(t=>Math.floor(Math.random()*t.n))),ans:{},ok:{},miss:{},el:0,done:false});
+let S=mk();
+const R={busy:true,start:0,dir:"d",walk:0,mv:null,safe:0,flash:0,lock:0,cure:0,fight:false,started:false};
+const elapsed=()=>R.start&&!S.done?Date.now()-R.start:S.el;
+const steps=()=>S.solved.filter(Boolean).length;
+const LSK="parabelapokalypse.v1";
+const store=v=>{if(LIVE)return;try{v?localStorage.setItem(LSK,JSON.stringify(v)):localStorage.removeItem(LSK)}catch(e){}};
+const stored=()=>{try{return JSON.parse(localStorage.getItem(LSK))}catch(e){return null}};
+function report(){if(!R.started)return;S.el=elapsed();store(S.done?null:S);
+  if(LIVE)try{parent.postMessage({parz:1,st:steps(),room:S.solved[7]&&S.room===7?8:S.room,err:S.err.slice(),state:JSON.parse(JSON.stringify(S))},location.origin)}catch(e){}}
+let repT=null;const soon=()=>{clearTimeout(repT);repT=setTimeout(report,1200)};
+const okState=s=>s&&Array.isArray(s.va)&&s.va.length===TASKS.length&&s.va.every((r,i)=>r.length===TASKS[i].length)&&Array.isArray(s.solved);
+function restore(s){if(!okState(s))return false;S=Object.assign(mk(),s);R.mv=null;R.busy=false;R.started=true;R.start=Date.now()-(+S.el||0);R.safe=Date.now()+3000;
+  ["ovTitle","ovLog","ovStory"].forEach(i=>$(i).classList.remove("show"));clearTimeout(typeT);hud();if(S.done)finale();return true}
+if(LIVE)addEventListener("message",e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&e.data.parzInit)restore(e.data.restore)});
+setInterval(()=>{if(R.started&&!S.done)report()},15000);
+
+/* ---------- Ton ---------- */
+let actx=null,mute=false;
+const tone=(f,d,t=0,ty="square",g=.05)=>{if(mute)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain(),a=actx.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,a);v.gain.setValueAtTime(g,a);v.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(v);v.connect(actx.destination);o.start(a);o.stop(a+d)}catch(e){}};
+const SFX={ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,i*.09)),no:()=>{tone(180,.2);tone(130,.3,.12)},item:()=>{tone(880,.1);tone(1320,.2,.09)},door:()=>{tone(220,.12);tone(330,.18,.1)},hit:()=>tone(90,.35,0,"sawtooth",.08),part:()=>tone(700,.14)};
+$("snd").onclick=()=>{mute=!mute;$("snd").textContent=mute?"🔇":"🔊"};
+
+/* ---------- Grafik ---------- */
+const cv=$("game"),cx=cv.getContext("2d");cx.imageSmoothingEnabled=false;const VW=352,VH=208;
+const F=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
+const HEROES=[{n:"Alex",sk:"#f1c59b",ha:"#5a3320",sh:"#ff8a3d",pa:"#2b4a8f",st:"kurz"},{n:"Mika",sk:"#c98e63",ha:"#1c1420",sh:"#2ec4b6",pa:"#3b3550",st:"lang"},{n:"Sam",sk:"#8a5a3c",ha:"#14101a",sh:"#c8ff3e",pa:"#40465c",st:"locken"},{n:"Robin",sk:"#f7d9bd",ha:"#d9a13b",sh:"#ff4f8b",pa:"#2a2d44",st:"kappe"}];
+const NPC={schwung:{sk:"#d9a27a",ha:"#7a2f1c",sh:"#e23d4f",pa:"#22283c",st:"zopf"},riegel:{sk:"#f1c59b",ha:"#9a9aa6",sh:"#3f6fa8",pa:"#34507a",st:"kappe"},rosa:{sk:"#e8b48a",ha:"#ffffff",sh:"#ffffff",pa:"#d5d9e2",st:"haube"},leise:{sk:"#f7d9bd",ha:"#b9b4c6",sh:"#6b4fa0",pa:"#3a2f55",st:"dutt",br:1},moll:{sk:"#c98e63",ha:"#241a2a",sh:"#1f1b2e",pa:"#1f1b2e",st:"locken",fl:1},ampulla:{sk:"#8a5a3c",ha:"#1c1420",sh:"#f4f6fa",pa:"#e6eaf2",st:"dutt",br:1},
+ z0:{sk:"#93c265",ha:"#4b5a33",sh:"#5a6fa0",pa:"#3f4658",st:"kurz",z:1},z1:{sk:"#a4d07a",ha:"#8b8b92",sh:"#8a5a3a",pa:"#4b3a30",st:"lang",z:1},z2:{sk:"#86b45c",ha:"#2f3a22",sh:"#b04a5e",pa:"#33384a",st:"zopf",z:1}};
+/* Figur 16×20, dir d/u/l/r, f = Laufphase 0..1 */
+function man(c,x,y,p,dir,f,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);if(dir==="l"){c.translate(16,0);c.scale(-1,1);dir="r"}
+  const leg=f<0?0:Math.round(Math.sin(f*Math.PI*2)*2),bob=f<0?0:Math.abs(leg)>1?-1:0,k="#1a1526",dk="rgba(0,0,0,.22)";
+  F(c,3,18,10,2,"rgba(0,0,0,.3)");
+  if(dir==="r"){F(c,5+leg,15,3,4,p.pa);F(c,8-leg,15,3,4,p.pa);F(c,5+leg,18,4,1,k);F(c,8-leg,18,4,1,k)}
+  else{F(c,5,15,3,4-Math.max(0,leg),p.pa);F(c,8,15,3,4+Math.min(0,leg),p.pa);F(c,5,18-Math.max(0,leg),3,1,k);F(c,8,18+Math.min(0,leg),3,1,k)}
+  c.translate(0,bob);
+  F(c,4,9,8,7,p.sh);F(c,4,14,8,2,dk);
+  if(p.z){// Zombie: Arme nach vorne, zerrissenes Hemd
+    if(dir==="r"){F(c,9,9,6,2,p.sh);F(c,14,9,2,2,p.sk);F(c,8,11,6,2,p.sh);F(c,13,11,2,2,p.sk)}else if(dir==="d"){F(c,2,9,2,5,p.sh);F(c,12,9,2,5,p.sh);F(c,2,13,3,2,p.sk);F(c,11,13,3,2,p.sk)}else{F(c,3,8,2,3,p.sh);F(c,11,8,2,3,p.sh)}
+    F(c,6,12,2,1,p.sk);F(c,9,14,2,1,p.sk)}
+  else if(dir==="r"){F(c,7-leg,9,2,5,dk);F(c,7-leg,13,2,2,p.sk)}
+  else{F(c,2,9,2,4+Math.sign(leg),p.sh);F(c,12,9,2,4-Math.sign(leg),p.sh);F(c,2,13+Math.sign(leg),2,2,p.sk);F(c,12,13-Math.sign(leg),2,2,p.sk)}
+  if(p.fl&&dir==="d"){F(c,6,9,4,1,"#ff4f8b");F(c,7,10,2,2,"#fff")}
+  F(c,4,2,8,7,p.sk);
+  if(dir==="d"){F(c,5,5,2,2,p.z?"#fff":k);F(c,9,5,2,2,p.z?"#fff":k);if(p.z){F(c,6,6,1,1,"#d00");F(c,9,6,1,1,"#d00");F(c,6,8,4,1,"#5a1a24")}else F(c,7,8,2,1,"#a4543f");if(p.br){F(c,4,5,3,1,k);F(c,9,5,3,1,k);F(c,7,5,2,1,k)}}
+  if(dir==="r"){F(c,10,5,1,2,p.z?"#d00":k);F(c,12,6,1,1,p.sk);if(p.br)F(c,9,5,3,1,k)}
+  const h=p.ha;
+  if(p.st==="haube"){F(c,4,-1,8,3,h);F(c,3,0,10,2,h);F(c,4,2,8,1,"#cfd6e2")}
+  else if(p.st==="kappe"){F(c,4,0,8,3,p.sh);F(c,3,1,10,2,p.sh);if(dir==="d")F(c,4,3,8,1,k);if(dir==="r")F(c,10,3,4,1,k);if(dir==="u")F(c,4,3,8,4,h);else F(c,4,3,1,3,h)}
+  else{F(c,4,0,8,2,h);F(c,3,1,10,2,h);if(dir==="u")F(c,3,2,10,6,h);if(dir==="d"){F(c,3,3,1,3,h);F(c,12,3,1,3,h)}if(dir==="r")F(c,3,2,4,5,h);
+    if(p.st==="lang"){if(dir==="r")F(c,3,6,3,5,h);else{F(c,2,3,2,8,h);F(c,12,3,2,8,h);if(dir==="u")F(c,3,7,10,4,h)}}
+    if(p.st==="locken"){F(c,2,1,2,3,h);F(c,12,1,2,3,h);F(c,5,-1,2,1,h);F(c,9,-1,2,1,h)}
+    if(p.st==="zopf"){if(dir==="r")F(c,1,3,2,6,h);else F(c,12,4,2,5,h)}
+    if(p.st==="dutt"){F(c,6,-2,4,2,h)}}
+  c.restore()}
+function term(c,x,y,t,k=1){c.save();c.translate(x,y);c.scale(k,k);F(c,1,0,14,11,"#2c3145");F(c,2,1,12,9,"#0c2418");F(c,4,3,(t/140)%8|0,1,"#c8ff3e");F(c,4,5,6,1,"#4cd07a");F(c,4,7,4,1,"#4cd07a");F(c,6,11,4,2,"#2c3145");F(c,2,13,12,5,"#7a5238");F(c,2,13,12,1,"#96694a");c.restore()}
+function robot(c,x,y,t,k=1){c.save();c.translate(x,y);c.scale(k,k);F(c,3,18,10,2,"rgba(0,0,0,.3)");F(c,3,8,10,9,"#c9743a");F(c,3,8,10,2,"#e08d50");F(c,5,11,6,4,"#2c3145");F(c,6,12,4*(.5+.5*Math.sin(t/300))|0,2,"#c8ff3e");F(c,4,1,8,6,"#9aa3b8");F(c,5,3,2,2,t%1400<120?"#9aa3b8":"#ff4d4d");F(c,9,3,2,2,t%1400<120?"#9aa3b8":"#ff4d4d");F(c,7,-2,2,3,"#9aa3b8");F(c,7,-3,2,1,t%600<300?"#c8ff3e":"#566");F(c,1,9,2,6,"#9aa3b8");F(c,13,9,2,6,"#9aa3b8");F(c,4,17,3,2,"#444b60");F(c,9,17,3,2,"#444b60");c.restore()}
+const person=(c,n,x,y,t,k)=>n==="term"?term(c,x,y,t,k):n==="robot"?robot(c,x,y,t,k):man(c,x,y,NPC[n],"d",-1,k);
+const same=(x,y,c)=>at(x,y)===c;
+function floor(c,x,y,X,Y){const k=roomAt(x,y),f=ROOMS[k].fl;F(c,X,Y,T,T,(x+y)%2?f[0]:f[1]);
+  if(k===1){F(c,X,Y+7,T,1,"rgba(0,0,0,.1)");F(c,X,Y+15,T,1,"rgba(0,0,0,.14)");const [ox,oy]=org(1);if(x-ox===7)F(c,X+7,Y,2,T,"#ffffff66");if(y-oy===5&&(x-ox===6||x-ox===8))F(c,X+(x-ox===6?6:8),Y+7,3,2,"#ffffff66")}
+  else if(k===4||k===5){F(c,X,Y+5,T,1,"rgba(0,0,0,.12)");F(c,X,Y+11,T,1,"rgba(0,0,0,.12)");F(c,X+(y%2?4:11),Y+5,1,6,"rgba(0,0,0,.12)")}
+  else{F(c,X,Y,T,1,"rgba(255,255,255,.07)");F(c,X,Y,1,T,"rgba(255,255,255,.07)");F(c,X,Y+15,T,1,"rgba(0,0,0,.1)")}
+  const h=(x*31+y*17)%47;if(h===3)F(c,X+4,Y+6,6,3,"rgba(140,200,70,.55)"),F(c,X+6,Y+9,2,2,"rgba(140,200,70,.55)");if(h===11){F(c,X+3,Y+5,6,7,"#eceff6");F(c,X+4,Y+7,4,1,"#9aa3b8");F(c,X+4,Y+9,3,1,"#9aa3b8")}}
+function tile(c,x,y,X,Y,t){const ch=at(x,y),l=same(x-1,y,ch),r=same(x+1,y,ch),u=same(x,y-1,ch),d=same(x,y+1,ch);
+  const block=(top,front,ed)=>{F(c,X+(l?0:1),Y+(u?0:2),T-(l?0:1)-(r?0:1),T-(u?0:2),top);if(!d){F(c,X+(l?0:1),Y+10,T-(l?0:1)-(r?0:1),6,front)}if(!u)F(c,X+(l?0:1),Y+2,T-(l?0:1)-(r?0:1),1,ed)};
+  if(ch==="#"){const below=at(x,y+1)!=="#"&&y+1<H0;if(below){F(c,X,Y,T,T,"#5b4f86");F(c,X,Y,T,3,"#3a315f");F(c,X,Y+13,T,3,"#463b6e");F(c,X+(x%2?3:11),Y+3,1,10,"#52467b")}else{F(c,X,Y,T,T,"#3a315f");F(c,X+1,Y+1,T-2,T-2,"#41376a")}return}
+  if(/\d/.test(ch)){const k=+ch,v=k===3;floor(c,x,y,X,Y);
+    if(S.open[k]){if(v){F(c,X,Y,2,T,"#8a93ab");F(c,X+14,Y,2,T,"#8a93ab")}else{F(c,X,Y,T,2,"#8a93ab");F(c,X,Y+14,T,2,"#8a93ab")}return}
+    F(c,X,Y,T,T,"#aab2c8");F(c,X+1,Y+1,14,14,"#7d86a0");F(c,X+3,Y+3,10,10,"#2c3145");c.strokeStyle=doorOk(k)?"#c8ff3e":(t%900<450?"#ff4d6d":"#7a2438");c.lineWidth=1;c.beginPath();for(let i=-4;i<=4;i++)c.lineTo(X+8+i,Y+11.5-(i*i)*.45);c.stroke();return}
+  floor(c,x,y,X,Y);
+  switch(ch){
+   case "T":block("#c99a62","#8c6237","#dfb780");if(!l&&!u){F(c,X+4,Y+4,6,4,"#f3f5fa");F(c,X+5,Y+5,4,1,"#9aa3b8")}break;
+   case "S":block("#5b3d29","#4a3020","#7a5438");for(let i=0;i<5;i++)F(c,X+1+i*3,Y+(u?1:4),2,d?11:9,["#e0556e","#4f8fe0","#f0b03c","#55c28a","#a884e0"][(x*3+y+i)%5]);F(c,X,Y+(d?15:14),T,1,"#2e1d12");break;
+   case "L":F(c,X+1,Y,14,15,"#6c8fb8");F(c,X+1,Y,14,1,"#93b2d6");F(c,X+15,Y,1,15,"#3d5575");F(c,X+4,Y+3,7,1,"#3d5575");F(c,X+4,Y+5,7,1,"#3d5575");F(c,X+11,Y+8,2,2,"#ffd54a");break;
+   case "K":F(c,X+1,Y+2,14,13,"#b98146");F(c,X+1,Y+2,14,3,"#d59d60");F(c,X+7,Y+2,2,13,"#8a5b2c");F(c,X+1,Y+14,14,1,"#6d4520");break;
+   case "P":F(c,X+5,Y+10,6,5,"#c4633a");F(c,X+4,Y+9,8,2,"#dd7a4e");F(c,X+3,Y+2,10,7,"#2f8f57");F(c,X+5,Y,6,4,"#4cb878");F(c,X+2,Y+5,3,3,"#4cb878");F(c,X+11,Y+4,3,3,"#4cb878");break;
+   case "C":F(c,X+1,Y+8,14,7,"#8c6237");F(c,X+1,Y+8,14,1,"#c99a62");F(c,X+3,Y+1,10,7,"#2c3145");F(c,X+4,Y+2,8,5,t%1600<800?"#4f8fe0":"#3f7fd0");break;
+   case "M":block("#3f73c4","#2b5293","#6a98de");if(!l)F(c,X+2,Y+6,1,5,"#ffffff55");break;
+   case "B":block("#d5a25e","#77502a","#eec184");F(c,X,Y+7,T,1,"#a87a40");break;
+   case "Q":block("#a7683a","#7b4824","#c78550");F(c,X,Y+7,T,1,"#5e3518");break;
+   case "X":block("#7c4632","#532c1e","#a0654c");F(c,X+7,Y+(u?0:3),1,d?T:7,"#64372608");break;
+   case "V":F(c,X+1,Y,14,15,"#d4336a");F(c,X+3,Y+2,8,8,"#221c3c");for(let i=0;i<6;i++)F(c,X+4+i%3*2,Y+3+(i/3|0)*4,1,2,["#ffd54a","#4cd07a","#4f8fe0"][i%3]);F(c,X+12,Y+4,2,3,"#ffd9e6");F(c,X+4,Y+12,7,2,"#221c3c");break;
+   case "G":F(c,X+1,Y,14,15,"#eef2f8");F(c,X+1,Y+5,14,1,"#aab2c8");F(c,X+11,Y+2,1,2,"#7d86a0");F(c,X+11,Y+7,1,4,"#7d86a0");F(c,X+1,Y+14,14,1,"#aab2c8");break;
+   case "H":block("#3a4054","#262b3b","#59617c");F(c,X+4,Y+4,8,5,"#15182a");F(c,X+6,Y+5,4,3,t%500<250&&x%2?"#ff6a3d":"#b03a2a");break;
+   case "U":block("#c3cbd9","#8b94aa","#eef2f8");F(c,X+3,Y+4,10,4,["#e0556e","#8fc154","#f0b03c"][x%3]);break;
+   case "N":block("#1d1a2b","#100e1a","#3c3755");if(!d)F(c,X,Y+10,T,3,"#f4f6fa"),F(c,X+3,Y+10,1,2,"#111"),F(c,X+7,Y+10,1,2,"#111"),F(c,X+11,Y+10,1,2,"#111");break;
+   case "D":F(c,X+7,Y+7,2,7,"#aab2c8");F(c,X+4,Y+14,8,1,"#7d86a0");F(c,X+3,Y+2,10,6,"#3a4054");F(c,X+4,Y+3,8,4,"#f4f6fa");F(c,X+5,Y+5,2,1,"#222");F(c,X+9,Y+4,2,1,"#222");break;
+   case "O":block("#8c4f38","#5e3222","#b8735a");F(c,X+3,Y+5,10,3,"#c98a72");if((x+y)%2){F(c,X+5,Y+4,5,5,"#e9edf5");F(c,X+7,Y+5+(t/400%2|0),1,2,"#d33")}break;
+   case "E":F(c,X+1,Y,14,15,"#c3cbd9");F(c,X+2,Y+2,12,7,"#8fd0e8");F(c,X+3,Y+3,3,5,"#c5ebf8");F(c,X+1,Y+11,14,4,"#8b94aa");break;
+   case "I":block("#2f3a4c","#1f2735","#4a5a74");if((x*3+y)%4===0){F(c,X+5,Y+2,2,6,"#d6f1fb");F(c,X+5,Y+5,2,3,"#c8ff3e");F(c,X+9,Y+3,2,5,"#d6f1fb");F(c,X+9,Y+6,2,2,"#ff4f8b")}break;
+   case "z":F(c,X,Y-4,15,19,"#eef2f8");F(c,X,Y+2,15,1,"#aab2c8");F(c,X+3,Y+5,9,6,"#221c3c");F(c,X+4,Y+7,(t/160)%7|0,1,"#c8ff3e");F(c,X+12,Y-2,1,3,"#7d86a0");break;
+  }}
+const ZOM=[[1,3,2,0],[1,11,6,1],[3,6,3,2],[3,12,5,0],[3,4,8,1],[5,5,5,0],[5,12,7,2],[6,6,4,1],[6,10,5,0],[6,3,8,2]].map(([r,x,y,v])=>({r,x:org(r)[0]+x,y:org(r)[1]+y,v,fx:org(r)[0]+x,fy:org(r)[1]+y,t0:0,dir:"d"}));
+const ZT=520;
+let cam={x:0,y:0,i:0};
+function hpos(t){if(!R.mv)return [S.px*T,S.py*T];const p=Math.min(1,(t-R.mv.t0)/STEP);return [(R.mv.fx+(S.px-R.mv.fx)*p)*T,(R.mv.fy+(S.py-R.mv.fy)*p)*T]}
+function mark(X,Y,t,s,k){const b=Math.sin(t/220)*1.5;if(s==="!"){F(cx,X+6,Y-13+b,4,7,k);F(cx,X+6,Y-5+b,4,2,k)}else{F(cx,X+5,Y-10+b,6,2,k);F(cx,X+9,Y-9+b,2,3,k);F(cx,X+7,Y-7+b,2,3,k);F(cx,X+7,Y-3+b,2,1.5,k)}}
+function render(t){
+  const [hx,hy]=hpos(t);const tx=Math.max(0,Math.min(W0*T-VW,hx+8-VW/2)),ty=Math.max(0,Math.min(H0*T-VH,hy+8-VH/2));
+  if(!cam.i){cam={x:tx,y:ty,i:1}}cam.x+=(tx-cam.x)*.16;cam.y+=(ty-cam.y)*.16;const ox=Math.round(cam.x),oy=Math.round(cam.y);
+  cx.setTransform(1,0,0,1,0,0);F(cx,0,0,VW,VH,"#120f26");cx.translate(-ox,-oy);
+  const x0=ox/T|0,x1=Math.min(W0-1,(ox+VW)/T|0),y0=oy/T|0,y1=Math.min(H0-1,(oy+VH)/T|0);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(at(x,y)!=="z")tile(cx,x,y,x*T,y*T,t);else floor(cx,x,y,x*T,y*T);
+  POSTER.forEach(([x,y],k)=>{const X=x*T,Y=y*T;F(cx,X+1,Y+2,14,11,"#8a6038");F(cx,X+2,Y+3,12,9,"#23402f");cx.strokeStyle="#ffe27a";cx.lineWidth=1;cx.beginPath();for(let i=-4;i<=4;i++)cx.lineTo(X+8+i,Y+10.5-i*i*.4);cx.stroke()});
+  OBJ.forEach((o,i)=>{if(S.found.includes(i))return;const ph=(t/1000+i*.77)%3.4;if(ph>.35)return;const X=o.t[0][0]*T+11,Y=o.t[0][1]*T+4;cx.globalAlpha=1-ph/.35;F(cx,X,Y-2,1,5,"#fff");F(cx,X-2,Y,5,1,"#fff");cx.globalAlpha=1});
+  const L=[];
+  ROOMS.forEach((r,k)=>{const y=r.map.findIndex(l=>l.includes("n")),x=r.map[y].indexOf("n"),X=(org(k)[0]+x)*T,Y=(org(k)[1]+y)*T;L.push([Y,()=>{person(cx,r.spr,X,Y-4,t);S.solved[k]?(F(cx,X+4,Y-9,2,2,"#4cd07a"),F(cx,X+6,Y-7,2,2,"#4cd07a"),F(cx,X+8,Y-9,2,2,"#4cd07a"),F(cx,X+10,Y-11,2,2,"#4cd07a")):mark(X,Y-3,t,"!","#ffd54a")}])});
+  {const X=org(7)[0]*T,Y=(org(7)[1]+4)*T;L.push([Y,()=>{tile(cx,org(7)[0],org(7)[1]+4,X,Y,t);if(S.solved[7]&&!S.done)mark(X,Y-4,t,"!","#ffd54a")}])}
+  ZOM.forEach(z=>{const p=Math.min(1,(t-z.t0)/ZT),X=(z.fx+(z.x-z.fx)*p)*T,Y=(z.fy+(z.y-z.fy)*p)*T;const cured=R.cure>60;L.push([Y,()=>man(cx,X,Y-4+(cured?0:Math.sin(t/260+z.v)),cured?{...NPC["z"+z.v],z:0,sk:"#f1c59b"}:NPC["z"+z.v],z.dir,p<1?p*.5+(z.x+z.y)%2*.5:-1)])});
+  if(!(Date.now()<R.safe&&(t/90|0)%2&&R.flash))L.push([hy+.5,()=>man(cx,hx,hy-4,HEROES[S.hero],R.dir,R.mv?R.walk*.5+Math.min(1,(t-R.mv.t0)/STEP)*.5:-1)]);
+  L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+  POSTER.forEach(([x,y],k)=>{if(!S.seenP[k]&&S.vis[k])mark(x*T,y*T-1+6,t,"?","#ff4f8b")});
+  // unbekannte Räume
+  ROOMS.forEach((r,k)=>{if(S.vis[k])return;const [a,b]=org(k);F(cx,(a)*T,(b-1)*T,RW*T,(RH+1)*T,"#120f26");for(let i=0;i<26;i++){const X=a*T+(i*53)%(RW*T-4),Y=b*T+(i*37)%(RH*T-4);if((t/600+i)%5>1.5)F(cx,X,Y,1,1,"#5a4fa0")}cx.fillStyle="#7d70cc";cx.font="bold 28px Courier New,monospace";cx.textAlign="center";cx.fillText("?",(a+RW/2)*T,(b+RH/2)*T+8)});
+  cx.setTransform(1,0,0,1,0,0);
+  // Licht: im Keller nur der Kegel der Taschenlampe
+  const dark=ROOMS[S.room].dark&&!R.cure,g=cx.createRadialGradient(hx+8-ox,hy+8-oy,dark?24:70,hx+8-ox,hy+8-oy,dark?92:230);
+  g.addColorStop(0,"rgba(18,15,38,0)");g.addColorStop(1,dark?"rgba(10,8,24,.93)":"rgba(18,15,38,.62)");if(!R.cure||R.cure<60){cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
+  const fl=Date.now()-R.flash;if(fl<400)F(cx,0,0,VW,VH,`rgba(255,40,70,${.4*(1-fl/400)})`);
+  if(R.cure){R.cure++;const a=R.cure<60?R.cure/60:Math.max(0,1-(R.cure-60)/50);F(cx,0,0,VW,VH,`rgba(200,255,62,${a})`);if(R.cure===130)finale()}
+}
+let lastT=0,secT=0;
+function loop(t){const dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
+  if(R.mv&&t-R.mv.t0>=STEP){R.mv=null;arrive();if(!R.mv&&hold)step(...hold)}
+  if(R.started&&!S.done&&t-secT>500){secT=t;const s=elapsed()/1000|0;$("timer").textContent=clock(s*1000)}
+  render(t);requestAnimationFrame(loop)}
+const clock=ms=>{const s=ms/1000|0;return String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+
+/* ---------- Anzeige ---------- */
+function enui(){const v=Math.max(0,Math.min(100,S.en));$("enbar").style.width=v+"%";$("ent").textContent=Math.round(v)+" %";$("en").className="en"+(v<25?" crit":v<50?" low":"")}
+function hud(){$("roomName").textContent=`${S.room+1}/8 ${ROOMS[S.room].n}`;enui();
+  $("inv").innerHTML=ITEMS.map((i,k)=>`<div class="it ${S.items[k]?"got":""}" title="${i[1]}">${i[0]}</div>`).join("");
+  $("slots").innerHTML=ROOMS.map((r,k)=>`<div class="slot ${S.solved[k]?"got":""}">${S.solved[k]?r.li:"?"}</div>`).join("")}
+let msgT=null;function say(t,ms=2600,c=""){const m=$("msg");m.textContent=t;m.className="msg "+c;m.style.display="block";clearTimeout(msgT);msgT=setTimeout(()=>m.style.display="none",ms)}
+
+/* ---------- Bewegung ---------- */
+const STEP=150;let hold=null,bump=0;
+const doorOk=k=>S.solved[k]&&(NEED[k]==null||S.items[NEED[k]]);
+function step(ax,ay){
+  if(R.busy||S.done||R.mv)return;R.dir=ax>0?"r":ax<0?"l":ay<0?"u":"d";
+  const x=S.px+ax,y=S.py+ay,c=at(x,y),k=S.room;
+  const pk=POSTER.findIndex(p=>p[0]===x&&p[1]===y);if(pk>=0){stop();S.seenP[pk]=1;soon();SFX.item();return poster(pk)}
+  if(c==="n"){stop();return station(roomAt(x,y))}
+  if(c==="z"){stop();return S.solved[7]?station(8):say("🔒 Der Kühlschrank braucht acht Buchstaben. Sprecht zuerst mit Dr. Ampulla.",3000)}
+  if(/\d/.test(c)&&!S.open[c]){const d=+c;stop();
+    if(doorOk(d)){S.open[c]=1;SFX.door();soon();return say("🔓 Das Schloss klickt. Die Tür ist offen!",1600)}
+    const m=[];if(!S.solved[d])m.push("Rätsel von "+ROOMS[d].who+" lösen");if(NEED[d]!=null&&!S.items[NEED[d]])m.push(ITEMS[NEED[d]].join(" ")+" finden");
+    return say("🔒 Verschlossen: "+m.join(" und "),3000)}
+  {const z=ZOM.find(z=>z.x===x&&z.y===y);if(z&&Date.now()>=(z.flee||0)){z.flee=Date.now()+3500;return hit()}}
+  if(/[A-Z]/.test(c)){if(Date.now()<bump)return;bump=Date.now()+500;return search(OID[x+","+y])}
+  if(c==="#")return;
+  R.mv={fx:S.px,fy:S.py,t0:performance.now()};R.walk^=1;S.px=x;S.py=y;S.en-=.05;if(S.en<=0)return fight();if(Math.random()<.2)enui()}
+function arrive(){const c=at(S.px,S.py);if(/\d/.test(c))return;const r=roomAt(S.px,S.py);if(r===S.room)return;const neu=!S.vis[r];S.room=r;S.vis[r]=1;R.safe=Date.now()+1800;R.flash=0;hud();soon();
+  if(neu)say(`📍 ${ROOMS[r].n}: Sprecht mit ${ROOMS[r].who}.${ZOM.some(z=>z.r===r)?" Vorsicht, Zombies!":""}`,3400)}
+function search(i){const o=OBJ[i];if(S.found.includes(i))return say("Hier habt ihr schon gesucht.",1300);S.found.push(i);soon();
+  if(o.w==="en"){S.en=Math.min(100,S.en+35);enui();SFX.item();return say("🍫 "+o.tx+" +35 % Energie",3200,"item")}
+  if(o.w){const k=+o.w[1];S.items[k]=1;hud();SFX.item();return say(ITEMS[k][0]+" "+o.tx,4200,"item")}
+  say("🔍 "+o.tx,2200)}
+function hit(){if(Date.now()<R.safe||S.done||R.busy)return;R.safe=Date.now()+2000;R.flash=Date.now();S.en-=12;SFX.hit();enui();if(S.en<=0)return fight();say("🧟 Erwischt! −12 % Energie. Weg hier!",1800,"hit")}
+setInterval(()=>{if(R.busy||S.done||!R.started)return;const t=performance.now();
+  ZOM.forEach(z=>{z.fx=z.x;z.fy=z.y;const near=z.r===S.room,ds=(x,y)=>Math.abs(x-S.px)+Math.abs(y-S.py);let c=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);
+    if(near&&Date.now()<(z.flee||0))c.sort((a,b)=>ds(z.x+b[0],z.y+b[1])-ds(z.x+a[0],z.y+a[1]));else if(near&&ds(z.x,z.y)<6&&Math.random()<.6)c.sort((a,b)=>ds(z.x+a[0],z.y+a[1])-ds(z.x+b[0],z.y+b[1]));else if(Math.random()<.35)return;
+    for(const [a,b] of c){const x=z.x+a,y=z.y+b;if(near&&x===S.px&&y===S.py){if(Date.now()<(z.flee||0))continue;z.flee=Date.now()+3500;z.dir=a>0?"r":a<0?"l":b<0?"u":"d";hit();return}
+      if(at(x,y)==="."&&[[1,0],[-1,0],[0,1],[0,-1]].filter(([i,j])=>at(x+i,y+j)===".").length>2&&!DOOR.some(d=>Math.abs(d[0]-x)+Math.abs(d[1]-y)<3)&&!ZOM.some(q=>q.x===x&&q.y===y)){z.x=x;z.y=y;z.t0=t;z.dir=a>0?"r":a<0?"l":b<0?"u":"d";return}}})},680);
+const KEY={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+const go=v=>{hold=v;step(...v)},stop=()=>{hold=null;document.querySelectorAll("#dpad .pressed").forEach(b=>b.classList.remove("pressed"))};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(Q&&Q.key(e))return;const v=KEY[e.key]||KEY[e.key.toLowerCase()];if(!v||R.busy)return;e.preventDefault();if(!e.repeat)go(v)});
+document.addEventListener("keyup",e=>{if(KEY[e.key]||KEY[e.key.toLowerCase()])stop()});addEventListener("blur",stop);
+document.querySelectorAll("#dpad button").forEach(b=>{const v=b.dataset.d.split(",").map(Number);
+  b.addEventListener("pointerdown",e=>{e.preventDefault();stop();b.classList.add("pressed");go(v)});["pointerup","pointerleave","pointercancel"].forEach(n=>b.addEventListener(n,stop))});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* ---------- Rätsel ---------- */
+let Q=null;// offenes Rätsel-Fenster
+const num=s=>{s=String(s||"").replace(",",".").replace("−","-");return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):null};
+function poster(k){R.busy=true;$("poPanel").innerHTML=ROOMS[k].poster+`<div class="row"><button class="btn" id="poX">Schließen</button></div>`;$("ovPo").classList.add("show");$("poX").onclick=()=>{$("ovPo").classList.remove("show");if(!Q)R.busy=false}}
+function station(k){
+  if(S.solved[k])return say(k<8?`${ROOMS[k].who} braucht nichts mehr. ${k<7&&!S.open[k]?doorOk(k)?"Die Tür ist bereit!":"Sucht noch: "+ITEMS[NEED[k]].join(" "):""}`:"",2600);
+  R.busy=true;S.ans[k]=S.ans[k]||TASKS[k].map(()=>null);S.ok[k]=S.ok[k]||TASKS[k].map(()=>false);S.miss[k]=S.miss[k]||TASKS[k].map(()=>0);
+  Q={k,ts:TASKS[k].map((t,i)=>t.t(S.va[k][i])),act:null,mark:{},ex:{},note:"",key:padKey};draw();$("ovSt").classList.add("show");$("ovSt").scrollTop=0}
+const boss={n:"Gegenmittel-Kühlschrank",role:"Zugang nur für Lebende",say:"Letzte Sicherung: Beantwortet die Frage zur Virus-Kurve und gebt das Lösungswort ein."};
+/* Gleichungen nicht umbrechen */
+const nb=h=>h.replace(/y = [−\d,abcx²()+· ]+/g,m=>m.trimEnd().replace(/ /g,"\u00a0")+(/ $/.test(m)?" ":""));
+function taskHtml(t,i){const k=Q.k,a=S.ans[k][i],ok=S.ok[k][i],mk=Q.mark[i];
+  let h=`<div class="q ${ok?"right":mk?"wrong":""}" data-i="${i}"><div class="qt"><span class="nr">${ok?"✓":i+1}</span>${nb(t.q)}</div>${t.svg||""}`;
+  if(t.k==="num")h+=`<div class="fx">${t.f.replace(/\{(\d)\}/g,(_,j)=>{const v=(a||[])[j]||"";const c=ok?"good":mk?(mk[j]?"good":"bad"):"";return `<button class="fld ${c} ${Q.act&&Q.act[0]===i&&Q.act[1]===+j?"act":""}" data-f="${i},${j}" ${ok?"disabled":""} aria-label="Eingabefeld ${+j+1}">${v.replace("-","−")||"&nbsp;"}</button>`})}</div>`;
+  if(t.k==="mc")h+=`<div class="${t.gr?"optg":""}">${t.o.map((o,j)=>`<button class="opt ${a===j?"sel":""} ${mk&&a===j&&!ok?"bad":""}" data-o="${i},${j}" ${ok?"disabled":""}>${t.gr?"Graph "+"ABCD"[j]:""}${o}</button>`).join("")}</div>`;
+  if(t.k==="pick")h+=t.rows.map((r,j)=>{const v=(a||[])[j];return `<div class="prow ${ok?"good":mk?(mk[j]?"good":"bad"):""}"><span class="tx">${r[0]}</span><div class="chips">${t.lab.map((l,m)=>`<button class="chip ${v===m?"sel":""}" data-p="${i},${j},${m}" ${ok?"disabled":""}>${l}</button>`).join("")}</div></div>`}).join("");
+  if(t.k==="word")h+=`<p class="c px" style="font-size:1.5rem;letter-spacing:.3em;margin:4px 0 10px">${ROOMS.map(r=>r.li).join("")}</p><div class="c"><input class="code" id="word" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${ok?t.a:String(a||"").replace(/[^A-ZÄÖÜ]/g,"")}" ${ok?"disabled":""} aria-label="Lösungswort"></div>`;
+  if(!ok&&S.miss[k][i]>0)h+=`<div class="hint">💡 ${t.h}</div>`;
+  if(!ok&&S.miss[k][i]>1&&TASKS[k][i].n>1){if(Q.ex[i]){const e=TASKS[k][i].t((S.va[k][i]+1)%TASKS[k][i].n);h+=`<div class="ex"><b>Beispiel mit anderen Zahlen:</b> ${nb(e.q)}${e.svg||""}${e.k==="num"?`<div>${e.f.replace(/\{(\d)\}/g,"▢")}</div>`:""}${e.s.map(s=>`<div class="s">${s}</div>`).join("")}</div>`}else h+=`<button class="btn light s exb" data-ex="${i}">Beispiel ansehen</button>`}
+  return h+"</div>"}
+function draw(){const k=Q.k,r=k<8?{n:ROOMS[k].who,role:ROOMS[k].role+" · "+ROOMS[k].n,say:ROOMS[k].say}:boss,y=$("ovSt").scrollTop;
+  $("stPanel").innerHTML=`<div class="who"><canvas width="48" height="48" id="av"></canvas><div><h2>${r.n}</h2><div class="t">${r.role}</div></div></div><p>${r.say}</p>${Q.ts.map(taskHtml).join("")}
+   <div class="foot"><div class="pad ${Q.act?"on":""}" id="pad">${["1","2","3","4","5","⌫","−","6","7","8","9","0",",","➜"].map(b=>`<button class="${/\d|,/.test(b)?"":"x"}" data-b="${b}" aria-label="${{"⌫":"Löschen","−":"Vorzeichen wechseln","➜":"Nächstes Feld",",":"Komma"}[b]||b}">${b==="−"?"+/−":b}</button>`).join("")}</div>
+   <div id="fbx">${Q.note}</div><div class="row"><button class="btn go" id="chk">Prüfen</button>${k===8||S.seenP[k]?`<button class="btn light" id="mrk">Merkplakat</button>`:""}<button class="btn light" id="ltr">Später</button></div></div>`;
+  const c=$("av").getContext("2d");c.imageSmoothingEnabled=false;k<8?person(c,ROOMS[k].spr,8,6,900,2):(F(c,10,4,28,40,"#eef2f8"),F(c,10,16,28,2,"#aab2c8"),F(c,15,22,18,10,"#221c3c"),F(c,17,26,10,2,"#c8ff3e"));
+  $("ovSt").scrollTop=y;lockUi()}
+const panel=$("stPanel");
+panel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!Q)return;const k=Q.k,d=b.dataset,sp=s=>s.split(",").map(Number);
+  const touch=i=>{delete Q.mark[i];Q.note="";soon()};
+  if(d.f){Q.act=sp(d.f);draw();const f=panel.querySelector(".fld.act");f&&f.scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(d.o){const [i,j]=sp(d.o);S.ans[k][i]=j;touch(i);Q.act=null;return draw()}
+  if(d.p){const [i,j,m]=sp(d.p);const a=S.ans[k][i]=S.ans[k][i]||Q.ts[i].rows.map(()=>null);a[j]=m;touch(i);Q.act=null;return draw()}
+  if(d.ex){Q.ex[d.ex]=1;return draw()}
+  if(d.b)return pad(d.b);
+  if(b.id==="chk")return check();if(b.id==="ltr")return closeSt();if(b.id==="mrk")return poster(Math.min(k,7))});
+panel.addEventListener("input",e=>{if(e.target.id==="word"){const i=Q.ts.findIndex(t=>t.k==="word");S.ans[8][i]=e.target.value.toUpperCase();delete Q.mark[i]}});
+panel.addEventListener("focusin",e=>{if(e.target.id==="word"&&Q.act){Q.act=null;$("pad").classList.remove("on");panel.querySelectorAll(".fld.act").forEach(f=>f.classList.remove("act"))}});
+function pad(b){if(!Q||!Q.act)return;const [i,j]=Q.act,k=Q.k,t=Q.ts[i];if(S.ok[k][i])return;const a=S.ans[k][i]=S.ans[k][i]||t.a.map(()=>"");let v=a[j]||"";
+  if(b==="➜"){const all=[];Q.ts.forEach((q,m)=>{if(q.k==="num"&&!S.ok[k][m])q.a.forEach((_,n)=>all.push([m,n]))});Q.act=all[(all.findIndex(q=>q[0]===i&&q[1]===j)+1)%all.length];draw();panel.querySelector(".fld.act").scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(b==="⌫")v=v.slice(0,-1);else if(b==="−")v=v[0]==="-"?v.slice(1):"-"+v;else if(b===","){if(!v.includes(","))v+=/\d$/.test(v)?",":"0,"}else if(v.replace(/\D/g,"").length<5)v+=b;
+  a[j]=v;delete Q.mark[i];Q.note="";soon();draw()}
+function padKey(e){if(e.key==="Enter"){e.preventDefault();if(Q.act)pad("➜");return true}if(!Q.act)return false;const b=/^\d$/.test(e.key)?e.key:{Backspace:"⌫","-":"−",",":",",".":",",Tab:"➜"}[e.key];if(!b)return false;e.preventDefault();pad(b);return true}
+/* Ergebnis: null = noch nicht fertig ausgefüllt, sonst Liste richtig/falsch */
+function grade(t,a){
+  if(t.k==="mc")return a==null?null:[a===t.ok];
+  if(t.k==="word")return a?[String(a).trim()===t.a]:null;
+  if(!a||a.length<(t.k==="num"?t.a:t.rows).length)return null;
+  if(t.k==="pick")return a.some(v=>v==null)?null:t.rows.map((r,j)=>a[j]===r[1]);
+  const n=a.map(num);return n.some(v=>v==null)?null:t.a.map((w,j)=>Math.abs(n[j]-w)<1e-6)}
+function check(){if(Date.now()<R.lock)return;const k=Q.k;let bad=0,open=0,neu=0;Q.act=null;
+  Q.ts.forEach((t,i)=>{if(S.ok[k][i])return;const g=grade(t,S.ans[k][i]);if(!g){open++;return}if(g.every(Boolean)){S.ok[k][i]=true;delete Q.mark[i];neu++}else{Q.mark[i]=g;S.miss[k][i]++;bad++}});
+  if(S.ok[k].every(Boolean))return won();
+  if(bad){S.errs++;S.err[k]++;S.en=Math.max(1,S.en-4);enui();R.lock=Date.now()+4000;SFX.no();Q.note=`<div class="fb bad">${bad===1?"Eine Aufgabe stimmt":bad+" Aufgaben stimmen"} noch nicht. Schaut euch den Tipp an.</div>`}
+  else if(neu){SFX.part();Q.note=`<div class="fb good">Richtig! Noch ${open} ${open===1?"Aufgabe":"Aufgaben"}.</div>`}
+  else Q.note=`<div class="fb bad">Füllt zuerst eine Aufgabe vollständig aus.</div>`;
+  report();draw();const f=panel.querySelector(".q.wrong");if(f)f.scrollIntoView({block:"start",behavior:"smooth"})}
+function lockUi(){const b=$("chk");if(!b)return;const l=R.lock-Date.now();if(l>0){b.disabled=true;b.textContent=`Kurz nachdenken … ${Math.ceil(l/1000)}`;setTimeout(lockUi,250)}else{b.disabled=false;b.textContent=Q&&Q.k===8?"Kühlschrank öffnen":"Prüfen"}}
+function closeSt(){$("ovSt").classList.remove("show");Q=null;R.busy=false;R.safe=Date.now()+1500;R.flash=0;report()}
+function won(){const k=Q.k;S.solved[k]=true;SFX.ok();hud();
+  if(k===8){S.el=elapsed();S.done=true;$("ovSt").classList.remove("show");Q=null;R.cure=1;report();say("🧪 Das Gegenmittel strömt durch die Lüftung …",4000);return}
+  report();const n=NEED[k];let w=k===7?"Der Kühlschrank links an der Wand wartet auf euch.":n==null||S.items[n]?"Die Tür zum nächsten Raum ist bereit.":`Für die Tür braucht ihr noch: ${ITEMS[n].join(" ")}. Durchsucht den Raum!`;
+  panel.innerHTML=`<h2 class="c">Raum ${k+1} geschafft!</h2><p class="c">Ihr bekommt den Buchstaben</p><div class="big">${ROOMS[k].li}</div><p class="c"><b>${w}</b></p><div class="row" style="justify-content:center"><button class="btn go" id="ltr">Weiter</button></div>`;$("ovSt").scrollTop=0}
+
+/* ---------- Zombie-Abwehr: passende Wurfparabel wählen ---------- */
+let W1=null;
+function fight(){if(R.fight)return;R.fight=true;R.busy=true;stop();S.en=0;enui();S.errs++;S.err[S.room]++;soon();W1={hits:0};$("ovF").classList.add("show");wave()}
+function wave(){const xs=[2,3,4,5][Math.random()*4|0],pool={2:[-1,-.5,-1.5],3:[-1,-.5],4:[-.25,-.5],5:[-.2,-.4]}[xs],a=pool[Math.random()*pool.length|0],ys=-a*xs*xs;
+  const o=xs===5?3:xs+1,q=xs===2?4:xs-1,mk=x=>({a:-ys/x/x,xs:x,ys});const cand=[{a,xs,ys,ok:1},{a:-a,xs,ys},{a,xs:-xs,ys}];
+  // ein falscher Wurf, der zu weit oder zu kurz fliegt, mit glattem a
+  const alt=[2,3,4,5].filter(x=>x!==xs).map(mk).find(z=>Number.isInteger(Math.round(z.a*1e6)/1e4));if(alt)cand[2]=alt;
+  W1.z=2*xs;W1.opt=cand.sort(()=>Math.random()-.5);W1.fly=null;
+  $("fTx").innerHTML=`Ein Zombie steht bei x = ${W1.z}. Ihr werft vom Ursprung O(0|0) aus. Welche Flugbahn trifft ihn genau am Boden? Noch <b>${3-W1.hits}</b> Treffer.`;
+  $("fOpts").innerHTML=W1.opt.map((z,i)=>`<button data-i="${i}">${SF(z.a,z.xs,z.ys)}</button>`).join("");fdraw(0)}
+$("fOpts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||W1.fly)return;W1.fly={z:W1.opt[+b.dataset.i],t:performance.now()};$("fOpts").querySelectorAll("button").forEach(x=>x.disabled=true);tone(500,.2,0,"triangle");requestAnimationFrame(ff)});
+const fX=x=>40+x*50,fY=y=>262-y*22;
+function fdraw(p){const c=$("fcv").getContext("2d");c.imageSmoothingEnabled=false;F(c,0,0,600,300,"#171230");c.strokeStyle="#3a3170";c.lineWidth=1;c.beginPath();for(let x=0;x<=11;x++){c.moveTo(fX(x),0);c.lineTo(fX(x),fY(0))}for(let y=1;y<=11;y++){c.moveTo(40,fY(y));c.lineTo(600,fY(y))}c.stroke();
+  F(c,0,fY(0),600,40,"#2c2454");c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.moveTo(40,0);c.lineTo(40,300);c.moveTo(0,fY(0));c.lineTo(600,fY(0));c.stroke();c.fillStyle="#fff";c.font="14px system-ui";c.textAlign="center";for(let x=1;x<=11;x++)c.fillText(x,fX(x),fY(0)+18);c.fillText("O",28,fY(0)+18);
+  man(c,8,fY(0)-46,HEROES[S.hero],"r",-1,2.4);
+  const f=W1.fly;if(!(f&&f.hit&&p>=1))man(c,fX(W1.z)-19,fY(0)-46,NPC.z0,"l",-1,2.4);
+  if(f){const z=f.z,end=11,X=Math.min(end,(f.max||end))*p;c.strokeStyle="#c8ff3e";c.lineWidth=4;c.setLineDash([8,6]);c.beginPath();for(let x=0;x<=X;x+=.05)c.lineTo(fX(x),fY(z.a*(x-z.xs)**2+z.ys));c.stroke();c.setLineDash([]);const y=z.a*(X-z.xs)**2+z.ys;c.beginPath();c.arc(fX(X),fY(y),9,0,7);c.fillStyle="#ff8a3d";c.fill()}}
+function ff(t){const f=W1.fly;if(!f)return;if(f.max==null){const z=f.z;f.hit=!!z.ok;f.max=z.ok?W1.z:z.a>0?2:z.xs<0?1:Math.min(11,2*z.xs)}
+  const p=Math.min(1,(t-f.t)/900);fdraw(p);if(p<1)return requestAnimationFrame(ff);
+  if(f.hit){W1.hits++;SFX.ok()}else SFX.no();$("fTx").innerHTML=f.hit?"<b>Volltreffer!</b> Der Zombie stolpert davon.":`Daneben. Die Parabel ist symmetrisch: Start bei 0, Landung bei ${W1.z}. Der höchste Punkt liegt genau in der Mitte.`;
+  setTimeout(()=>{if(W1.hits>=3){$("ovF").classList.remove("show");S.en=50;enui();R.fight=false;R.busy=false;R.safe=Date.now()+3000;R.flash=0;report();say("Drei Treffer! Ihr verschnauft: 50 % Energie",3000,"item")}else wave()},f.hit?1100:2800)}
+
+/* ---------- Ende ---------- */
+function finale(){const e=S.errs,g=e<=4?["🥇","Parabel-Legende"]:e<=12?["🥈","Zombie-Bändiger"]:["🥉","Überlebenskünstler"];
+  panel.innerHTML=`<h2 class="c">Die Schule ist gerettet!</h2><div class="c" style="font-size:4rem">${g[0]}</div><p class="c"><b>${g[1]}</b><br>Die Zombies blinzeln, strecken sich und fragen, ob die Stegreifaufgabe jetzt trotzdem stattfindet.</p>
+   <div class="stats c"><div><b>${clock(S.el)}</b>Zeit</div><div><b>${e}</b>Fehlversuche</div><div><b>8 / 8</b>Räume</div></div>${ROOMS[7].poster}
+   <div class="row nolive" style="justify-content:center"><button class="btn go" id="again">Nochmal mit neuen Zahlen</button></div><p class="c onlylive"><b>Schaut nach vorne, dort seht ihr eure Platzierung.</b></p>`;
+  $("ovSt").classList.add("show");$("ovSt").scrollTop=0;const a=$("again");if(a)a.onclick=()=>{store(null);location.reload()}}
+
+/* ---------- Start ---------- */
+const LINES=["*** NOTFALLSENDER SCHULE ***","","Heute, 3. Stunde, Chemiesaal:","Reagenzglas umgekippt. Nebel in der Lüftung.","Wer ihn eingeatmet hat, schlurft, stöhnt","und kann nicht mehr quadrieren.","","Die Türen haben sich automatisch verriegelt.","Das Gegenmittel steht im Kühlschrank des Chemiesaals.","","Ihr sitzt in der 10b. Ihr könnt noch denken.","Ihr seid die Letzten.","","*** VIEL GLÜCK ***"];
+let typeT=null;function type(){let i=0;const s=LINES.join("\n"),f=()=>{i+=2;$("scr").textContent=s.slice(0,i);if(i<s.length)typeT=setTimeout(f,28)};f()}
+function heroes(){$("heroes").innerHTML=HEROES.map((h,i)=>`<button data-h="${i}" class="${i===S.hero?"on":""}" aria-pressed="${i===S.hero}"><canvas width="16" height="22"></canvas>${h.n}</button>`).join("");
+  $("heroes").querySelectorAll("canvas").forEach((c,i)=>man(c.getContext("2d"),0,2,HEROES[i],"d",-1))}
+$("heroes").onclick=e=>{const b=e.target.closest("button");if(b){S.hero=+b.dataset.h;heroes()}};
+function titleArt(t){if(!$("ovTitle").classList.contains("show"))return;const c=$("tcv").getContext("2d");F(c,0,0,260,84,"#2a1f4d");c.fillStyle="#ffcf8a";c.beginPath();c.arc(206,24,13,0,7);c.fill();
+  F(c,0,34,260,34,"#1c1638");[[20,18,70],[96,10,60],[160,26,40]].forEach(([x,y,w])=>{F(c,x,y,w,50,"#1c1638");for(let i=6;i<w-6;i+=12)for(let j=6;j<34;j+=11)if((x+i+j)%3)F(c,x+i,y+j,5,5,(t/900+i+j|0)%7?"#c8ff3e":"#3a315f")});
+  F(c,0,68,260,16,"#3a315f");const u=(t/28)%320-30;man(c,u+44,47,HEROES[S.hero],"r",t/420%1);[0,1,2].forEach(i=>man(c,u-6-i*24,47+Math.sin(t/200+i),NPC["z"+i],"r",(t/800+i/3)%1));requestAnimationFrame(titleArt)}
+$("btnTitle").onclick=()=>{$("ovTitle").classList.remove("show");$("ovLog").classList.add("show");type();tone(1,.01)};
+$("btnLog").onclick=()=>{clearTimeout(typeT);$("ovLog").classList.remove("show");$("ovStory").classList.add("show")};
+$("btnGo").onclick=()=>{$("ovStory").classList.remove("show");R.busy=false;R.started=true;R.start=Date.now();report();say("📍 Klassenzimmer 10b: Geht zum Notfall-Terminal am Pult.",3400)};
+{const s=stored();if(!LIVE&&okState(s)&&!s.done){$("btnLoad").hidden=false;$("btnLoad").textContent=`Weiterspielen (Raum ${s.room+1})`;$("btnLoad").onclick=()=>restore(s)}
+ const m=location.search.match(/[?&]raum=([1-8])/);if(m&&!LIVE){const k=m[1]-1;for(let i=0;i<k;i++){S.solved[i]=true;S.open[i]=1;S.vis[i]=1;if(NEED[i]!=null)S.items[NEED[i]]=1}S.vis[k]=1;S.room=k;const d=k?DOOR[k-1]:null;if(k){S.px=d[0]+(k<4?1:k===4?0:-1);S.py=d[1]+(k===4?1:0)}const el=()=>{restore(JSON.parse(JSON.stringify(S)))};el()}}
+hud();heroes();requestAnimationFrame(titleArt);requestAnimationFrame(loop);
+if(LIVE)parent.postMessage({parzReady:1},location.origin);
+}
+</script>
+</body>
+</html>

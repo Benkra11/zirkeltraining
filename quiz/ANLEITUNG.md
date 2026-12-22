@@ -96,7 +96,7 @@ Danach sehen Sie alle Antworten in einer Tabelle. Antworten, die nicht mit dem B
 **Antippen** schaltet zwischen gültig und ungültig um. Wertung: 20 (nur ein Team hat etwas), 10 (eigene Antwort), 5 (doppelt), 0.
 
 ### 🧮 Mathe-Spiele
-Die Kachel **Mathe-Spiele** auf der Startseite enthält sechs Spielarten. Zu jeder gibt es fertige Beispiele.
+Die Kachel **Mathe-Spiele** auf der Startseite enthält sieben Spielarten. Zu jeder gibt es fertige Beispiele.
 Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komma).
 
 | Spiel | Ablauf | Punkte |
@@ -118,6 +118,8 @@ Zahlen tippen die Teams über einen großen Ziffernblock ein (mit Minus und Komm
 
 Beim Bingo muss jedes Ergebnis anders sein (der Editor warnt). Die Schwierigkeit schätzt die App aus der Aufgabe: kleines Einmaleins = leicht, großes Einmaleins, Klammern oder negative Zahlen = mittel, Brüche, Prozent, Gleichungen = schwer. Der Editor zeigt, wie viele Aufgaben in welche Stufe fallen. Mit „Aufgaben erzeugen“ füllt der Editor die Liste automatisch.
 Funktionen bei Graphen-Treffer schreiben Sie wie im Heft: `2x - 1`, `-0.5x + 3`, `x^2 - 4`, `(x-2)^2 + 1`. Die Vorschau zeigt den Graphen sofort.
+
+**🧟 Parabel-Apokalypse:** Pixel-Escape-Game zu Scheitelform und Normalform (Mathe 10II, Kapitel 10.4), ca. 70 Minuten. Mit Live-Modus (Runden-Code, Beamer-Ansicht wie beim Zombie-Alarm, Zeit im Editor 30 bis 90 Minuten) und als Einzelspiel `quiz/einzeln/parabel-apokalypse.html`. Acht Räume mit steigender Schwierigkeit: 1 Klassenzimmer (y = ax²), 2 Turnhalle (a berechnen), 3 Pausenhalle (y = a(x − xS)²), 4 Mensa (Scheitelform), 5 Bibliothek (Punkte und fehlende Koordinaten), 6 Musiksaal (Scheitelform → Normalform), 7 Heizungskeller (Normalform → Scheitelform), 8 Chemiesaal (gemischt), dann der Kühlschrank mit Anwendungsaufgabe und Lösungswort. Zahlen werden je Team ausgelost. Tipp nach dem ersten, Beispielrechnung nach dem zweiten Fehler. Einzelspiel direkt in einem Raum starten: `parabel-apokalypse.html?raum=5`. Der Spielstand bleibt auf dem Gerät. Vor dem ersten Einsatz im Live-Modus die neuen `firestore.rules` veröffentlichen (Spielart `parz`, Rundenzeit bis 90 Minuten). Technik: `game-parz.js`.
 
 ### 💻 IT-Spiele
 Die Kachel **IT-Spiele** enthält mehrere Spielarten. Alle Teams spielen dieselben Level nacheinander, das Lehrer-iPad zeigt live, wer bei welchem Level ist. Sieger: die meisten geschafften Level, dann die kürzeste Zeit.
