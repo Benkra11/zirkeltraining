@@ -139,7 +139,7 @@ function sDraw(R,St){const n=R.n,x=R.x||{};
 const SAMPLES=KEYS.map(k=>({name:GS[k].n,d:{g:k,lv:0,diff:0,len:150,secs:k==='tau'?120:k==='regen'?180:120,rounds:k==='rennen'?3:k==='tau'?3:1}}));
 SAMPLES.forEach(s=>Z.late(TYPE,s.name));
 Z.GROUPS.it.solo.push({name:'Typing Games',icon:ICON,desc:'IT Modul 1.1 und 1.3 · Sechs Spiele zum Zehnfingersystem: Regen, Rhythmus, Rennen mit Tuning, Tauziehen, Turmbau und Buchstabenwurm',href:'einzeln/typing-games.html'});
-Z.GROUPS.it.desc=Z.GROUPS.it.desc.replace(' (auch live)',', Typing Games (auch live)');
+Z.GROUPS.it.desc=Z.GROUPS.it.desc.replace(' · Ohne',', Typing Games · Ohne');
 Z.register({ord:6,type:TYPE,group:'it',label:'Typing Games',icon:ICON,itemIcon:d=>ic(d&&d.g),newName:'Neues Typing Game',desc:'Zehnfingersystem live: Rennen, Wurm, Tauziehen, Turmbau, Regen und Rhythmus',
   intro:'Zehnfingersystem (IT Modul 1.1 und 1.3). Jeder Schüler spielt an einem Gerät mit echter Tastatur, der Beamer zeigt alle live.',
   samples:SAMPLES,blank:()=>({g:'rennen',lv:0,diff:0,len:150,secs:120,rounds:3}),summary,editor,prepare,count:G=>roundsOf(G.d),
