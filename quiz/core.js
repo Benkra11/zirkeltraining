@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 21';
+const VERSION='Spiele 22';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -100,7 +100,7 @@ function startView(){Z.stop();page(`
     <p class="mute">Quiz, Escape-Room, Stadt-Land-Fluss und mehr. Teams spielen auf ihren iPads, die Rangliste läuft live mit.</p>
     <div class="row" style="justify-content:center;margin-top:26px">
       <button class="big gold" data-act="beTeacher">👩‍🏫 Lehrer-iPad<br><small style="font-size:16px;font-weight:500">Spiele &amp; Rangliste</small></button>
-      <button class="big violet" data-act="beStudent">🙋 Team-iPad<br><small style="font-size:16px;font-weight:500">Mitspielen</small></button>
+      <button class="big violet" data-act="beStudent">🙋 Mitspielen<br><small style="font-size:16px;font-weight:500">mit Runden-Code</small></button>
     </div>
   </div>`)}
 acts.beTeacher=()=>{role='teacher';save('role',role);T.home()};
@@ -269,10 +269,13 @@ T.draw=()=>{if(role!=='teacher'||!G||T.where!=='live')return;
   if(G.ph==='lobby')T.lobby();else if(G.ph==='end')T.rank(true);else if(G.view==='rank')T.rank(false);
   else Z.GAMES[G.type].tDraw(G);endSync()};
 const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
+/* Link samt Runden-Code in die Zwischenablage, z. B. für Teams oder mebis */
+acts.copyLink=async(d,b)=>{const u=joinUrl(),ok=t=>{b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='🔗 Link kopieren',2500)};
+  try{await navigator.clipboard.writeText(u);ok('✔ Kopiert')}catch(e){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();ok(r?'✔ Kopiert':'Kopieren nicht möglich')}};
 T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
   if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.itemIcon?g.itemIcon(G.d):g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
     <div class="card row" style="gap:28px;align-items:center"><div class="qr" id="qr"></div><div class="grow stack">
-      <div class="mute">Auf den Team-iPads die Kamera auf den QR-Code halten oder hier öffnen:</div><div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(location.host+location.pathname)}</b></div>
+      <div class="mute">Am iPad den QR-Code scannen, am PC diese Adresse öffnen:</div><div class="row" style="gap:12px"><div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(location.host+location.pathname)}</b></div><button class="s" data-act="copyLink" title="Link mit Runden-Code kopieren, z. B. für den Klassenchat">🔗 Link kopieren</button></div>
       <div class="mute">Runden-Code</div><div class="code">${esc(G.id)}</div></div></div>
     <div class="top" style="margin-top:18px"><h3 id="cnt"></h3></div><div class="chips" id="chips"></div><div id="live"></div>
     <div class="row" style="margin-top:24px"><button class="big gold" data-act="next" id="go">Los geht's ▶</button><span class="grow"></span><button class="s" data-act="abort">Runde beenden</button></div></div>`);
