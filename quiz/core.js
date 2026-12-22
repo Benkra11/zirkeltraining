@@ -2,8 +2,8 @@
    Jede Spielart (game-*.js) meldet sich mit Z.register({...}) an. */
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
-  mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 18';
+  mathe:{label:'Mathe-Spiele',live:true,icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
+const VERSION='Spiele 23';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -100,7 +100,7 @@ function startView(){Z.stop();page(`
     <p class="mute">Quiz, Escape-Room, Stadt-Land-Fluss und mehr. Teams spielen auf ihren iPads, die Rangliste läuft live mit.</p>
     <div class="row" style="justify-content:center;margin-top:26px">
       <button class="big gold" data-act="beTeacher">👩‍🏫 Lehrer-iPad<br><small style="font-size:16px;font-weight:500">Spiele &amp; Rangliste</small></button>
-      <button class="big violet" data-act="beStudent">🙋 Team-iPad<br><small style="font-size:16px;font-weight:500">Mitspielen</small></button>
+      <button class="big violet" data-act="beStudent">🙋 Mitspielen<br><small style="font-size:16px;font-weight:500">mit Runden-Code</small></button>
     </div>
   </div>`)}
 acts.beTeacher=()=>{role='teacher';save('role',role);T.home()};
@@ -174,24 +174,26 @@ T.home=(note)=>{Z.stop();if(!lib||!lib.key)return T.login();addLate();T.where='h
   page(`<div class="top"><h2>Spielesammlung</h2><span class="pill">👩‍🏫 Lehrer-iPad</span></div>
   ${run?`<div class="card row" style="background:#ffcf3326;margin-bottom:18px"><div class="grow"><h3>Laufende Runde ${esc(G.id)}</h3><span class="mute">${esc(G.name)}</span></div><button class="gold" data-act="resume">Fortsetzen</button></div>`:''}
   <div class="hub">${hubTiles().map((x,k)=>{const n=x.types.reduce((a,t)=>a+Z.items(t).length,0);
-    return `<button data-act="${x.grp?'group':'cat'}" data-t="${x.grp||x.types[0]}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${x.icon}</span>${esc(x.label)}<small>${esc(x.desc)}</small><span class="badge">${x.grp?x.types.length+' Spielarten · ':''}${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}
+    return `<button data-act="${x.grp?'group':'cat'}" data-t="${x.grp||x.types[0]}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${x.icon}</span><span>${esc(x.label)}${x.live?LIVE_TAG:''}</span><small>${esc(x.desc)}</small><span class="badge">${x.grp?x.types.length+' Spielarten · ':''}${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}
     <button class="soon" disabled><span class="ic">✨</span>Weitere Spiele<small>bald verfügbar</small></button></div>
   <div id="m">${msg(note,true)}</div>
   <div class="row" style="margin-top:26px"><span class="grow"></span><button class="s" data-act="logout">Abmelden</button></div>`);
   refreshLib()};
 acts.resume=()=>T.live();
+/* Kennzeichnung in den Übersichten: jede angemeldete Spielart läuft live mit Runden-Code, Einzelspiele (solo) nicht */
+const LIVE_TAG=' <span class="livetag">(Live-Modus)</span>';
 /* Kacheln der Startseite: einzelne Spielarten und Kategorien (z. B. Mathe-Spiele) */
 function hubTiles(){const out=[],seen={};Z.ORDER.forEach(t=>{const g=Z.GAMES[t];
   if(g.group&&Z.GROUPS[g.group]){if(seen[g.group]){seen[g.group].types.push(t);return}const gr=Z.GROUPS[g.group];
-    out.push(seen[g.group]={grp:g.group,types:[t],icon:gr.icon,label:gr.label,desc:gr.desc});return}
-  out.push({types:[t],icon:g.icon,label:g.label,desc:g.desc})});return out.filter(x=>!x.grp).concat(out.filter(x=>x.grp))}
+    out.push(seen[g.group]={grp:g.group,types:[t],icon:gr.icon,label:gr.label,desc:gr.desc,live:gr.live});return}
+  out.push({types:[t],icon:g.icon,label:g.label,desc:g.desc,live:true})});return out.filter(x=>!x.grp).concat(out.filter(x=>x.grp))}
 acts.group=d=>T.group(d.t);
 T.group=(grp,note)=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='grp:'+grp;const gr=Z.GROUPS[grp];
   const types=Z.ORDER.filter(t=>Z.GAMES[t].group===grp).sort((a,b)=>(Z.GAMES[a].ord||0)-(Z.GAMES[b].ord||0));const COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
   page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${gr.icon} ${esc(gr.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(gr.label)}</h2>
   <div class="hub">${types.map((t,k)=>{const g=Z.GAMES[t],n=Z.items(t).length;
-    return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span>${esc(g.label)}<small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
+    return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span><span>${esc(g.label)}${LIVE_TAG}</span><small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
   ${soloList(gr.solo,true,gr.icon)}
   <div id="m">${msg(note,true)}</div>`);refreshLib()};
 /* Fertige Einzelspiele ohne Live-Modus (Liste solo an einer Spielart oder Kategorie) */
@@ -211,7 +213,7 @@ T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.ite
   <h2 style="margin-bottom:14px">${esc(g.label)}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   ${g.solo&&g.solo.length?soloList(g.solo,false,g.icon)+`<h3 style="margin:0 0 8px">Live mit Teams</h3>`:''}
   ${g.catTop?g.catTop(its):''}
-  <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
+  <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.itemIcon?g.itemIcon(it.d):esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}${LIVE_TAG}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>
   <div id="m">${msg(note)}</div>
   <div class="row" style="margin-top:20px"><button class="violet" data-act="newItem" data-t="${type}">+ Neu</button>${g.extraCatButtons?g.extraCatButtons():''}</div>`);g.catInit&&g.catInit()};
@@ -219,7 +221,7 @@ acts.newItem=d=>{const g=Z.GAMES[d.t];const it=Z.addItem(d.t,g.newName||'Neues S
 acts.edit=d=>T.edit(d.id);
 T.edit=id=>{Z.stop();const it=Z.item(id);if(!it)return T.home();T.where='edit';Z.GAMES[it.type].editor(it)};
 /* Gemeinsame Kopf- und Fußzeile für Editoren */
-Z.editHead=it=>`<div class="top"><button class="s" data-act="cat" data-t="${it.type}">← ${esc(Z.GAMES[it.type].label)}</button><span class="pill">${Z.GAMES[it.type].icon} wird automatisch gespeichert</span></div>
+Z.editHead=it=>`<div class="top"><button class="s" data-act="cat" data-t="${it.type}">← ${esc(Z.GAMES[it.type].label)}</button><span class="pill">${Z.GAMES[it.type].itemIcon?Z.GAMES[it.type].itemIcon(it.d):Z.GAMES[it.type].icon} wird automatisch gespeichert</span></div>
   <label for="iname">Name</label><input id="iname" data-item="${it.id}" data-f="iname" value="${esc(it.name)}" maxlength="60">`;
 Z.editFoot=it=>`<div id="editMsg"></div><div class="row" style="margin-top:18px"><span class="grow"></span><button class="go big" data-act="startGame" data-id="${it.id}">▶ ${esc(Z.GAMES[it.type].startLabel||'Starten')}</button></div>
   <div class="row" style="margin-top:28px"><button class="s red" data-act="delItem" data-id="${it.id}">Spiel löschen</button><button class="s" data-act="dupItem" data-id="${it.id}">Kopie anlegen</button></div>`;
@@ -269,10 +271,13 @@ T.draw=()=>{if(role!=='teacher'||!G||T.where!=='live')return;
   if(G.ph==='lobby')T.lobby();else if(G.ph==='end')T.rank(true);else if(G.view==='rank')T.rank(false);
   else Z.GAMES[G.type].tDraw(G);endSync()};
 const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
+/* Link samt Runden-Code in die Zwischenablage, z. B. für Teams oder mebis */
+acts.copyLink=async(d,b)=>{const u=joinUrl(),ok=t=>{b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='🔗 Link kopieren',2500)};
+  try{await navigator.clipboard.writeText(u);ok('✔ Kopiert')}catch(e){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();ok(r?'✔ Kopiert':'Kopieren nicht möglich')}};
 T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
-  if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
+  if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.itemIcon?g.itemIcon(G.d):g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
     <div class="card row" style="gap:28px;align-items:center"><div class="qr" id="qr"></div><div class="grow stack">
-      <div class="mute">Auf den Team-iPads die Kamera auf den QR-Code halten oder hier öffnen:</div><div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(location.host+location.pathname)}</b></div>
+      <div class="mute">Am iPad den QR-Code scannen, am PC diese Adresse öffnen:</div><div class="row" style="gap:12px"><div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(location.host+location.pathname)}</b></div><button class="s" data-act="copyLink" title="Link mit Runden-Code kopieren, z. B. für den Klassenchat">🔗 Link kopieren</button></div>
       <div class="mute">Runden-Code</div><div class="code">${esc(G.id)}</div></div></div>
     <div class="top" style="margin-top:18px"><h3 id="cnt"></h3></div><div class="chips" id="chips"></div><div id="live"></div>
     <div class="row" style="margin-top:24px"><button class="big gold" data-act="next" id="go">Los geht's ▶</button><span class="grow"></span><button class="s" data-act="abort">Runde beenden</button></div></div>`);

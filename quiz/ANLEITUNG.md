@@ -20,6 +20,8 @@ Quizfragen aus der früheren Version werden beim ersten Anmelden übernommen.
 
 ## Rubriken
 
+In den Übersichten steht **(Live-Modus)** hinter jedem Spiel, das mit Runden-Code und Teams live gespielt werden kann. Einzelspiele zum direkten Öffnen stehen unter „Ohne Live-Modus“.
+
 ### 🏆 Quiz
 Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Start wählen Sie die Rubriken aus, die Anzahl der Fragen und ob gemischt wird. So lassen sich alle Fragearten in einer Runde mischen.
 
@@ -154,6 +156,21 @@ Lampen: L aus
 **Escape-Game Cybermobbing (ohne Live-Modus):** In der Rubrik „Escape-Room“ steht oben unter „Ohne Live-Modus“ das fertige Einzelspiel `quiz/einzeln/cybermobbing.html` (IT Modul 1.4). „▶ Öffnen“ startet es direkt auf dem Gerät, ohne Runden-Code und Teams; oben links führt „← Spielesammlung“ zurück. Weitere Einzelspiele kommen in die Liste `solo` in `game-esc.js`.
 
 **Escape aus der Gruselvilla (ohne Live-Modus):** `quiz/einzeln/gruselvilla.html`, ebenfalls unter „Ohne Live-Modus“. Pixel-Abenteuer zu Ausgrenzung, Mobbing und Cybermobbing in sechs Kapiteln (Monsterschule → Weg zur Villa → Party → Eskalation → eingesperrt in der Bibliothek → Hilfe bei Eltern und Lehrerin). Die Schüler wählen Werwolf (Spieler) oder Vampirin (Spielerin) und einen Namen. Rätsel: Spint-Geschicklichkeitsspiel, Zahlenschloss am Friedhofstor, Sortieren „grenzt aus / hilft“, Screenshots als Beweise sichern, Bücher-Regenbogen, Spiegelschrift, Buchstabenschloss, Bericht für die Lehrerin. Kein Zeitlimit, jedes Rätsel hat einen Tipp. Der Spielstand wird zu Beginn jedes Kapitels auf dem Gerät gespeichert. Am Ende: Abzeichen, Merksätze, Hilfe-Adressen (Nummer gegen Kummer 116 111, juuuport.de) und Gesprächsimpulse für die Klasse. Direkt zu einem Kapitel springen: `gruselvilla.html?kapitel=weg` (bzw. `party`, `bib`, `zuhause`, `lehrer`).
+
+**⌨️ Typing Games (ohne Live-Modus):** `quiz/einzeln/typing-games.html` (IT Modul 1.1 und 1.3, Zehnfingersystem). Adresse für Schüler zum Üben: https://benkra11.github.io/zirkeltraining/quiz/einzeln/typing-games.html. Es braucht eine echte Tastatur (PC oder iPad mit Tastatur). Fünf Lernstände: Grundreihe, obere Reihe, untere Reihe, Großschreibung, Ziffern und Zeichen.
+
+| Spiel | Ablauf |
+|---|---|
+| Tasten-Regen | Fallende Buchstaben tippen, fünf Leben, jede Welle wird schneller. |
+| Finger-Rhythmus | Acht Bahnen für acht Finger, Tasten im Takt der Musik treffen. Drei eigene Stücke (Leicht: Sonnentakt, Mittel: Nachtflug, Schwer: Pausenhof-Funk), im Browser erzeugt, ohne fremde Musikrechte. Serien erhöhen den Faktor und machen die Musik voller. |
+| Tipp-Rennen | Cup aus drei Rennen (10/8/6/5 Punkte). Fehler bremsen, 12 richtige Anschläge in Folge = 1 Münze. Items (Enter): Turbo, Schutzschild, Ölfleck, Nebel, Buchstabensalat. In der Garage (nur im Tipp-Rennen: auf der Startseite, zwischen den Rennen und live nach der Zieleinfahrt) kaufen Münzen Lack, Karosserie, Felgen, Spoiler, Aufkleber, Auspuffflammen und Unterbodenlicht (nur Optik). |
+| Tauziehen | Jeder richtige Anschlag zieht, fehlerfreie Wörter besonders stark. Gegner ist der Computer. |
+| Turmbau | Jedes Wort ist ein Stockwerk. Fehler lassen den Turm wackeln, bei zu vielen stürzen bis zu drei Stockwerke ab. |
+| Buchstabenwurm | Wörter fliegen auf den Wurm zu. Tippt man eines an, kriecht er in dessen Richtung und frisst es; dazwischen kriecht er frei umher (Pfeiltasten lenken). Bei Begegnungen kann jeder das Wort des anderen klauen und das eigene verteidigen, die Reihenfolge ist frei. Der Schnellere bekommt oder behält die Buchstaben. |
+
+Nach jedem Spiel gibt es Anschläge pro Minute, Fehlerquote und die häufigsten Fehlertasten mit dem zuständigen Finger. Münzen, Tuning und Rekorde liegen nur im Browser des Geräts; mit dem Garagen-Code nehmen Schüler ihre Garage auf ein anderes Gerät mit.
+
+**⌨️ Typing Games live:** Spielart in den IT-Spielen mit Runden-Code, ein Gerät pro Schüler. Im Editor wählen Sie Spiel, Lernstand, Schwierigkeit, Zeit und Runden (Rennen: Streckenlänge, immer drei Rennen). Der Beamer zeigt Rennstrecke, Türme, Würmer, Seil oder Punktebalken. **Das Lehrer-Gerät muss während der Runde offen und sichtbar bleiben**, weil es Spielstände, Items und Begegnungen verteilt. Tauziehen: Rot und Blau werden automatisch eingeteilt, gewertet wird die durchschnittliche Zugkraft, der Sieg zählt 100 Punkte extra. Wurm: etwa alle 20 Sekunden neue Paarungen, nicht in den letzten 22 Sekunden. Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `tipp`). Technik: `game-type.js`.
 
 **Mondbasis LUNA-5008 (ohne Live-Modus):** In der Kategorie „IT-Spiele“ steht unter den Spielarten „Ohne Live-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Es öffnet sich direkt auf dem Gerät; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
 

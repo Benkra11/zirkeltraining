@@ -265,6 +265,7 @@ footer button{font-size:14px;min-height:32px;padding:2px 8px;color:#ffffff90}
 .tl span{font-size:clamp(16px,2vw,22px);font-weight:600;line-height:1.2}
 .tl i{font-style:normal;font-weight:700;font-size:22px}
 @media (max-width:700px){.tline{grid-auto-flow:row}.tline::before{display:none}.tl{flex-direction:row;justify-content:flex-start;text-align:left}}
+.livetag{font-size:.72em;font-weight:500;opacity:.85;white-space:nowrap}
 /* Vollbild-Knopf (nur Lehrer) */
 #fsBtn{display:none;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:50;min-height:44px;padding:6px 14px;font-size:16px;border-radius:12px;background:#ffffff26;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.75}
 #fsBtn:hover,#fsBtn:focus-visible{opacity:1}
@@ -287,7 +288,7 @@ body.endOn #endBtn{display:inline-flex}
 <div id="app"></div>
 <script src="../firebase-config.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script src="core.js?v=19"></script>
+<script src="core.js?v=24"></script>
 <script src="worldmap.js?v=6"></script>
 <script src="media.js?v=8"></script>
 <script src="quiz-pool.js?v=12"></script>
@@ -300,7 +301,7 @@ body.endOn #endBtn{display:inline-flex}
 <script src="game-stat.js?v=10"></script>
 <script src="game-graph.js?v=10"></script>
 <script src="game-duel.js?v=10"></script>
-<script src="it-common.js?v=18"></script>
+<script src="it-common.js?v=19"></script>
 <script src="robo-engine.js?v=11"></script>
 <script src="logic-engine.js?v=11"></script>
 <script src="game-robo.js?v=11"></script>
@@ -308,6 +309,7 @@ body.endOn #endBtn{display:inline-flex}
 <script src="game-srv.js?v=12"></script>
 <script src="game-luna.js?v=16"></script>
 <script src="game-zomb.js?v=1"></script>
+<script src="game-type.js?v=5"></script>
 <script>Z.boot()</script>
 </body>
 </html>
