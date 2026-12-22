@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Grand Hotel Subnetz</title>
+<style>
+:root{--brass:#e0ad4a;--mint:#9ff0dc;--night:#130e24;--wine:#7b1e3a;--ink:#2a1c2b;--ink2:#6b5a66;--line:#dccfb4;--paper:#f8f1e0;--ok:#23805a;--ok-bg:#dff2e6;--bad:#b3322c;--bad-bg:#f9e2dd;--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Calibri,system-ui,Arial,sans-serif;background:radial-gradient(ellipse at 75% -10%,#3c2a5e,#130e24 60%);color:var(--ink);min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:#0d0919;color:#fff;padding:10px 18px;border-bottom:3px solid var(--brass)}
+.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .back{color:#fff;text-decoration:none;font-weight:700;background:#ffffff1f;border-radius:10px;padding:6px 12px;font-size:.9rem}
+.badge{background:var(--brass);color:#2a1c05;font-weight:800;border-radius:8px;padding:4px 12px;font-size:.85rem}
+.top h1{margin:0;font:700 1.3rem var(--serif);letter-spacing:.03em}.top p{margin:0;color:#cfc3e6;font-size:.88rem}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 30px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;color:#fff}
+.box{background:#211837;border:2px solid #4b3a72;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;align-items:center;gap:8px;font-size:.95rem;min-height:44px}
+button.box{font:inherit;font-weight:700;color:#fff;cursor:pointer}
+.it{width:30px;height:30px;border-radius:8px;border:2px dashed #6d5a99;display:grid;place-items:center;filter:grayscale(1);opacity:.4}
+.it.got{filter:none;opacity:1;border:2px solid var(--brass);background:#3a2a1a}
+.en{width:110px;height:14px;border-radius:7px;background:#0d0919;border:2px solid #6d5a99;overflow:hidden}
+.en i{display:block;height:100%;background:linear-gradient(90deg,#ff9f3d,#ffe08a);transition:width .4s}
+.en.crit i{background:#ff5a4d;animation:bl .6s infinite}
+.slots{display:flex;gap:4px}
+.slot{width:28px;height:32px;border-radius:7px;border:2px dashed #6d5a99;display:grid;place-items:center;font:800 1.15rem var(--serif);color:var(--brass)}
+.slot.got{border:2px solid var(--brass);background:#3a2a1a}
+.main{display:flex;gap:16px;align-items:center;justify-content:center}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;flex:1;max-width:max(320px,calc((100vh - 230px) * 1.7778));box-shadow:0 0 0 3px var(--brass),0 0 0 7px #3a2410,0 14px 40px rgba(0,0,0,.6)}
+canvas#game{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.goal{position:absolute;left:8px;top:8px;background:rgba(13,9,25,.82);color:#fff;padding:5px 11px;border-radius:10px;font-weight:600;font-size:.86rem;max-width:70%;border-left:4px solid var(--brass);pointer-events:none}
+.msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(13,9,25,.95);color:#fff;padding:9px 15px;border-radius:12px;font-weight:700;width:max-content;max-width:94%;text-align:center;border:2px solid var(--mint);display:none;font-size:.98rem;pointer-events:none}
+.msg.item{border-color:#ffd54a}.msg.hit{border-color:#ff5a4d}
+.lift{position:absolute;inset:0;background:#0d0919;color:var(--brass);display:none;flex-direction:column;align-items:center;justify-content:center;font:700 clamp(1.4rem,4vw,2.4rem) var(--serif);text-align:center;gap:8px}
+.lift.show{display:flex;animation:fd .35s}.lift small{font:600 1rem "Segoe UI",sans-serif;color:#cfc3e6;max-width:80%}
+@keyframes fd{from{opacity:0}}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:6px;touch-action:none;flex:none}
+.dpad button{border:0;border-radius:14px;background:#3a2a5c;color:#fff;font-size:1.5rem;font-weight:800;cursor:pointer;touch-action:none;box-shadow:0 4px 0 #0008}
+.dpad button.pressed{background:var(--brass);color:#2a1c05}
+.dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}.dpad .r{grid-column:3;grid-row:2}.dpad .d{grid-column:2;grid-row:3}
+.help{color:#cfc3e6;font-size:.9rem;margin-top:14px;line-height:1.5}
+@media(orientation:portrait){.main{flex-direction:column}.stage{width:100%;max-width:none;flex:none}}
+@media(max-width:760px){.main{flex-direction:column}.stage{width:100%}.en{width:70px}.goal{font-size:.74rem;max-width:86%}.msg{font-size:.85rem}}
+@keyframes bl{50%{opacity:.3}}
+.ov{position:fixed;inset:0;background:rgba(10,6,20,.86);display:none;align-items:flex-start;justify-content:center;padding:20px 14px;overflow-y:auto;z-index:20}
+.ov.show{display:flex}.ov.mid{align-items:center}
+.panel{background:var(--paper);border-radius:16px;max-width:840px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 3px var(--brass)}
+.panel h2{margin:0 0 2px;color:var(--wine);font:700 1.45rem var(--serif)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.who canvas{width:60px;height:60px;border-radius:12px;background:#211837;flex:none}
+.who .t{color:var(--ink2);font-size:.95rem}.who .g{flex:1}
+.pdots{display:flex;gap:6px}.pdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brass)}.pdots i.on{background:var(--brass)}.pdots i.cur{box-shadow:0 0 0 3px #e0ad4a55}
+.say{background:#efe4c8;border-radius:12px;padding:10px 14px;margin:8px 0 12px;font-family:var(--serif);font-size:1.05rem;line-height:1.45}
+.qt{font-weight:700;margin:4px 0 12px;font-size:1.08rem;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:7px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.opt.sel{border-color:var(--wine);background:#f7e6ea;font-weight:700}
+.prow{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--line)}
+.prow.bad{background:var(--bad-bg);border-radius:8px}.prow.good{background:var(--ok-bg);border-radius:8px}
+.prow .tx{font-weight:600}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:.94rem;cursor:pointer;font-weight:600;color:var(--ink)}
+.chip.sel{background:var(--wine);border-color:var(--wine);color:#fff}
+.inp{font:inherit;font-size:1.3rem;font-weight:700;padding:10px 12px;border:3px solid var(--line);border-radius:12px;width:210px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.unit{font-size:1.15rem;font-weight:700;margin-left:8px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:10px;border:2px dashed var(--line);border-radius:12px;background:#fffaf0}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.bin{border:3px dashed #c9b27d;border-radius:14px;padding:10px;min-height:110px;background:#f3e8cd;cursor:pointer}
+.bin.hot{background:#fbe3ae;border-color:var(--brass)}
+.bin h4{margin:0 0 8px;font-size:1rem}
+.card{border:2px solid #c9b27d;background:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;cursor:grab;touch-action:none;color:var(--ink);text-align:left}
+.card.sel{outline:3px solid #ffb000}
+.card.good{border-color:var(--ok);background:var(--ok-bg)}.card.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ghost{position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 10px 24px #0006}
+.match{display:grid;grid-template-columns:1fr 1.6fr;gap:10px 14px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mi{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;font:inherit;cursor:pointer;text-align:left;color:var(--ink)}
+.mi.sel{border-color:#ffb000;background:#fff3cf}
+.tag{min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:.85rem;background:#cbbfa5;flex:none}
+.mi.good{border-color:var(--ok)}.mi.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ord{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:7px}
+.ord li{display:flex;align-items:center;gap:10px;border:2px dashed var(--line);border-radius:12px;padding:9px 12px;min-height:48px;background:#fffaf0;color:var(--ink2)}
+.ord li.f{border-style:solid;background:#fff;color:var(--ink);cursor:pointer;font-weight:600}
+.ord li.good{border-color:var(--ok);background:var(--ok-bg)}.ord li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.topo>div{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px;text-align:center}
+.topo>div.good{border-color:var(--ok);background:var(--ok-bg)}.topo>div.bad{border-color:var(--bad);background:var(--bad-bg)}
+.topo svg{width:100%;height:110px}.topo .chips{justify-content:center;gap:5px}.topo .chip{padding:7px 10px;font-size:.84rem}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden;font-size:.96rem;margin:8px 0}
+.tbl th{background:var(--wine);color:#fff;text-align:left;padding:8px 10px}
+.tbl td{padding:0;border-top:1px solid var(--line)}.tbl td span{display:block;padding:11px 10px}
+.tbl td button{width:100%;text-align:left;background:transparent;border:0;font:inherit;padding:11px 10px;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
+.tbl td.sel button{background:#fff3cf;box-shadow:inset 0 0 0 3px #ffb000;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tool{border:3px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:8px;text-align:left}
+.tool small{display:block;font-weight:500;color:var(--ink2)}
+.tool.sel{border-color:var(--wine);background:#f7e6ea}
+.board{width:100%;background:#241a3c;border-radius:14px;touch-action:none;display:block}
+.board .nd{cursor:pointer}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px;margin:10px 0}
+.key{border:2px solid #c9b27d;background:#fff;border-radius:10px;padding:9px 8px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+.key small{display:block;font-weight:600;color:var(--ink2);font-size:.8rem;min-height:1.1em}
+.key.occ{background:#e9dcc0}
+.guest{display:flex;gap:12px;align-items:center;background:#211837;color:#fff;border-radius:14px;padding:10px 14px}
+.guest canvas{width:64px;height:64px;flex:none}.guest code{color:var(--mint);font-weight:700;font-size:1.05rem}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}@media(max-width:640px){.two,.match{grid-template-columns:1fr}.match{gap:16px}}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:var(--brass);color:#2a1c05}.btn.go{background:var(--ok)}.btn.light{background:#e8dcc0;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;font-weight:600;line-height:1.45}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}.fb.good{background:var(--ok-bg);color:var(--ok)}
+.big{font:800 3.4rem var(--serif);color:var(--wine);text-align:center;margin:4px 0}
+.code{font:700 2rem var(--serif);letter-spacing:.4em;text-transform:uppercase;text-align:center;width:100%;padding:12px;border:3px solid var(--line);border-radius:14px;color:var(--ink);background:#fff}
+.c{text-align:center}
+.story{background:#efe4c8;border-radius:14px;padding:12px 16px;margin:12px 0;line-height:1.5}.story ul{margin:8px 0 0;padding-left:20px}
+.title{max-width:720px;width:100%;text-align:center;color:#fff}
+.title canvas{width:min(100%,560px);border-radius:14px;box-shadow:0 0 0 3px var(--brass)}
+.title .logo{font:700 clamp(2rem,7vw,3.4rem) var(--serif);color:var(--brass);margin:12px 0 0;line-height:1.05}
+.title .sub{color:var(--mint);font-weight:600;font-size:1.1rem;margin-top:6px}
+.title p{color:#e2d9f3;font-size:1.05rem;line-height:1.5}
+.avs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.av{border:3px solid var(--line);background:#fff;border-radius:14px;padding:8px;cursor:pointer}.av canvas{width:64px;height:64px;display:block}.av.sel{border-color:var(--wine);background:#f7e6ea}
+body.live .top{display:none}body.live .wrap{padding-top:6px}body.live .nolive{display:none!important}
+body:not(.live) .onlylive{display:none!important}
+.pump{max-width:620px;width:100%;background:#211837;border-radius:18px;padding:22px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 3px var(--brass)}
+.pump h2{margin:0 0 6px;color:var(--brass);font:700 1.6rem var(--serif)}.pump p{color:#e2d9f3;margin:6px 0 14px}
+.ptrack{position:relative;height:46px;border-radius:12px;background:#0d0919;border:2px solid #6d5a99;overflow:hidden;margin:16px 0}
+.pzone{position:absolute;top:0;bottom:0;background:rgba(255,190,80,.4);border-left:3px solid #ffbe50;border-right:3px solid #ffbe50}
+.pneedle{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--mint)}
+.ptanks{display:flex;justify-content:center;gap:12px;font-size:2rem}.ptank{filter:grayscale(1);opacity:.35}.ptank.full{filter:none;opacity:1}
+.pbtn{font-size:1.4rem;padding:16px 36px}.pfb{min-height:1.6em;font-weight:700;margin-top:10px}
+.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dt{height:12px;border-radius:6px;background:#0d0919;overflow:hidden;margin:10px 0}.dt i{display:block;height:100%;background:var(--brass)}
+.dst{font:600 1.35rem var(--serif);min-height:5.2em;display:grid;place-items:center;line-height:1.35}
+.pips{display:flex;gap:6px;justify-content:center;margin:8px 0}.pips i{width:20px;height:20px;border-radius:50%;border:2px solid #6d5a99}.pips i.y{background:#3ddc84;border-color:#3ddc84}.pips i.n{background:#ff5a4d;border-color:#ff5a4d}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="back" href="../">← Spielesammlung</a>
+  <span class="badge">IT · Modul 2.5.1</span>
+  <div><h1>Grand Hotel Subnetz</h1><p>Escape-Game: Datennetze I</p></div>
+</div></div>
+<div class="wrap">
+  <div class="hud">
+    <div class="box">📍 <span id="roomName">Keller</span></div>
+    <div class="box" title="Kerzenlicht">🕯️ <div class="en" id="en"><i id="enbar" style="width:100%"></i></div><span id="ent">100 %</span></div>
+    <div class="box">Fund <div class="it" id="inv"></div></div>
+    <div class="box">Code <div class="slots" id="slots"></div></div>
+    <div class="box">⏱ <span id="timer">00:00</span></div>
+    <button class="box" id="btnSnd" aria-label="Ton ein oder aus">🔇</button>
+  </div>
+  <div class="main">
+    <div class="stage"><canvas id="game" width="1280" height="720"></canvas><div class="goal" id="goal"></div><div class="msg" id="msg" role="status"></div><div class="lift" id="lift"></div></div>
+    <div class="dpad" id="dpad"><button class="u" data-d="0,-1" aria-label="Hoch">▲</button><button class="l" data-d="-1,0" aria-label="Links">◀</button><button class="r" data-d="1,0" aria-label="Rechts">▶</button><button class="d" data-d="0,1" aria-label="Runter">▼</button></div>
+  </div>
+  <div class="help"><b>Steuerung:</b> Pfeiltasten / WASD, Steuerkreuz oder einfach auf das Ziel tippen. Lauft gegen Figuren und Geräte mit <b style="color:#ffd54a">!</b>, um Aufgaben zu lösen, und gegen Möbel, um sie zu durchsuchen. <b>Rote Poltergeister</b> pusten eure Kerze aus. Neben brennenden Leuchtern seid ihr vor ihnen sicher.</div>
+</div>
+
+<div class="ov show mid" id="ovTitle"><div class="title">
+  <canvas id="tcv" width="560" height="250"></canvas>
+  <div class="logo">Grand Hotel Subnetz</div>
+  <div class="sub">Kein Anschluss unter dieser Adresse</div>
+  <p>Seit dem 1. Januar 1983 hat hier keine Nachricht mehr ihr Ziel erreicht. Die Gäste spuken noch immer durch die Flure. Heute ist eure erste Nachtschicht.</p>
+  <div class="row" style="justify-content:center"><button class="btn alt" id="btnTitle" style="font-size:1.2rem;padding:14px 34px">Schicht antreten</button><button class="btn light" id="btnCont" style="display:none">Weiterspielen</button></div>
+</div></div>
+<div class="ov" id="ovStory"><div class="panel">
+  <h2>Dienstanweisung für den Nachtportier</h2>
+  <div class="story">
+    <p style="margin-top:0">Punkt Mitternacht fallen alle Türen ins Schloss. <b>Graf Timeout</b>, der Hoteldirektor, hat das Netzwerk lahmgelegt. Bringt es wieder in Gang, dann finden die Geister Ruhe und ihr den Ausgang.</p>
+    <ul>
+      <li>Ihr arbeitet euch vom <b>Keller</b> bis zum <b>Dachboden</b> hoch: fünf Stockwerke, je zwei Aufgaben (!).</li>
+      <li>Der Lift fährt erst weiter, wenn <b>beide Aufgaben</b> gelöst sind und ihr das <b>versteckte Teil</b> im Stockwerk gefunden habt. Durchsucht die Möbel!</li>
+      <li>Eure <b>Kerze 🕯️</b> brennt herunter. Fehler und Poltergeister kosten Licht, neue Kerzen sind versteckt.</li>
+      <li>Jedes Stockwerk bringt einen <b>Buchstaben</b> für den Code an der Turmtür.</li>
+    </ul>
+  </div>
+  <p class="c" style="margin:6px 0"><b>Wer übernimmt die Schicht?</b></p>
+  <div class="avs" id="avs"></div>
+  <div class="row" style="justify-content:center"><button class="btn go" id="btnGo">In den Keller</button></div>
+</div></div>
+<div class="ov" id="ovSt"><div class="panel" id="stPanel"></div></div>
+<div class="ov mid" id="ovPump" style="z-index:30"><div class="pump" id="pumpBox">
+  <h2>Die Kerze ist aus!</h2>
+  <p>Zündet sie wieder an: Drückt <b>Anzünden</b>, wenn der Zeiger im <b style="color:#ffbe50">hellen Bereich</b> ist. Ihr braucht drei Treffer.</p>
+  <div class="ptanks" id="pTanks"></div>
+  <div class="ptrack"><div class="pzone" id="pZone"></div><div class="pneedle" id="pNeedle"></div></div>
+  <button class="btn alt pbtn" id="btnPump">Anzünden</button>
+  <div class="pfb" id="pFb"></div>
+</div></div>
+<div class="ov mid" id="ovDuel" style="z-index:25"><div class="pump" id="duelBox"></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= STOCKWERKE =================
+   # Wand · Buchstaben = Möbel (durchsuchbar) · I = Leuchter (Schutz vor Poltergeistern) · 1/2 = Aufgaben · L = Lift · @ = Start
+   x y z = Leuchter der drei Flügel (Geisterumzug) · 3–8 = Namensgeister (DNS) · Y = Turmtür */
+const FLOORS=[
+{name:"Keller",sh:"Keller",item:["🔌","Sicherung"],letter:"K",evil:[[14,9],[24,13]],map:[
+"################################",
+"#KK..FF#HHH....I.#SS.SS.SS#..L.#",
+"#......#.........#........#....#",
+"#.@......KK..FF......2.........#",
+"#......#.........#........#..I.#",
+"#I..WW.#..1......#SS.SS.I.#....#",
+"####.######..#############..####",
+"#......#.........#.............#",
+"#.FFF....KKK..I....WWW..WWW..K.#",
+"#.FFF..#.KKK.....#.............#",
+"#......#......FF...FF..KK..I...#",
+"#..I...#.KK......#..........WW.#",
+"####.#####..##########..########",
+"#..............................#",
+"#.WWWW..I..WWWW....WWWW..I..KK.#",
+"#..............................#",
+"#KK...FF....KK...I...FF....HH..#",
+"################################"]},
+{name:"Lobby",sh:"Lobby",item:["🔑","Etagenschlüssel"],letter:"T",evil:[[12,9],[22,14]],map:[
+"################################",
+"#P..CC..I...GG..AA..GG..I..CC.P#",
+"#..............................#",
+"#....DDDDDDD.......TT..........#",
+"#....D..1..D...................#",
+"#..............2...........OO..#",
+"#..I....................I......#",
+"######..######....######..######",
+"#OO..T.#..........#....TT...OO.#",
+"#......#..P....P..#............#",
+"#.................#...OO...I...#",
+"#..I...#..OO.OO...#............#",
+"#OO..CC#..........#.AA......CC.#",
+"####..####......######..########",
+"#...........I..................#",
+"#.@....P.......AA..OO..P...I.L.#",
+"#CC.........TT......TT.........#",
+"################################"]},
+{name:"Zimmerflur",sh:"Zimmer",item:["🗝️","Bibliotheksschlüssel"],letter:"A",evil:[[14,12],[25,12]],map:[
+"################################",
+"#BB..x..BB#BB...y...BB#BB..z.BB#",
+"#BB.....BB#BB.......BB#BB....BB#",
+"#N.......N#N.........N#N......N#",
+"#.........#...........#........#",
+"#..CC.....#....TT.....#...CC...#",
+"#BB.....BB#BB.......BB#BB....BB#",
+"#BB.....BB#BB.......BB#BB....BB#",
+"#.........#...........#........#",
+"####..#########..##########..###",
+"#..............................#",
+"#.@..1.....................L...#",
+"#..............................#",
+"#PP..I..AA..CC..I..AA..PP..I...#",
+"#....................#.........#",
+"#..GG...OO..TT..OO...#..2...CC.#",
+"#CC................P...........#",
+"################################"]},
+{name:"Bibliothek",sh:"Bibliothek",item:["🪝","Dachlukenhaken"],letter:"P",evil:[[9,8],[21,12]],map:[
+"################################",
+"#RRRRRR..I..RRRRRR..RRRRRR...3.#",
+"#..............................#",
+"#.@............................#",
+"#RRRR..RRRR..RRRR..RRRR..RRRR..#",
+"#RRRR..RRRR..RRRR..RRRR..RRRR..#",
+"#..............................#",
+"#..4...............5.....I.....#",
+"#..............................#",
+"#RRRR..TTT..RRRR..TTT..RRRR..L.#",
+"#RRRR..TTT..RRRR..TTT..RRRR....#",
+"#..............................#",
+"#.....I....1........I......6...#",
+"#..............................#",
+"#RRRR..RRRR..RRRR..RRRR..RRRR..#",
+"#..............................#",
+"#.7....CC..OO...2..OO..CC...8..#",
+"################################"]},
+{name:"Dachboden",sh:"Dachboden",item:["🔔","Turmglocken-Seil"],letter:"E",evil:[[12,7],[20,12],[26,6]],map:[
+"################################",
+"####UU...KK..GG...VV...KK..#####",
+"###..........................###",
+"##.@..I.................I.....##",
+"#....UUU......1......UU........#",
+"#....UUU...................QQ..#",
+"#..............KKK.............#",
+"#..KK....OO....KKK...VV....I...#",
+"#..KK....OO..I.................#",
+"#..................GG..........#",
+"#....QQ................UUU.....#",
+"#....QQ...VV.....2.....UUU..KK.#",
+"#.I...........................K#",
+"#.......KKK......UU............#",
+"#..GG...KKK..I...UU...I..VV....#",
+"##............................##",
+"###UU...QQ....OO....KK...YY..###",
+"################################"]}];
+const W=32,H=18,NF=5,NS=10,N=11;// 5 Stockwerke, 10 Aufgaben, +1 für den Ausgang
+const CODE="PAKET";
+const TX={
+ K:["Eine Kiste voller Netzwerkkabel. Alle verknotet.","Leere Kartons: „Vorsicht, Gespenst!“","In der Kiste liegt ein Modem aus den Neunzigern."],
+ F:["Das Fass ist leer. Es riecht nach altem Traubensaft.","Hinter dem Fass wohnt eine sehr beleidigte Maus."],
+ H:["Der Heizkessel gluckert. Lieber nicht anfassen.","Warm hier. Ein Geist trocknet sein Laken."],
+ S:["Dieser Server läuft seit 1983 ohne Neustart.","Die Lämpchen blinken: SOS. Oder ist das nur Datenverkehr?"],
+ W:["Ein Regal mit eingestaubten Einmachgläsern.","Etikett: „Himbeersirup 1912“. Lieber nicht."],
+ P:["In der Zimmerpalme sitzt eine Plastikspinne. Hoffentlich.","Der Topf braucht dringend Wasser."],
+ C:["In der Schublade: 43 einzelne Socken.","Nur Hotelprospekte: „Bei uns bleibt man für immer.“","Eine Postkarte ohne Empfängeradresse. Typisch."],
+ G:["Die Standuhr zeigt 00:00. Seit vierzig Jahren.","Tick. Tack. Tick. Timeout."],
+ A:["Die Ritterrüstung nickt euch zu. Ganz leicht.","Leer. Aber wer hat dann gerade geniest?"],
+ D:["Unter dem Tresen: Kaugummi in fossilem Zustand.","Die Klingel an der Rezeption klingelt von selbst."],
+ T:["Auf dem Tisch steht kalter Tee. Er dampft trotzdem.","Ein angefangenes Kartenspiel. Die Karten schweben."],
+ O:["Zwischen den Polstern: 12 Pfennig und ein Knopf.","Das Sofa seufzt, als ihr es berührt."],
+ B:["Unter dem Bett: nichts. Wirklich nichts. Puh.","Das Kissen ist noch eiskalt.","Jemand hat das Bett von innen gemacht."],
+ N:["Im Nachttisch liegt ein Wecker ohne Zeiger.","Ein Zettel: „WLAN-Passwort an der Rezeption erfragen“."],
+ R:["„Wie werde ich sichtbar?“, Band 3 von 12.","„Router für Untote“, ein echter Klassiker.","Das Buch flüstert: „Pssst!“","„Das große Buch der Portnummern“. 65 536 Seiten lang."],
+ U:["Die Truhe ist voller Bettlaken mit Augenlöchern.","Eine Truhe mit alten Hotelschlüsseln. Keiner passt."],
+ V:["Der Spiegel zeigt alle im Raum. Es sind mehr als gedacht.","Euer Spiegelbild winkt zuerst."],
+ Q:["Das Grammophon spielt rückwärts.","Kratz … kratz … „Kein Anschluss unter dieser Nummer“ … kratz."],
+ Y:[]};
+
+/* ================= AUFGABEN =================
+   Typen: mc, num, match, sort, pick, order, topo, net (Verkabeln), dhcp (Schlüsselbrett), cell (Fehlersuche), route (Rohrpost) */
+const PICK=(r,a)=>a[Math.floor(r()*a.length)];
+const NETNAME={cu:"Kupferkabel",lwl:"Glasfaser",wl:"WLAN"};
+const STATIONS=[
+/* ---- Keller ---- */
+{who:"Hausmeister Kasimir",role:"Hausgeist · Keller",look:{c:"#bfe9ff",hat:"cap"},
+ intro:"„Endlich Personal! Der Graf hat alle Schilder vertauscht. Ohne funktionierende Technik im Keller geht im ganzen Haus nichts.“",
+ tasks:()=>[
+  {type:"match",q:"Welches Gerät hat welche Aufgabe? Tippt links und dann rechts. Zwei Erklärungen bleiben übrig.",
+   left:["Switch","Router","Access Point","Server","Client","Netzwerkkarte"],
+   right:["verbindet Geräte innerhalb eines lokalen Netzwerks","verbindet verschiedene Netzwerke miteinander, z. B. Heimnetz und Internet","verbindet Geräte per Funk mit dem Netzwerk","stellt Dienste für andere Geräte bereit","nutzt die Dienste eines anderen Geräts","baut in ein Gerät den Netzwerkanschluss ein und trägt die MAC-Adresse","kühlt den Prozessor","zeigt Bilder auf dem Bildschirm an"],
+   why:"Merkhilfe: Der Switch arbeitet innerhalb eines Netzes, der Router zwischen Netzen. Der Client fragt, der Server liefert."},
+  {type:"sort",q:"Kabel oder kein Kabel? Zieht die Übertragungsmedien in den richtigen Behälter (oder Kärtchen antippen, dann Behälter antippen).",bins:["Leitungsgebunden","Nicht leitungsgebunden"],
+   cards:[["Twisted-Pair-Kabel",0],["Glasfaserkabel",0],["Koaxialkabel",0],["Powerline (Stromleitung)",0],["WLAN",1],["Bluetooth",1],["Mobilfunk (5G)",1],["Satellitenfunk",1]],
+   why:"Leitungsgebunden heißt: Die Daten laufen durch ein Kabel, egal ob Kupfer, Glas oder Stromleitung. Alles andere ist Funk."}]},
+{who:"Verteilerschrank",role:"Netzwerktechnik · Keller",look:null,
+ intro:"Funken sprühen. Auf dem Display steht: KEINE VERBINDUNG. Jemand hat sämtliche Kabel herausgerissen.",
+ tasks:r=>{const [mb,rate,t]=PICK(r,[[500,100,40],[250,50,40],[750,100,60],[300,100,24],[600,100,48],[250,100,20],[125,50,20]]);return [
+  {type:"topo",q:"Im Schrank hängen vier alte Netzpläne. Welche Topologie ist das jeweils?",labels:["Stern","Ring","Bus","Vermascht"],
+   tip:"Gibt es einen Mittelpunkt? Einen Kreis? Eine gemeinsame Leitung? Oder viele direkte Wege?",
+   why:"Stern: alle hängen an einem Mittelpunkt (heute üblich, mit Switch). Ring: im Kreis. Bus: alle an einer Leitung. Vermascht: viele Wege zwischen den Geräten."},
+  {type:"net",q:"Verkabelt das Hotel neu! Wählt unten ein Medium und zieht dann von Gerät zu Gerät (oder beide nacheinander antippen). Der Switch ist der Sternpunkt. Nochmal verbinden löscht die Leitung.",
+   tip:"Rote Leitungen passen nicht. Achtet auf Entfernungen und darauf, welches Gerät funkt.",
+   why:"Sternpunkt ist der Switch. Kupferkabel reicht bis etwa 100 m, für 400 m braucht ihr Glasfaser. Das Tablet funkt zum Access Point, und der hängt per Kabel am Switch."},
+  {type:"num",q:`Testlauf: Eine Datei mit ${mb} MB wird mit ${rate} Mbit/s übertragen. Wie viele Sekunden dauert das mindestens?`,a:t,unit:"Sekunden",
+   tip:"Achtung: MB sind Megabyte, Mbit sind Megabit. 1 Byte = 8 Bit. Rechnet erst die Dateigröße um und teilt dann durch den Datendurchsatz.",
+   why:`1 Byte = 8 Bit, also ${mb} MB · 8 = ${mb*8} Mbit. Dann ${mb*8} Mbit : ${rate} Mbit/s = ${t} s.`}]}},
+/* ---- Lobby ---- */
+{who:"Concierge Adelheid",role:"Hausgeist · Rezeption",look:{c:"#ffd9ec",hat:"bun"},
+ intro:"„Willkommen im Grand Hotel Subnetz! Bei uns hat jeder Gast einen Ausweis und eine Zimmernummer. Im Netzwerk heißt das MAC-Adresse und IP-Adresse. Bitte nicht verwechseln, das gibt Beschwerden.“",
+ tasks:()=>[
+  {type:"sort",q:"Ausweis oder Zimmernummer? Was gehört zur MAC-Adresse, was zur IP-Adresse?",bins:["MAC-Adresse (Ausweis)","IP-Adresse (Zimmernummer)"],
+   cards:[["A4:5E:60:C2:19:0F",0],["192.168.0.15",1],["vom Hersteller der Netzwerkkarte vergeben",0],["kann sich in einem anderen Netz ändern",1],["12 Hexadezimalziffern",0],["vier Zahlen von 0 bis 255",1],["physische Adresse",0],["logische Adresse",1]],
+   why:"Die MAC-Adresse gehört fest zur Netzwerkkarte wie ein Ausweis zur Person. Die IP-Adresse bekommt ein Gerät je nach Netz, wie eine Zimmernummer im Hotel."},
+  {type:"pick",q:"Welche dieser IPv4-Adressen sind gültig?",labels:["gültig","ungültig"],
+   rows:[["192.168.1.20",0],["192.168.1.256",1],["10.0.0.7",0],["172.16.5",1],["300.1.1.1",1],["192.168.20.254",0]],
+   why:"Eine IPv4-Adresse besteht aus genau vier Zahlen, jede von 0 bis 255."},
+  {type:"order",q:"Ein neuer PC checkt ein. Wie bekommt er per DHCP seine IP-Adresse? Tippt die Schritte in der richtigen Reihenfolge an.",
+   steps:["Der PC ruft ins Netz: „Gibt es hier einen DHCP-Server?“","Der DHCP-Server bietet eine freie IP-Adresse an.","Der PC bittet darum, genau diese Adresse zu bekommen.","Der Server bestätigt und merkt sich, welche MAC-Adresse welche IP-Adresse hat."],
+   tip:"Wer kennt am Anfang noch niemanden und muss zuerst fragen?",
+   why:"Fragen, anbieten, anfordern, bestätigen. So muss niemand die Adressen von Hand eintragen."}]},
+{who:"Schlüsselbrett",role:"DHCP-Server · Lobby",look:null,
+ intro:"Die Klingel schrillt, eine Schlange von Geistern wartet. Der DHCP-Server ist ausgefallen. Also übernehmt ihr!",
+ tasks:r=>[{type:"dhcp",net:PICK(r,[5,7,12,40,66]),q:"Gebt jedem Gast den richtigen Schlüssel, also eine passende freie IP-Adresse.",
+   why:"Der DHCP-Server vergibt nur freie Adressen aus seinem Bereich, merkt sich die MAC-Adresse und gibt Adressen wieder frei, wenn ein Gerät das Netz verlässt."}]},
+/* ---- Zimmerflur ---- */
+{who:"Etagendame Rosalinde",role:"Hausgeist · Zimmerflur",look:{c:"#d8c9ff",hat:"bun"},world:"ghosts"},
+{who:"Netzwerk-Terminal",role:"Fehlersuche · Zimmerflur",look:null,
+ intro:"Auf dem Bildschirm blinkt: ZEITÜBERSCHREITUNG DER ANFORDERUNG. Hier stimmen Einstellungen nicht, genau wie bei der Fehlersuche in Filius.",
+ tasks:r=>{const n=PICK(r,[10,15,30,50]),m=n+PICK(r,[1,2,5]);return [
+  {type:"cell",q:"PC 3 erreicht die anderen PCs nicht. Tippt die falsche Einstellung an und wählt den richtigen Wert.",
+   cols:["Gerät","IP-Adresse","Subnetzmaske","Gateway"],rows:[["Router",`192.168.${n}.1`,"255.255.255.0","–"],["PC 1",`192.168.${n}.11`,"255.255.255.0",`192.168.${n}.1`],["PC 2",`192.168.${n}.12`,"255.255.255.0",`192.168.${n}.1`],["PC 3",`192.168.${m}.13`,"255.255.255.0",`192.168.${n}.1`]],
+   bad:[[3,1]],opts:[`192.168.${n}.13`,`192.168.${n}.12`,`192.168.${n}.300`,`192.168.${m}.1`],a:0,
+   tip:"Vergleicht die ersten drei Zahlen aller IP-Adressen. Der neue Wert darf außerdem noch nicht vergeben sein.",
+   why:`Alle Geräte gehören ins Netz 192.168.${n}.0. Die Adresse muss außerdem frei sein und darf nur Zahlen bis 255 enthalten.`},
+  {type:"cell",q:"PC 2 erreicht PC 1, kommt aber nicht ins Internet. Was ist falsch eingestellt?",
+   cols:["Gerät","IP-Adresse","Subnetzmaske","Gateway"],rows:[["Router",`192.168.${n}.1`,"255.255.255.0","–"],["PC 1",`192.168.${n}.21`,"255.255.255.0",`192.168.${n}.1`],["PC 2",`192.168.${n}.22`,"255.255.255.0",`192.168.${n}.111`],["PC 3",`192.168.${n}.23`,"255.255.255.0",`192.168.${n}.1`]],
+   bad:[[2,3]],opts:[`192.168.${n}.1`,`192.168.${n}.22`,"255.255.255.0",`192.168.${m}.1`],a:0,
+   tip:"Im eigenen Netz klappt alles. Welche Einstellung braucht ein PC, um das Netz zu verlassen? Vergleicht mit PC 1 und PC 3.",
+   why:"Das Gateway ist die Adresse des Routers. Nur über ihn verlassen Daten das eigene Netz."},
+  {type:"pick",q:"Zimmernachbarn oder nicht? Liegen die beiden Geräte im selben Netz?",labels:["selbes Netz","verschiedene Netze"],
+   rows:[["192.168.5.7 und 192.168.5.200 · Maske 255.255.255.0",0],["192.168.5.7 und 192.168.6.7 · Maske 255.255.255.0",1],["172.16.5.7 und 172.16.6.7 · Maske 255.255.0.0",0],["10.0.1.5 und 10.1.1.5 · Maske 255.255.0.0",1]],
+   why:"Wo in der Maske 255 steht, müssen die Zahlen gleich sein (Netzanteil). Wo 0 steht, dürfen sie verschieden sein (Hostanteil)."},
+  {type:"num",q:"Wie viele Geräte können im Netz mit der Maske 255.255.255.0 höchstens eine eigene Adresse bekommen?",a:254,unit:"Geräte",
+   tip:"Wie viele Werte kann die letzte Zahl annehmen? Zwei davon sind reserviert.",
+   why:"Die letzte Zahl geht von 0 bis 255, das sind 256 Möglichkeiten. Die 0 (Netzadresse) und die 255 (Broadcast) sind reserviert: 256 − 2 = 254."}]}},
+/* ---- Bibliothek ---- */
+{who:"Bibliothekarin Frau Index",role:"Hausgeist · Bibliothek",look:{c:"#c9f5c4",hat:"glasses"},
+ intro:"„Psst! Menschen merken sich Namen, Computer brauchen Nummern. Dafür gibt es das DNS, das große Namensverzeichnis des Internets.“",
+ tasks:()=>[
+  {type:"match",q:"Zerlegt die Adresse https://www.spukhotel.de/zimmer in ihre Teile.",
+   left:["https","www","spukhotel","de","/zimmer"],right:["Protokoll","Rechnername (Host)","Domain","Top-Level-Domain","Pfad zur Seite auf dem Server","Subnetzmaske"],
+   tip:"Vor dem :// steht, nach welchen Regeln übertragen wird. Nach dem letzten Punkt steht die Endung.",
+   why:"Der Name wird von rechts nach links gröber zu feiner gelesen: Top-Level-Domain .de, Domain spukhotel, Rechnername www. Davor steht das Protokoll, dahinter der Pfad."},
+  {type:"order",q:"Ihr ruft www.spukhotel.de auf. Was passiert der Reihe nach?",
+   steps:["Ihr tippt www.spukhotel.de in den Browser.","Der PC fragt den DNS-Server nach der IP-Adresse.","Der DNS-Server antwortet mit der IP-Adresse.","Der Browser schickt eine HTTP-Anfrage an diese IP-Adresse.","Der Webserver schickt die Webseite zurück.","Der Browser zeigt die Seite an."],
+   tip:"Der Browser kann erst eine Anfrage schicken, wenn er die IP-Adresse kennt.",
+   why:"Erst Namen auflösen (DNS), dann Seite anfordern (HTTP), dann anzeigen."},
+  {type:"mc",q:"„ping 203.0.113.66“ klappt, „ping www.spukhotel.de“ klappt nicht. Beide meinen denselben Rechner. Woran liegt es am ehesten?",
+   opts:["Der DNS-Server ist nicht erreichbar oder falsch eingetragen.","Das Netzwerkkabel ist nicht eingesteckt.","Der Webserver ist ausgeschaltet.","Die MAC-Adresse ist doppelt vergeben."],a:0,
+   tip:"Mit der Nummer klappt es, mit dem Namen nicht. Welcher Dienst übersetzt Namen in Nummern?",
+   why:"Über die IP-Adresse kommt die Antwort, also funktionieren Leitung und Server. Nur die Übersetzung vom Namen in die Nummer fehlt."}]},
+{who:"Auskunftsgeist Rudi",role:"DNS-Server des Hotels · Bibliothek",look:{c:"#ffe3a8",hat:"cap"},world:"dns"},
+/* ---- Dachboden ---- */
+{who:"Professor Ether",role:"Hausgeist · Dachboden",look:{c:"#ffd0b5",hat:"goggles"},
+ intro:"„Ah, Besuch! Jede Nachricht wandert durch vier Schichten, und jede hat ihre eigenen Regeln. Wir nennen sie Protokolle. Bringt Ordnung in mein Schichtenmodell!“",
+ tasks:()=>[
+  {type:"sort",q:"Welches Protokoll arbeitet auf welcher Schicht?",bins:["4 · Anwendung","3 · Transport","2 · Internet (Vermittlung)","1 · Netzzugang"],
+   cards:[["HTTP",0],["SMTP",0],["DNS",0],["TCP",1],["UDP",1],["IP",2],["Ethernet",3],["WLAN",3]],
+   tip:"Mit welchen Protokollen arbeiten Programme direkt? Welche beschreiben Kabel und Funk?",
+   why:"Oben stehen Dienste, die Programme nutzen (HTTP, SMTP, DNS). Darunter sorgt TCP oder UDP für den Transport, IP für den Weg durchs Netz und Ethernet oder WLAN für die Übertragung vor Ort."},
+  {type:"match",q:"Wofür ist welches Protokoll zuständig?",
+   left:["HTTP","SMTP","TCP","UDP","IP"],right:["überträgt Webseiten","verschickt E-Mails","prüft, ob alles ankommt, und fordert Verlorenes neu an","überträgt schnell ohne Kontrolle, z. B. bei Livestreams","adressiert Pakete und bringt sie ins richtige Netz","verteilt Strom an die Geräte"],
+   why:"TCP ist wie ein Einschreiben, UDP wie ein Zuruf: schnell, aber ohne Bestätigung."},
+  {type:"order",q:"Der PC verpackt eine Anfrage zum Verschicken. In welcher Reihenfolge?",
+   steps:["Der Browser schreibt die HTTP-Anfrage.","TCP teilt sie bei Bedarf auf und nummeriert die Teile.","IP ergänzt die IP-Adressen von Sender und Empfänger.","Ethernet ergänzt die MAC-Adressen.","Die Bits gehen über das Kabel."],
+   tip:"Beim Sender geht es die vier Schichten von oben nach unten.",
+   why:"Beim Sender geht es die Schichten von oben nach unten, beim Empfänger wieder von unten nach oben."}]},
+{who:"Rohrpostzentrale",role:"Router · Dachboden",look:null,
+ intro:"Vier Pakete stecken in der Rohrpost fest. Ihr seid jetzt der Router: Lest in der Tabelle nach, wohin das Paket als Nächstes muss.",
+ tasks:()=>[{type:"route",q:"Tippt in der Routing-Tabelle die passende Zeile an.",
+   why:"Jeder Router kennt nur den nächsten Schritt. Er vergleicht die Zieladresse mit seiner Tabelle. Passt keine Zeile, nimmt er die Standardroute (alle anderen)."}]}];
+
+/* Verkabelung */
+const NODES={net:[575,52,"Internet","🌐"],rt:[420,52,"Router","router"],sw:[315,185,"Switch","switch"],ap:[470,185,"Access Point","ap"],tab:[585,300,"Tablet","tablet"],pc1:[80,70,"PC Rezeption","pc"],pc2:[70,200,"PC Büro","pc"],dr:[120,330,"Drucker","printer"],gh:[345,335,"Gästehaus · 400 m","switch"]};
+const WANT={"pc1-sw":"cu","pc2-sw":"cu","dr-sw":"cu","ap-sw":"cu","rt-sw":"cu","gh-sw":"lwl","ap-tab":"wl"};
+/* Rohrpost */
+const RPOS={A:[110,120],B:[290,60],C:[290,190],D:[470,60],E:[470,190]};
+const RLINK=["AB","AC","BD","CE"];
+const RNET={A:["Hotel","192.168.10.0"],B:["Küche","192.168.20.0"],D:["Archiv","192.168.30.0"],C:["Gästehaus","192.168.40.0"],E:["Internet","alle anderen"]};
+const RT={A:[["192.168.10.0","*"],["192.168.20.0","B"],["192.168.30.0","B"],["192.168.40.0","C"],["alle anderen","C"]],
+ B:[["192.168.20.0","*"],["192.168.30.0","D"],["alle anderen","A"]],
+ C:[["192.168.40.0","*"],["192.168.10.0","A"],["alle anderen","E"]],
+ D:[["192.168.30.0","*"],["alle anderen","B"]],
+ E:[["192.168.40.0","C"],["192.168.10.0","C"],["alle anderen","*"]]};
+const PKT=["192.168.20.40","192.168.30.17","192.168.40.30","203.0.113.66"];
+/* Geisterumzug: Adresse, Startplatz (falscher Flügel), Zielflügel */
+const GUESTS=[["192.168.20.10",[5,4],"y"],["192.168.30.20",[7,4],"z"],["192.168.10.30",[14,5],"x"],["192.168.30.10",[18,4],"z"],["192.168.10.20",[25,4],"x"],["192.168.20.30",[28,7],"y"]];
+const WING={x:["192.168.10.0","Flügel West"],y:["192.168.20.0","Flügel Mitte"],z:["192.168.30.0","Flügel Ost"]};
+/* Namensgeister */
+const SPIRIT={3:[".","Wurzelgeist","root"],4:[".de","Geist der .de-Domains","de"],5:[".com","Geist der .com-Domains","com"],6:["spukhotel.de","Namensgeist von spukhotel.de","ns1"],7:[".org","Geist der .org-Domains","org"],8:["geisterbahn.com","Namensgeist von geisterbahn.com","ns2"]};
+const LOOKUP=[{name:"www.spukhotel.de",chain:["3","4","6"],net:"203.0.113."},{name:"www.geisterbahn.com",chain:["3","5","8"],net:"198.51.100."}];
+/* Duell mit Graf Timeout: [Aussage, stimmt?, Erklärung] */
+const DUEL=[["Ein Switch verbindet Geräte innerhalb eines lokalen Netzwerks.",1,"Genau das ist seine Aufgabe."],
+["Ein Router verbindet verschiedene Netzwerke miteinander.",1,"Zum Beispiel Heimnetz und Internet."],
+["Die MAC-Adresse vergibt der DHCP-Server.",0,"Er vergibt IP-Adressen. Die MAC-Adresse kommt vom Hersteller."],
+["DHCP verteilt IP-Adressen automatisch.",1,"Niemand muss sie von Hand eintragen."],
+["192.168.1.300 ist eine gültige IP-Adresse.",0,"Jede Zahl geht nur bis 255."],
+["DNS übersetzt Namen wie www.spukhotel.de in IP-Adressen.",1,"Es ist das Namensverzeichnis des Internets."],
+["Zwei Geräte im selben Netz dürfen dieselbe IP-Adresse haben.",0,"Jede Adresse darf im Netz nur einmal vorkommen."],
+["Glasfaserkabel übertragen Daten mit Licht.",1,"Deshalb schaffen sie große Entfernungen."],
+["Fällt im Sternnetz ein PC-Kabel aus, steht das ganze Netz still.",0,"Nur dieser eine PC ist betroffen."],
+["TCP fordert verlorene Pakete noch einmal an.",1,"TCP überträgt zuverlässig."],
+["UDP prüft bei jedem Paket, ob es angekommen ist.",0,"UDP verzichtet darauf und ist dafür schnell."],
+["SMTP wird zum Verschicken von E-Mails verwendet.",1,"Richtig, für Webseiten ist HTTP zuständig."],
+["HTTP gehört zur Transportschicht.",0,"HTTP gehört zur Anwendungsschicht."],
+["Mit der Maske 255.255.255.0 liegen 192.168.7.5 und 192.168.7.99 im selben Netz.",1,"Die ersten drei Zahlen sind gleich."],
+["Mit der Maske 255.255.255.0 liegen 10.0.1.5 und 10.0.2.5 im selben Netz.",0,"Die dritte Zahl ist verschieden."],
+["1 Byte besteht aus 10 Bit.",0,"1 Byte = 8 Bit."],
+["Das Gateway ist die Adresse des Routers im eigenen Netz.",1,"Über ihn geht es in andere Netze."],
+["Ein Server nutzt Dienste, ein Client stellt sie bereit.",0,"Es ist genau umgekehrt."]];
+
+/* ================= SPIELSTAND ================= */
+/* Kerze: Verbrauch in % pro Sekunde beim Laufen / während einer Aufgabe; Poltergeist kostet GHIT, ein Fehler EHIT */
+const E_WALK=.2,E_BUSY=.05,GHIT=8,EHIT=4,RELIGHT=45,CANDLE=35;
+const LIVE=/[?&]live\b/.test(location.search);if(LIVE)document.body.classList.add("live");
+const SAVE="hotel-subnetz-v1";
+const st={fl:0,px:2,py:3,av:0,seed:Math.random()*1e9|0,solved:{},step:{},item:{},letters:[],found:{},busy:true,start:null,errors:0,err:[0,0,0,0,0,0],
+  en:100,done:false,open:false,home:[],carry:null,talk:{},dns:{r:0,k:0},safeUntil:0,lockUntil:0,flash:0,dawn:0};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const KEEP=["fl","px","py","av","seed","solved","step","item","letters","found","errors","err","en","done","open","home","carry","talk","dns"];
+function snap(){const o={};KEEP.forEach(k=>o[k]=st[k]);o.en=Math.round(st.en);o.el=st.start?Date.now()-st.start:0;return JSON.parse(JSON.stringify(o))}
+const nSolved=()=>Object.keys(st.solved).length+(st.done?1:0);
+function report(){
+  if(!LIVE){try{st.done?localStorage.removeItem(SAVE):localStorage.setItem(SAVE,JSON.stringify(snap()))}catch(e){}return}
+  if(!parent||parent===window)return;
+  try{parent.postMessage({hotel:1,st:nSolved(),room:st.fl,err:st.err.slice(),done:st.done,state:snap()},location.origin)}catch(e){}}
+let repT=null;const reportSoon=()=>{clearTimeout(repT);repT=setTimeout(report,1200)};
+function restore(S){if(!S||typeof S!=="object")return;KEEP.forEach(k=>{if(S[k]!=null)st[k]=S[k]});
+  st.dx=st.px;st.dy=st.py;["ovTitle","ovStory"].forEach(i=>$(i).classList.remove("show"));
+  setFloor(st.fl,true);st.start=Date.now()-(+S.el||0);st.busy=false;st.safeUntil=Date.now()+3000;hud()}
+if(LIVE)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||!e.data.hotelInit)return;if(e.data.restore)restore(e.data.restore)});
+setInterval(()=>{if(st.start&&!st.done)report()},12000);
+
+/* Ton (anfangs aus) */
+let AC=null,snd=false;
+function beep(f,d,ty,v){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||"triangle";o.frequency.setValueAtTime(f[0]||f,t);if(f[1])o.frequency.exponentialRampToValueAtTime(f[1],t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={ok:()=>{beep(523,.15);setTimeout(()=>beep(784,.3),120)},no:()=>beep([220,110],.3,"sawtooth",.06),item:()=>{beep(660,.1);setTimeout(()=>beep(990,.2),90)},boo:()=>beep([500,90],.5,"sine",.15),lift:()=>beep([180,420],1,"sine",.1)};
+$("btnSnd").onclick=()=>{snd=!snd;$("btnSnd").textContent=snd?"🔊":"🔇";if(snd)SFX.item()};
+
+/* ================= STOCKWERK LADEN ================= */
+let F=FLOORS[0],OBJ=[],EVIL=[],LAMPS=[],BG=null;
+const tileAt=(x,y)=>{const c=(F.map[y]||"")[x]||"#";return c==="@"?".":c};
+const isSt=c=>c==="1"||c==="2",isSp=c=>/[3-8]/.test(c);
+function components(map){const seen=new Set(),out=[];
+  map.forEach((row,y)=>[...row].forEach((c,x)=>{if(!/[A-Z]/.test(c)||"ILY".includes(c)||seen.has(x+","+y))return;
+    const q=[[x,y]],t=[];seen.add(x+","+y);
+    while(q.length){const [a,b]=q.shift();t.push([a,b]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([i,j])=>{const k=(a+i)+","+(b+j);if(!seen.has(k)&&(map[b+j]||"")[a+i]===c){seen.add(k);q.push([a+i,b+j])}})}
+    const near=t.some(([a,b])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>".@".includes((map[b+j]||"")[a+i]||"#")));
+    out.push({c,t,near})}));return out}
+function setFloor(i,keep){
+  st.fl=i;F=FLOORS[i];const r=rng(st.seed+i*77);
+  OBJ=components(F.map);OBJ.forEach((o,k)=>{o.tx=(TX[o.c]||["Nichts."])[k%((TX[o.c]||[1]).length)]});
+  // Verstecke: das gesuchte Teil und zwei Kerzen, nicht gleich neben dem Start
+  let sx=1,sy=1;F.map.forEach((row,y)=>{const x=row.indexOf("@");if(x>=0){sx=x;sy=y}});
+  const far=OBJ.filter(o=>o.near&&Math.abs(o.t[0][0]-sx)+Math.abs(o.t[0][1]-sy)>9),pool=OBJ.filter(o=>o.near);
+  const it=far[r()*far.length|0];it.item="part";
+  for(let k=0;k<2;k++){const c=pool.filter(o=>!o.item);c[r()*c.length|0].item="candle"}
+  (st.found[i]||[]).forEach(k=>{if(OBJ[k])OBJ[k].done=true});
+  EVIL=F.evil.map(([x,y],k)=>({x,y,dx:x,dy:y,k}));
+  LAMPS=[];F.map.forEach((row,y)=>[...row].forEach((c,x)=>{if("Ixyz".includes(c))LAMPS.push([x,y])}));
+  if(!keep){st.px=sx;st.py=sy;st.dx=sx;st.dy=sy}
+  BG=null;$("roomName").textContent=F.name;hud()}
+const floorDone=()=>st.solved[st.fl*2]&&st.solved[st.fl*2+1]&&st.item[st.fl];
+
+function hud(){
+  $("inv").textContent=F.item[0];$("inv").className="it"+(st.item[st.fl]?" got":"");$("inv").title=F.item[1];
+  $("slots").innerHTML=[0,1,2,3,4].map(i=>`<div class="slot ${st.letters[i]?"got":""}">${st.letters[i]||"?"}</div>`).join("");
+  enui();goal()}
+function goal(){let t;const a=st.fl*2,o=[];
+  if(st.carry!=null)t=`Begleitet: ${GUESTS[st.carry][0]} · Maske 255.255.255.0`;
+  else if(st.talk.dns&&!st.solved[7]&&st.fl===3&&st.dns.k<9){const L=LOOKUP[st.dns.r];t=st.dns.k>=3?`Bringt Rudi die Adresse ${dnsIp()}`:`Gesucht: ${L.name} · Fragt den nächsten Namensgeist`}
+  else{[a,a+1].forEach(i=>{if(!st.solved[i])o.push(STATIONS[i].who+(i===4&&st.talk.ghosts?` (${st.home.length}/6 Geister)`:""))});if(!st.item[st.fl])o.push("suchen: "+F.item[1]);
+    t=o.length?"Offen: "+o.join(" · "):st.fl<4?"Alles erledigt! Ab zum Lift.":"Alles erledigt! Zur Turmtür."}
+  $("goal").textContent=t}
+function enui(){const v=Math.max(0,Math.min(100,st.en));$("enbar").style.width=v+"%";$("ent").textContent=Math.round(v)+" %";$("en").className="en"+(v<25?" crit":"")}
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+
+/* ================= GRAFIK =================
+   Logische Auflösung 320 × 180 (Ausschnitt 20 × 11 Kacheln), vierfach vergrößert */
+const cv=$("game"),ctx=cv.getContext("2d"),T=16,VW=320,VH=180,SC=4;
+const rc=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+const TH=[{f:["#4b5a68","#445260"],w:"#2f3a47",wt:"#5f7182",ln:"#26303b"},
+ {f:["#8a2f42","#7f2a3c"],w:"#5a3a22",wt:"#d9a441",ln:"#3d2615"},
+ {f:["#6d5a3c","#655336"],w:"#28493f",wt:"#d9a441",ln:"#1b352d"},
+ {f:["#7a5434","#714d2f"],w:"#3d2617",wt:"#a5723c",ln:"#2a190e"},
+ {f:["#5e4a6b","#564363"],w:"#2e2142",wt:"#6d5490",ln:"#1f1530"}];
+const WC={x:["#35568c","#2f4d7e"],y:["#8c3535","#7e2f2f"],z:["#8c7435","#7e682f"]};
+const wingAt=(x,y)=>y>8?null:x<10?"x":x<22?"y":"z";
+function floorTile(c,x,y){const X=x*T,Y=y*T;let f=TH[st.fl].f;if(st.fl===2){const w=wingAt(x,y);if(w)f=WC[w]}
+  rc(c,X,Y,T,T,(x+y)%2?f[0]:f[1]);
+  if(st.fl===0){rc(c,X,Y,T,1,"#0003");rc(c,X+((y%2)?4:12),Y,1,T,"#0002")}
+  else if(st.fl===1){if((x+y)%2)rc(c,X+7,Y+7,2,2,"#d9a44188")}
+  else if(st.fl===3||st.fl===4){for(let j=0;j<4;j++)rc(c,X,Y+j*4,T,1,"#0003");rc(c,X+((x*5+y*3)%12),Y+((y%4)*4),1,4,"#0003")}
+  else if((x*3+y)%4===0)rc(c,X+6,Y+6,3,3,"#ffffff14")}
+function wallTile(c,x,y){const X=x*T,Y=y*T,h=TH[st.fl],below=(F.map[y+1]||"")[x];
+  rc(c,X,Y,T,T,h.w);
+  if(below&&below!=="#"){rc(c,X,Y,T,3,h.wt);rc(c,X,Y+13,T,3,h.ln);
+    if(st.fl===0){rc(c,X,Y+7,T,1,h.ln);rc(c,X+(y%2?5:11),Y+3,1,4,h.ln);rc(c,X+(y%2?11:4),Y+8,1,5,h.ln)}
+    else if(st.fl===4){if(x%6===3){rc(c,X+3,Y+4,10,8,"#8fb6ff");rc(c,X+7,Y+4,1,8,h.ln);rc(c,X+3,Y+8,10,1,h.ln)}}
+    else{for(let j=1;j<T;j+=5)rc(c,X+j,Y+3,1,10,"#ffffff12");
+      if((x*7+y*3)%11===0){rc(c,X+2,Y+4,12,8,"#d9a441");rc(c,X+3,Y+5,10,6,["#23395b","#5b2333","#2c4a34"][x%3]);rc(c,X+6,Y+6,4,4,"#e8cfa8")}}}
+  else rc(c,X,Y,T,1,"#ffffff10")}
+function furn(c,t,x,y){const X=x*T,Y=y*T,B=(a,b,w,h,f)=>rc(c,X+a,Y+b,w,h,f),same=(i,j)=>tileAt(x+i,y+j)===t;
+  const up=!same(0,-1),dn=!same(0,1),lf=!same(-1,0),rt=!same(1,0);
+  if(dn)B(1,14,14,2,"#0005");
+  switch(t){
+  case "K":B(1,2,14,13,"#a87a45");B(1,2,14,2,"#c79a60");B(1,8,14,1,"#7d5730");B(7,2,2,13,"#7d5730");B(2,4,1,10,"#8f6638");break;
+  case "F":B(2,1,12,14,"#7a4a26");B(3,1,3,14,"#8f5a30");B(2,4,12,1,"#c9ccd3");B(2,11,12,1,"#c9ccd3");B(4,0,8,2,"#5c361a");break;
+  case "H":B(0,0,16,15,"#8d4a35");B(0,0,16,2,"#b0634a");B(4,5,8,7,"#1c1310");B(5,8,6,3,"#ff9f3d");B(7,6,2,4,"#ffe08a");B(1,2,1,12,"#6d3526");break;
+  case "S":B(1,0,14,15,"#1c2230");B(1,0,14,1,"#48536b");for(let j=0;j<5;j++){B(2,2+j*3,12,2,"#2c3548");B(3,2+j*3,1,1,(x+j)%2?"#3ddc84":"#ffb000");B(5,2+j*3,1,1,"#4cc9f0")}break;
+  case "W":B(0,1,16,14,"#5c3d22");for(let j=0;j<2;j++){for(let i=0;i<4;i++)B(1+i*4,3+j*6,3,4,["#b3485a","#7fae5c","#d9a441","#7a6ab0"][(x+i+j)%4]);B(0,7+j*6,16,1,"#3a2513")}break;
+  case "P":B(4,10,8,5,"#b5651d");B(4,10,8,1,"#d98a3c");B(6,3,4,7,"#2e8b57");B(2,2,4,4,"#3da56a");B(10,1,4,4,"#3da56a");B(3,6,3,3,"#2e8b57");B(10,6,4,3,"#37985f");B(7,0,3,4,"#4cc07c");break;
+  case "C":B(0,3,16,12,"#7a4a26");B(0,2,16,2,"#a56a3a");if(lf)B(0,3,1,12,"#5c361a");if(rt)B(15,3,1,12,"#5c361a");B(1,5,14,4,"#8f5a30");B(1,10,14,4,"#8f5a30");B(7,6,2,1,"#e0ad4a");B(7,11,2,1,"#e0ad4a");break;
+  case "G":B(2,0,12,15,"#5c361a");B(3,1,10,8,"#7a4a26");c.fillStyle="#f8f1e0";c.beginPath();c.arc(X+8,Y+5,3.5,0,7);c.fill();B(8,2,1,4,"#222");B(6,10,4,4,"#2a190e");B(7,11,2,2,"#e0ad4a");break;
+  case "A":B(5,0,6,5,"#aab4c4");B(6,2,4,1,"#1c2230");B(3,5,10,6,"#8d98aa");B(4,5,2,6,"#c5cedb");B(4,11,3,4,"#7a8598");B(9,11,3,4,"#7a8598");B(13,2,1,13,"#d9a441");B(7,0,2,1,"#b3322c");break;
+  case "D":B(0,2,16,13,"#6b3f20");B(0,1,16,3,"#d9a441");if(dn){B(1,6,14,7,"#7d4c28");B(3,7,10,5,"#5c361a")}if((x+y)%5===0)B(6,-1,4,3,"#f0d080");break;
+  case "T":B(0,3,16,9,"#8f5a30");if(up)B(0,3,16,2,"#b57a48");if(dn){B(0,11,16,1,"#5c361a");if(lf)B(1,12,2,3,"#5c361a");if(rt)B(13,12,2,3,"#5c361a")}if((x+y)%2){B(6,5,4,3,"#f8f1e0");B(7,6,2,1,"#7b1e3a")}break;
+  case "O":B(0,1,16,14,"#35594a");B(0,1,16,5,"#437060");if(lf)B(0,3,3,11,"#2a483c");if(rt)B(13,3,3,11,"#2a483c");B(3,7,10,5,"#4f8270");break;
+  case "B":B(0,1,16,15,"#5c361a");B(1,2,14,14,"#efe8da");if(up){B(0,0,16,3,"#7a4a26");B(2,4,12,5,"#ffffff")}else B(0,2,16,13,WC[wingAt(x,y)||"x"][0]);if(!up)B(0,3,16,1,"#ffffff44");break;
+  case "N":B(2,3,12,12,"#7a4a26");B(2,2,12,2,"#a56a3a");B(3,7,10,4,"#8f5a30");B(7,8,2,1,"#e0ad4a");B(6,0,4,3,"#ffe08a");break;
+  case "R":B(0,0,16,15,"#4a2d18");for(let j=0;j<2;j++){for(let i=0;i<5;i++){const k=(x*3+y*5+i+j)%6;B(1+i*3,1+j*7+(k%2),2,5-(k%2),["#a23b4a","#2f6e8f","#c79a3c","#4b7d4f","#7a5aa0","#c9bfa5"][k])}B(0,6+j*7,16,1,"#2e1a0c")}break;
+  case "U":B(1,4,14,11,"#7a4a26");B(1,3,14,4,"#9c6436");B(1,8,14,1,"#3a2513");B(3,3,2,12,"#d9a441");B(11,3,2,12,"#d9a441");B(7,7,2,3,"#ffe08a");break;
+  case "V":B(2,0,12,15,"#d9a441");B(3,1,10,13,"#a9c8e8");B(4,2,3,7,"#d8eaff");B(9,8,3,5,"#86a9d0");break;
+  case "Q":B(2,8,12,7,"#6b3f20");B(2,7,12,2,"#a56a3a");B(4,6,8,1,"#1c1310");B(8,0,7,5,"#e0ad4a");B(9,1,5,3,"#8a6420");B(8,5,2,2,"#c08c30");break;
+  }}
+function drawLamp(c,X,Y,tm,col){rc(c,X+7,Y+4,2,10,"#d9a441");rc(c,X+4,Y+14,8,2,"#a87a2a");rc(c,X+3,Y+5,10,1,"#d9a441");
+  [3,7,11].forEach((a,i)=>{const h=2+((tm/110+i*2|0)%3)*.6;rc(c,X+a,Y+3-(i===1?1:0),2,2,"#fff6dc");rc(c,X+a,Y+3-(i===1?1:0)-h,2,h,col||"#ffb347")})}
+/* Figuren */
+const AVS=[{h:"#6b3e1f",s:"#f2c9a0",u:"#7b1e3a"},{h:"#1a1a22",s:"#b97a50",u:"#23506e"},{h:"#e0b050",s:"#f6d6b4",u:"#2c6b4f",long:1},{h:"#a8431f",s:"#e8b48a",u:"#5a3a8c",long:1}];
+function person(c,x,y,a,dir,fr){const B=(p,q,w,h,f)=>rc(c,x+p,y+q,w,h,f),st1=fr===1?1:0,st2=fr===2?1:0;
+  B(3,15,10,1,"#0005");
+  B(5,12,2,3-st1,"#20202c");B(9,12,2,3-st2,"#20202c");
+  B(4,8,8,5,a.u);B(3,8,1,4,a.u);B(12,8,1,4,a.u);B(3,12,1,1,a.s);B(12,12,1,1,a.s);
+  if(dir[1]>=0&&!dir[0]){B(7,8,2,5,"#ffffff33");B(7,9,1,1,"#ffd54a");B(7,11,1,1,"#ffd54a")}
+  B(4,2,8,6,a.s);
+  if(dir[1]<0)B(4,2,8,5,a.h);else{B(4,2,8,2,a.h);const o=dir[0];if(o>=0)B(9+(o>0?1:0),5,1,2,"#20202c");if(o<=0)B(6-(o<0?1:0),5,1,2,"#20202c");if(o>0)B(4,3,2,4,a.h);if(o<0)B(10,3,2,4,a.h)}
+  if(a.long){B(3,3,1,6,a.h);B(12,3,1,6,a.h)}
+  B(4,0,8,2,a.u);B(3,2,10,1,"#ffd54a");
+  if(dir[1]>=0){const cx=dir[0]<0?1:13;B(cx,9,2,3,"#fff6dc");B(cx,7,2,2,"#ffb347")}}
+function ghostSpr(c,x,y,g,tm,al){const bob=Math.sin(tm/300+x)*1.2,Y=y+bob,B=(p,q,w,h,f)=>rc(c,x+p,Y+q,w,h,f);c.globalAlpha=(al==null?.92:al);
+  B(5,1,6,1,g.c);B(4,2,8,1,g.c);B(3,3,10,9,g.c);const w=(tm/200|0)%2;[3,6,9,12].forEach((p,i)=>B(p-(i===3?1:0),12,2,((i+w)%2)?2:1,g.c));
+  B(3,3,2,9,"#ffffff55");
+  if(g.evil){B(5,5,2,1,"#2a0505");B(9,5,2,1,"#2a0505");B(5,6,2,2,"#fff200");B(9,6,2,2,"#fff200");B(5,9,6,2,"#2a0505");B(6,9,1,1,"#fff");B(9,9,1,1,"#fff")}
+  else{B(5,5,2,3,"#2a1c3b");B(9,5,2,3,"#2a1c3b");B(5,5,1,1,"#fff");B(9,5,1,1,"#fff");B(7,9,2,1,"#2a1c3b")}
+  if(g.hat==="cap"){B(3,1,10,2,"#2f4858");B(2,3,12,1,"#1b2c38")}
+  if(g.hat==="bun"){B(6,-2,4,3,"#8c8ca0");B(4,0,8,2,"#a5a5ba")}
+  if(g.hat==="glasses"){B(4,4,4,1,"#7a4a26");B(8,4,4,1,"#7a4a26");B(4,8,4,1,"#7a4a26");B(8,8,4,1,"#7a4a26");B(4,0,8,2,"#7f5a3a")}
+  if(g.hat==="goggles"){B(3,4,10,1,"#6b3f20");B(4,4,4,4,"#d9a441");B(8,4,4,4,"#d9a441");B(5,5,2,2,"#4cc9f0");B(9,5,2,2,"#4cc9f0");B(2,0,3,2,"#e8e8f0");B(11,0,3,2,"#e8e8f0")}
+  c.globalAlpha=1}
+const COUNT={c:"#f0ecff",evil:1};
+function count(c,x,y,k,tm){c.save();c.translate(x,y);c.scale(k,k);const B=(p,q,w,h,f)=>rc(c,p,q,w,h,f);
+  B(2,8,12,8,"#1c1226");B(1,9,2,7,"#7b1e3a");B(13,9,2,7,"#7b1e3a");B(6,8,4,3,"#f8f1e0");B(7,10,2,3,"#e0ad4a");
+  B(4,1,8,7,"#d7e0d0");B(4,0,8,2,"#1c1226");B(4,2,1,3,"#1c1226");B(11,2,1,3,"#1c1226");
+  const b=(tm/2400|0)%5===0&&tm%2400<160;if(!b){B(5,4,2,1,"#ff5a4d");B(9,4,2,1,"#ff5a4d")}B(6,6,4,1,"#1c1226");B(6,7,1,1,"#fff");B(9,7,1,1,"#fff");c.restore()}
+function station(i,X,Y,tm){const S=STATIONS[i];floorTile(ctx,X/T,Y/T);
+  if(S.look)ghostSpr(ctx,X,Y,S.look,tm);
+  else{const B=(a,b,w,h,f)=>rc(ctx,X+a,Y+b,w,h,f),on=st.solved[i],bl=tm%800<400;B(1,14,14,2,"#0005");
+    if(i===1){B(1,0,14,15,"#39435a");B(2,1,12,13,"#1c2230");for(let j=0;j<4;j++){B(3,3+j*3,2,1,on?"#3ddc84":bl?"#ff5a4d":"#6a1010");B(6,3+j*3,7,1,["#4cc9f0","#ffb000","#e84a5f","#3ddc84"][j])}}
+    else if(i===3){B(0,1,16,12,"#d9a441");B(1,2,14,10,"#5c361a");for(let j=0;j<8;j++)B(2+(j%4)*3,3+(j/4|0)*5,2,3,(on||(j+(tm/500|0))%3)?"#ffe08a":"#7a4a26")}
+    else if(i===5){B(1,1,14,9,"#1c2230");B(2,2,12,7,on?"#1e6b40":bl?"#3a1420":"#5a1a2a");B(4,4,8,1,"#fff8");B(4,6,5,1,"#fff8");B(6,10,4,3,"#48536b");B(3,13,10,2,"#48536b")}
+    else{B(1,3,14,12,"#8a6420");B(3,0,3,8,"#d9a441");B(10,0,3,8,"#d9a441");B(4,5,8,8,"#a87a2a");B(6,7,4,4,on?"#3ddc84":bl?"#ff5a4d":"#6a1010")}}
+  mark(X,Y,st.solved[i],tm)}
+function mark(X,Y,done,tm){const b=Math.sin(tm/200)*1.5;
+  if(done){ctx.fillStyle="#3ddc84";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText("✓",X+8,Y-3)}
+  else{rc(ctx,X+5,Y-13+b,6,11,"#2a1c05");rc(ctx,X+7,Y-12+b,2,6,"#ffd54a");rc(ctx,X+7,Y-5+b,2,2,"#ffd54a")}}
+function label(t,x,y,bg,fg,k){ctx.font=`700 ${k||6}px "Segoe UI",Arial,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(t).width+6;
+  ctx.fillStyle=bg||"rgba(13,9,25,.88)";ctx.fillRect(x-w/2,y-4.5,w,9);ctx.fillStyle=fg||"#fff";ctx.fillText(t,x,y+.4);ctx.textBaseline="alphabetic"}
+const lc=document.createElement("canvas");lc.width=VW;lc.height=VH;const lx=lc.getContext("2d");
+function light(x,y,r,a){const g=lx.createRadialGradient(x,y,r*.25,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a||1})`);g.addColorStop(1,"rgba(0,0,0,0)");lx.fillStyle=g;lx.fillRect(x-r,y-r,2*r,2*r)}
+let cam=[0,0],mv=null,dir=[0,1];
+function buildBG(){BG=document.createElement("canvas");BG.width=W*T*2;BG.height=H*T*2;const c=BG.getContext("2d");c.scale(2,2);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tileAt(x,y);t==="#"?wallTile(c,x,y):floorTile(c,x,y)}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tileAt(x,y);if(/[A-Z]/.test(t)&&!"ILY".includes(t))furn(c,t,x,y)}}
+function render(tm){
+  if(!BG)buildBG();
+  // Bewegung zwischen den Kacheln
+  const sp=Math.min(50,tm-(render.l||tm))/125;render.l=tm;
+  ["x","y"].forEach(k=>{const d=st["p"+k]-st["d"+k];st["d"+k]+=Math.sign(d)*Math.min(Math.abs(d),Math.max(sp,Math.abs(d)>1.4?Math.abs(d)*.3:0))});
+  const PX=st.dx*T,PY=st.dy*T;
+  cam=[Math.max(0,Math.min(W*T-VW,PX+8-VW/2)),Math.max(0,Math.min(H*T-VH,PY+8-VH/2))].map(v=>Math.round(v*SC)/SC);
+  ctx.setTransform(SC,0,0,SC,-cam[0]*SC,-cam[1]*SC);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(BG,cam[0]*2,cam[1]*2,VW*2,VH*2,cam[0],cam[1],VW,VH);
+  const vis=(x,y)=>x*T>cam[0]-24&&x*T<cam[0]+VW+24&&y*T>cam[1]-24&&y*T<cam[1]+VH+24;
+  const marks=[],names=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tileAt(x,y);if(t==="."||t==="#")continue;const X=x*T,Y=y*T;
+    if(isSt(t)){marks.push([x,y,st.fl*2+(+t-1)]);if(vis(x,y))station(st.fl*2+(+t-1),X,Y,tm);continue}
+    if(!vis(x,y))continue;
+    if(t==="I")drawLamp(ctx,X,Y,tm);
+    else if("xyz".includes(t)){drawLamp(ctx,X,Y,tm,"#9ff0dc");names.push([WING[t][0],X+8,Y+21,WC[t][0]])}
+    else if(isSp(t)){const q=st.talk.dns&&!st.solved[7];ghostSpr(ctx,X,Y,{c:"#cfe3ff"},tm,q?.95:.5);names.push([SPIRIT[t][0]==="."?"„ . “":SPIRIT[t][0],X+8,Y+20])}
+    else if(t==="L"){const ok=floorDone();rc(ctx,X,Y,T,T,"#d9a441");rc(ctx,X+1,Y+1,14,15,"#3a2410");rc(ctx,X+2,Y+2,6,14,"#8a93a5");rc(ctx,X+8.5,Y+2,5.5,14,"#8a93a5");rc(ctx,X+5,Y-3,6,3,ok?(tm%600<300?"#3ddc84":"#1e9e5a"):"#b3322c");names.push(["LIFT",X+8,Y+21])}
+    else if(t==="Y"){rc(ctx,X,Y,T,T,"#6b3f20");rc(ctx,X+1,Y+1,14,14,"#8f5a30");for(let j=0;j<3;j++)rc(ctx,X+1,Y+3+j*4,14,1,"#d9a441");rc(ctx,X+6,Y+6,4,4,floorDone()?"#3ddc84":"#ff5a4d");if(tileAt(x-1,y)!=="Y")names.push(["TURMTÜR",X+16,Y+21])}}
+  OBJ.forEach((o,i)=>{if(o.done||!o.near)return;const ph=(tm/1000+i*.77)%3.4;if(ph<.4){const [x,y]=o.t[0];if(!vis(x,y))return;ctx.globalAlpha=1-ph/.4;rc(ctx,x*T+11,y*T+2,1,5,"#fff");rc(ctx,x*T+9,y*T+4,5,1,"#fff");ctx.globalAlpha=1}});
+  // Geisterumzug
+  if(st.fl===2)GUESTS.forEach((g,i)=>{let X,Y;
+    if(st.home.includes(i)){const w=[...F.map[1]].indexOf(g[2]),n=GUESTS.filter((q,j)=>j<i&&q[2]===g[2]).length;X=(w-1+n*2)*T;Y=2*T+4;ghostSpr(ctx,X,Y,{c:"#9ff0dc"},tm,.55);return}
+    if(st.carry===i){X=PX-dir[0]*14;Y=PY-dir[1]*14-(dir[1]?0:2)}else{X=g[1][0]*T;Y=g[1][1]*T}
+    ghostSpr(ctx,X,Y,{c:"#ffffff"},tm);names.push([g[0],X+8,Y-4,st.carry===i?"#7b1e3a":null])});
+  // Spielfigur
+  const moving=Math.abs(st.px-st.dx)+Math.abs(st.py-st.dy)>.05,blink=Date.now()<st.safeUntil&&(tm/90|0)%2;
+  if(!blink)person(ctx,Math.round(PX*4)/4,Math.round(PY*4)/4-1,AVS[st.av],dir,moving?1+(tm/110|0)%2:0);
+  // Dunkelheit mit Lichtkegeln
+  lx.globalCompositeOperation="source-over";lx.clearRect(0,0,VW,VH);
+  if(!st.dawn){lx.fillStyle="rgba(8,4,24,.66)";lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation="destination-out";
+    const fl=1+Math.sin(tm/90)*.02+Math.sin(tm/37)*.012,O=(x,y)=>[x*T+8-cam[0],y*T+8-cam[1]];
+    let p=[PX+8-cam[0],PY+8-cam[1]];light(p[0],p[1],(48+st.en*.72)*fl);
+    LAMPS.forEach(([x,y])=>{p=O(x,y);light(p[0],p[1],46*fl)});
+    marks.forEach(([x,y])=>{p=O(x,y);light(p[0],p[1],34,.85)});
+    F.map.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==="L"||c==="Y"||isSp(c)){p=O(x,y);light(p[0],p[1],30,.75)}}));
+    if(st.fl===2&&st.talk.ghosts)GUESTS.forEach((g,i)=>{if(i!==st.carry&&!st.home.includes(i)){p=O(g[1][0],g[1][1]);light(p[0],p[1],26,.7)}});
+    ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,cam[0],cam[1])}
+  // Poltergeister leuchten im Dunkeln
+  EVIL.forEach(z=>{z.dx+=(z.x-z.dx)*.07;z.dy+=(z.y-z.dy)*.07;if(vis(z.dx,z.dy))ghostSpr(ctx,z.dx*T,z.dy*T,{c:"#e0445a",evil:1},tm,.9)});
+  names.forEach(n=>label(n[0],n[1],n[2],n[3]||null));
+  marks.forEach(([x,y,i])=>{if(!vis(x,y)||st.solved[i])return;mark(x*T,y*T,false,tm)});
+  // Pfeile zu offenen Zielen außerhalb des Bildes
+  ctx.setTransform(SC,0,0,SC,0,0);
+  const tg=marks.filter(m=>!st.solved[m[2]]).map(m=>[m[0],m[1],"#ffd54a"]);
+  if(floorDone())F.map.forEach((row,y)=>{const x=row.search(/[LY]/);if(x>=0)tg.push([x,y,"#3ddc84"])});
+  tg.forEach(([x,y,col])=>{const X=x*T+8-cam[0],Y=y*T+8-cam[1];if(X>6&&X<VW-6&&Y>6&&Y<VH-6)return;
+    const ax=Math.max(9,Math.min(VW-9,X)),ay=Math.max(9,Math.min(VH-9,Y)),an=Math.atan2(Y-ay||0,X-ax||0);
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(an);const s=1+Math.sin(tm/180)*.12;ctx.scale(s,s);ctx.fillStyle="#2a1c05";ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-4.5);ctx.lineTo(-3,4.5);ctx.fill();ctx.restore()});
+  const f=Date.now()-st.flash;if(f<400)rc(ctx,0,0,VW,VH,`rgba(255,40,60,${.35*(1-f/400)})`);
+  if(st.dawn){st.dawn++;const n=Math.min(1,st.dawn/110);const g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,`rgba(255,205,120,${n*.85})`);g.addColorStop(1,`rgba(255,120,130,${n*.7})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+    if(st.dawn>130&&!st.shown){st.shown=true;finalScreen()}}
+}
+let lastT=0;
+function loop(tm){const dt=lastT?Math.min(.1,(tm-lastT)/1000):0;lastT=tm;
+  if(st.start&&!st.done){
+    if(!st.pump&&!st.duel)st.en-=dt*(st.busy?E_BUSY:E_WALK);
+    if(st.en<=0&&!st.pump&&!st.duel){st.en=0;fail(0);pumpGame()}
+    $("timer").textContent=fmt(Date.now()-st.start);enui()}
+  if(!$("ovTitle").classList.contains("show"))render(tm);else titleArt(tm);
+  requestAnimationFrame(loop)}
+function fail(cost){st.errors++;st.err[st.duel?5:st.fl]++;st.en=Math.max(cost?1:0,st.en-cost);enui();reportSoon()}
+
+/* ================= BEWEGUNG ================= */
+let mt=null;
+function say(t,ms,cls){const m=$("msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"");m.style.display="block";clearTimeout(mt);mt=setTimeout(()=>m.style.display="none",ms||2600)}
+const guestAt=(x,y)=>st.fl===2&&st.talk.ghosts?GUESTS.findIndex((g,i)=>i!==st.carry&&!st.home.includes(i)&&g[1][0]===x&&g[1][1]===y):-1;
+function move(ax,ay){
+  if(st.busy||st.done)return false;
+  dir=[ax,ay];const nx=st.px+ax,ny=st.py+ay,t=tileAt(nx,ny);
+  if(isSt(t)){openStation(st.fl*2+(+t-1));return false}
+  if(isSp(t)){spirit(t);return false}
+  if("xyz".includes(t)){stand(t);return false}
+  if(t==="L"||t==="Y"){t==="L"?lift():tower();return false}
+  if(EVIL.some(z=>z.x===nx&&z.y===ny))hit();
+  const g=guestAt(nx,ny);if(g>=0){take(g);return false}
+  const o=OBJ.find(o=>o.t.some(([a,b])=>a===nx&&b===ny));if(o){search(o);return false}
+  if(t!==".")return false;
+  st.px=nx;st.py=ny;return true}
+function search(o){const i=OBJ.indexOf(o);
+  if(o.done){say("Hier habt ihr schon nachgesehen.",1300);return}
+  o.done=true;(st.found[st.fl]=st.found[st.fl]||[]).push(i);reportSoon();
+  if(o.item==="candle"){st.en=Math.min(100,st.en+CANDLE);SFX.item();say(`🕯️ Eine frische Kerze! +${CANDLE} % Licht`,2800,"item");return}
+  if(o.item==="part"){st.item[st.fl]=1;SFX.item();hud();say(`${F.item[0]} Gefunden: ${F.item[1]}! ${floorDone()?"Jetzt habt ihr hier alles.":"Gut aufheben."}`,3200,"item");return}
+  say("🔍 "+o.tx,2600)}
+function lift(){
+  if(!floorDone()){const m=[];[0,1].forEach(k=>{const i=st.fl*2+k;if(!st.solved[i])m.push(STATIONS[i].who)});if(!st.item[st.fl])m.push(F.item[1]+" suchen");
+    say("Der Lift steht. Es fehlt noch: "+m.join(" · "),3400);return}
+  st.busy=true;stop();SFX.lift();const L=$("lift"),n=st.fl+1;
+  L.innerHTML=`<div>▲ ${FLOORS[n].name}</div><small>${["","„Bitte halten Sie Ihre MAC-Adresse bereit.“","„Die Gäste sind umgezogen. Leider in die falschen Flügel.“","„Bitte flüstern. Die Bücher schlafen.“","„Endstation. Weiter oben ist nur noch der Mond.“"][n]}</small>`;L.classList.add("show");
+  setTimeout(()=>{setFloor(n);dir=[0,1];report();setTimeout(()=>{L.classList.remove("show");st.busy=false;st.safeUntil=Date.now()+2500;say("📍 "+F.name+": Sucht die Aufgaben (!) und das versteckte Teil: "+F.item[1],3600)},900)},900)}
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+let rep=null,walk=null;
+const stop=()=>{clearInterval(rep);clearInterval(walk);rep=walk=null};
+const hold=v=>{stop();if(!move(...v))return;rep=setInterval(()=>{if(!move(...v))stop()},135)};
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||st.busy)return;const v=KEYS[e.key];if(!v)return;e.preventDefault();if(!e.repeat){hold.k=e.key;hold(v)}});
+document.addEventListener("keyup",e=>{if(KEYS[e.key]&&hold.k===e.key)stop()});addEventListener("blur",stop);
+document.querySelectorAll("#dpad button").forEach(b=>{const v=b.dataset.d.split(",").map(Number);
+  b.addEventListener("pointerdown",e=>{e.preventDefault();b.classList.add("pressed");hold(v)});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove("pressed");if(rep)stop()}))});
+/* Antippen: Weg suchen und hinlaufen, am Ziel anstoßen */
+cv.addEventListener("pointerdown",e=>{if(st.busy||st.done)return;e.preventDefault();const r=cv.getBoundingClientRect(),
+  tx=Math.floor(((e.clientX-r.left)/r.width*VW+cam[0])/T),ty=Math.floor(((e.clientY-r.top)/r.height*VH+cam[1])/T);goTo(tx,ty)});
+function goTo(tx,ty){stop();const key=(x,y)=>x+","+y,from={[key(st.px,st.py)]:null},q=[[st.px,st.py]];let end=null;
+  while(q.length){const [x,y]=q.shift();if(x===tx&&y===ty){end=[x,y];break}
+    if((x!==st.px||y!==st.py)&&(tileAt(x,y)!=="."||guestAt(x,y)>=0))continue;
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=[x+a,y+b],k=key(...n);if(k in from||n[0]<0||n[1]<0||n[0]>=W||n[1]>=H)continue;
+      const free=tileAt(...n)==="."&&guestAt(...n)<0;if(!free&&!(n[0]===tx&&n[1]===ty))continue;from[k]=[x,y];q.push(n)}}
+  if(!end)return;const path=[];let p=end;while(p&&key(...p)!==key(st.px,st.py)){path.unshift(p);p=from[key(...p)]}
+  const step=()=>{const n=path.shift();if(!n){stop();return}if(!move(n[0]-st.px,n[1]-st.py))stop()};
+  walk=setInterval(step,135);step()}
+
+/* ================= POLTERGEISTER (schweben auch durch Möbel, meiden Leuchter) ================= */
+const lit=(x,y)=>LAMPS.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))<=2);
+function hit(){if(Date.now()<st.safeUntil||st.busy||st.done||lit(st.px,st.py))return;
+  st.safeUntil=Date.now()+2200;st.flash=Date.now();st.en=Math.max(0,st.en-GHIT);SFX.boo();enui();say(`Huuuh! Ein Poltergeist bläst in eure Kerze. −${GHIT} % Licht`,2200,"hit")}
+setInterval(()=>{if(st.busy||st.done||!st.start)return;
+  EVIL.forEach(z=>{const d=Math.abs(z.x-st.px)+Math.abs(z.y-st.py),c=[[1,0],[-1,0],[0,1],[0,-1]];
+    if(d<7&&Math.random()<.55&&!lit(st.px,st.py))c.sort((a,b)=>Math.abs(z.x+a[0]-st.px)+Math.abs(z.y+a[1]-st.py)-Math.abs(z.x+b[0]-st.px)-Math.abs(z.y+b[1]-st.py));
+    else c.sort(()=>Math.random()-.5);
+    for(const [a,b] of c){const x=z.x+a,y=z.y+b;if(x<1||y<1||x>W-2||y>H-2||lit(x,y)||EVIL.some(o=>o!==z&&o.x===x&&o.y===y))continue;
+      if(x===st.px&&y===st.py)hit();else{z.x=x;z.y=y}break}})},640);
+
+/* ================= AUFGABEN IM RAUM: GEISTERUMZUG ================= */
+function take(i){
+  if(st.carry!=null)say(`${GUESTS[st.carry][0]} schwebt zurück, jetzt kommt ${GUESTS[i][0]} mit.`,2400);
+  else say(`„${GUESTS[i][0]}, Maske 255.255.255.0. Wo ist mein Flügel?“ Bringt den Geist zum richtigen Leuchter.`,3400);
+  st.carry=i;hud();SFX.item()}
+function stand(t){const [net,wing]=WING[t];
+  if(st.carry==null){say(`${wing}: Netz ${net}`,2200);return}
+  const g=GUESTS[st.carry],ip=g[0].split(".");
+  if(g[2]===t){st.home.push(st.carry);st.carry=null;SFX.ok();hud();reportSoon();say(`${g[0]} gehört ins Netz ${net}. Gute Nacht! (${st.home.length}/6)`,2800,"item");
+    if(st.home.length===6)setTimeout(()=>{if(!st.solved[4])solve(4)},900)}
+  else{fail(EHIT);SFX.no();st.flash=Date.now();say(`Falscher Flügel! Bei Maske 255.255.255.0 zählen die ersten drei Zahlen: ${ip.slice(0,3).join(".")}. Die ${ip[3]} ist nur das Zimmer.`,4600,"hit")}}
+
+/* ================= AUFGABEN IM RAUM: NAMENSGEISTER (DNS) ================= */
+const dnsIp=()=>{const r=rng(st.seed+900+st.dns.r);return LOOKUP[st.dns.r].net+(20+Math.floor(r()*200))};
+function spirit(t){const [z,nm]=SPIRIT[t];
+  if(!st.talk.dns){say(`${nm}: „Sprecht zuerst mit Rudi, dem Auskunftsgeist.“`,2600);return}
+  if(st.solved[7]){say(`${nm}: „Danke, die Auskunft läuft wieder!“`,2200);return}
+  const L=LOOKUP[st.dns.r],pos=L.chain.indexOf(t);
+  const said=["„Ich kenne nicht jeden Namen. Aber für die Endung ."+L.name.split(".").pop()+" ist der ."+L.name.split(".").pop()+"-Geist zuständig.“",
+    "„"+L.name+"? Fragt den Namensgeist von "+L.name.split(".").slice(1).join(".")+", der verwaltet die Domain.“",
+    "„Ja, den kenne ich! "+L.name+" hat die IP-Adresse "+dnsIp()+". Sagt es Rudi!“"];
+  if(pos>=0&&pos<st.dns.k){say(said[pos],5000);return}
+  if(pos===st.dns.k){st.dns.k++;SFX.ok();hud();reportSoon();say(said[pos],pos===2?6500:5000,"item");return}
+  fail(EHIT);SFX.no();
+  say(st.dns.k===0?`${nm}: „Wer schickt euch? Eine Anfrage beginnt immer ganz oben, bei der Wurzel (Punkt).“`:pos>0?`${nm}: „Moment, wer hat euch an mich verwiesen? Es fehlt noch eine Stelle davor.“`:`${nm}: „${L.name}? Dafür bin ich nicht zuständig.“`,4200,"hit")}
+
+/* ================= AUFGABENFENSTER ================= */
+let cur=null,task=null,ans=null,m=null,res=null;// Station, Aufgabe, Antwort, Anzeige-Zustand, Ergebnis der letzten Prüfung
+const P=$("stPanel");
+const shuf=n=>{const b=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+function avatar(look){const c=document.createElement("canvas");c.width=60;c.height=60;const g=c.getContext("2d");g.scale(3,3);g.translate(2,4);if(look)ghostSpr(g,0,0,look,0,1);else{rc(g,1,0,14,14,"#39435a");rc(g,3,2,10,7,"#0d0919");rc(g,4,4,6,1,"#9ff0dc");rc(g,4,6,4,1,"#9ff0dc");rc(g,4,11,2,1,"#ff5a4d");rc(g,8,11,4,1,"#ffb000")}return c}
+const head=(S,n,k)=>`<div class="who"><span id="av"></span><div class="g"><h2>${esc(S.who)}</h2><div class="t">${esc(S.role)}</div></div>${n>1?`<div class="pdots" aria-label="Aufgabe ${k+1} von ${n}">${[...Array(n).keys()].map(j=>`<i class="${j<k?"on":j===k?"cur":""}"></i>`).join("")}</div>`:""}</div>`;
+function show(h,look){P.innerHTML=h;const a=$("av");if(a)a.replaceWith(avatar(look));$("ovSt").classList.add("show")}
+function close(){$("ovSt").classList.remove("show");st.busy=false;cur=null;task=null;st.safeUntil=Math.max(st.safeUntil,Date.now()+1500);hud()}
+const tasksOf=i=>STATIONS[i].tasks(rng(st.seed+i*131+7));
+function openStation(i){const S=STATIONS[i];
+  if(st.solved[i]){say("✓ Diese Aufgabe habt ihr schon gelöst.",1800);return}
+  st.busy=true;stop();cur=i;$("ovSt").scrollTop=0;
+  if(S.world==="ghosts")return ghostsIntro(S);
+  if(S.world==="dns")return dnsPanel(S);
+  begin(st.step[i]||0)}
+function begin(k){const S=STATIONS[cur],L=tasksOf(cur);
+  if(k>=L.length)return solve(cur);
+  task=L[k];task.k=k;task.n=L.length;res=null;const TT=TYPES[task.type];m=TT.meta?TT.meta(task):{};ans=TT.init(task);panel();$("ovSt").scrollTop=0}
+function panel(){const S=STATIONS[cur],TT=TYPES[task.type],y=$("ovSt").scrollTop;
+  let h=head(S,task.n,task.k);if(task.k===0)h+=`<div class="say">${esc(S.intro)}</div>`;
+  h+=`<div class="qt">${esc(task.q)}</div>`+TT.html(task);
+  if(res&&!res.ok)h+=`<div class="fb bad">${esc(res.msg||"Das stimmt noch nicht ganz.")} ${esc(task.miss>1||!task.tip?task.why:task.tip)}</div>`;
+  if(res&&res.ok)h+=`<div class="fb good">Richtig! ${esc(task.why)}</div><div class="row"><button class="btn go" id="btnNext">Weiter</button></div>`;
+  else h+=`<div class="row">${TT.auto?"":`<button class="btn go" id="btnCheck">Prüfen</button>`}<button class="btn light" id="btnLater">Später weitermachen</button></div>`;
+  show(h,S.look);$("ovSt").scrollTop=y;
+  if(res&&res.ok){$("btnNext").onclick=()=>begin(task.k+1);$("btnNext").scrollIntoView({block:"nearest"});return}
+  TT.bind(task);$("btnLater").onclick=close;if(!TT.auto){$("btnCheck").onclick=check;lockBtn()}}
+function lockBtn(){const b=$("btnCheck");if(!b)return;const l=st.lockUntil-Date.now();
+  if(l>0){b.disabled=true;b.textContent="Kurz warten … "+Math.ceil(l/1000);setTimeout(lockBtn,250)}else{b.disabled=false;b.textContent="Prüfen"}}
+function check(){if(Date.now()<st.lockUntil)return;const r=TYPES[task.type].check(task);
+  if(r===null){res=null;flashNote("Da fehlt noch etwas. Füllt erst alles aus.");return}
+  finish(r===true?{ok:true}:typeof r==="string"?{ok:false,msg:r}:{ok:false})}
+function finish(r){res=r;if(r.ok){st.step[cur]=task.k+1;SFX.ok();reportSoon()}else{task.miss=(task.miss||0)+1;fail(EHIT);SFX.no();st.lockUntil=Date.now()+2500}panel();
+  if(!r.ok){const f=P.querySelector(".fb.bad");if(f)f.scrollIntoView({block:"nearest"})}}
+function flashNote(t){let n=$("note");if(!n){n=document.createElement("div");n.id="note";n.className="fb bad";P.querySelector(".row:last-child").before(n)}n.textContent=t}
+function solve(i){st.solved[i]=1;const f=i>>1,both=st.solved[f*2]&&st.solved[f*2+1];if(both&&!st.letters[f])st.letters[f]=FLOORS[f].letter;SFX.ok();hud();report();st.busy=true;stop();cur=task=null;
+  const o=f*2+(i%2?0:1);const nx=!st.solved[o]?`Hier wartet noch: ${STATIONS[o].who}.`:!st.item[f]?`Es fehlt noch: ${FLOORS[f].item[1]}. Durchsucht die Möbel!`:f<4?"Der Lift ist wieder frei!":"Die Turmtür wartet auf euren Code!";
+  show(`<h2 class="c">Aufgabe gelöst!</h2><p class="c">${esc(["Kasimir salutiert und findet endlich sein Werkzeug wieder.","Im Verteilerschrank springen alle Lämpchen auf Grün.","Adelheid tauscht die Schilder zurück.","Alle Gäste haben ein Zimmer. Die Klingel verstummt.","Alle sechs Gäste schlafen im richtigen Flügel.","Die PCs antworten wieder auf jeden Ping.","Frau Index lächelt. Ganz leise.","Rudi kann wieder jede Auskunft geben.","Professor Ether sortiert zufrieden seine Schichten.","Die Pakete rauschen durch die Rohre ans Ziel."][i])}</p>${both?`<p class="c" style="margin-bottom:0">Dieses Stockwerk schenkt euch einen Buchstaben:</p><div class="big">${FLOORS[f].letter}</div>`:""}<p class="c"><b>${esc(nx)}</b></p><div class="row" style="justify-content:center"><button class="btn alt" id="btnOn">Weiter</button></div>`);
+  $("btnOn").onclick=close;$("ovSt").scrollTop=0}
+
+/* ---------- Aufgabentypen ---------- */
+const PAIRC=["#b3322c","#1f6fb5","#23805a","#c77700","#7a3fa0","#12838f"];
+const bad=i=>res&&!res.ok&&i;
+const each=(q,f)=>P.querySelectorAll(q).forEach(f);
+const re=()=>{res=null;panel()};
+/* Kärtchen ziehen oder antippen */
+function dragCards(onDrop,onTap){each(".card",c=>c.addEventListener("pointerdown",e=>{e.preventDefault();const ci=+c.dataset.c,sx=e.clientX,sy=e.clientY;let g=null,hot=null;
+  const bin=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest("[data-bin]")};
+  const mv=ev=>{if(!g&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>7){g=c.cloneNode(true);g.classList.add("ghost");document.body.appendChild(g);c.style.opacity=".3"}
+    if(g){g.style.left=ev.clientX+"px";g.style.top=ev.clientY+"px";const b=bin(ev.clientX,ev.clientY);if(hot&&hot!==b)hot.classList.remove("hot");if(b){b.classList.add("hot");hot=b}}};
+  const end=ev=>{["pointermove","pointerup","pointercancel"].forEach(n=>document.removeEventListener(n,n==="pointermove"?mv:end));
+    if(g){g.remove();const b=ev.type==="pointerup"&&bin(ev.clientX,ev.clientY);b?onDrop(ci,+b.dataset.bin):re()}else if(ev.type==="pointerup")onTap(ci)};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)}))}
+const num=s=>{const v=String(s).trim().replace(/\./g,"").replace(",",".");return v===""?NaN:Number(v)};
+const TYPES={
+mc:{meta:t=>({o:shuf(t.opts.length)}),init:()=>null,
+  html:t=>m.o.map(i=>`<button class="opt ${ans===i?"sel":""}" data-o="${i}">${esc(t.opts[i])}</button>`).join(""),
+  bind(){each(".opt",b=>b.onclick=()=>{ans=+b.dataset.o;re()})},check:t=>ans===null?null:ans===t.a},
+num:{init:()=>"",html:t=>`<input class="inp" id="nin" inputmode="numeric" autocomplete="off" aria-label="Ergebnis" value="${esc(ans)}"><span class="unit">${esc(t.unit)}</span>`,
+  bind(){const i=$("nin");i.oninput=()=>ans=i.value;i.onkeydown=e=>{if(e.key==="Enter")check()}},check:t=>ans.trim()===""?null:num(ans)===t.a},
+pick:{init:t=>t.rows.map(()=>null),
+  html:t=>t.rows.map((r,i)=>`<div class="prow ${res&&!res.ok?(ans[i]===r[1]?"good":"bad"):""}"><span class="tx">${esc(r[0])}</span><div class="chips">${t.labels.map((l,j)=>`<button class="chip ${ans[i]===j?"sel":""}" data-r="${i}" data-v="${j}">${esc(l)}</button>`).join("")}</div></div>`).join(""),
+  bind(){each("[data-v]",b=>b.onclick=()=>{ans[+b.dataset.r]=+b.dataset.v;re()})},check:t=>ans.includes(null)?null:t.rows.every((r,i)=>ans[i]===r[1])},
+sort:{meta:t=>({o:shuf(t.cards.length),sel:null}),init:t=>t.cards.map(()=>null),
+  html(t){const card=i=>`<button class="card ${m.sel===i?"sel":""} ${res&&!res.ok&&ans[i]!==null?(ans[i]===t.cards[i][1]?"good":"bad"):""}" data-c="${i}">${esc(t.cards[i][0])}</button>`;
+    return `<div class="pool" data-bin="-1">${m.o.filter(i=>ans[i]===null).map(card).join("")||'<span style="color:var(--ink2)">Alles einsortiert.</span>'}</div><div class="bins">${t.bins.map((b,j)=>`<div class="bin" data-bin="${j}"><h4>${esc(b)}</h4><div class="chips">${m.o.filter(i=>ans[i]===j).map(card).join("")}</div></div>`).join("")}</div>`},
+  bind(){const put=(c,b)=>{ans[c]=b<0?null:b;m.sel=null;re()};dragCards(put,c=>{m.sel=m.sel===c?null:c;panel()});
+    each("[data-bin]",b=>b.onclick=e=>{if(e.target.closest(".card")||m.sel===null)return;put(m.sel,+b.dataset.bin)})},
+  check:t=>ans.includes(null)?null:t.cards.every((c,i)=>ans[i]===c[1])},
+match:{meta:t=>({o:shuf(t.right.length),sel:0}),init:t=>t.left.map(()=>null),
+  html:t=>`<div class="match"><div class="mcol">${t.left.map((l,i)=>`<button class="mi ${m.sel===i?"sel":""} ${res&&!res.ok?(ans[i]===i?"good":"bad"):""}" data-l="${i}"><span class="tag" style="background:${PAIRC[i]}">${i+1}</span>${esc(l)}</button>`).join("")}</div><div class="mcol">${m.o.map(r=>{const i=ans.indexOf(r);return `<button class="mi" data-rr="${r}"><span class="tag"${i>=0?` style="background:${PAIRC[i]}"`:""}>${i>=0?i+1:""}</span>${esc(t.right[r])}</button>`}).join("")}</div></div>`,
+  bind(){each("[data-l]",b=>b.onclick=()=>{m.sel=+b.dataset.l;panel()});
+    each("[data-rr]",b=>b.onclick=()=>{const r=+b.dataset.rr,p=ans.indexOf(r);if(p>=0){ans[p]=null;if(p===m.sel||m.sel===null){m.sel=p;return re()}}if(m.sel===null)return;ans[m.sel]=r;const n=ans.indexOf(null);m.sel=n<0?null:n;re()})},
+  check:t=>ans.includes(null)?null:ans.every((v,i)=>v===i)},
+order:{meta:t=>({o:shuf(t.steps.length)}),init:()=>[],
+  html:t=>`<ol class="ord">${t.steps.map((_,i)=>ans[i]!=null?`<li class="f ${res&&!res.ok?(ans[i]===i?"good":"bad"):""}" data-x="${i}"><span class="tag" style="background:var(--wine)">${i+1}</span>${esc(t.steps[ans[i]])}</li>`:`<li><span class="tag">${i+1}</span></li>`).join("")}</ol><div class="pool">${m.o.filter(i=>!ans.includes(i)).map(i=>`<button class="opt" style="margin:0" data-s="${i}">${esc(t.steps[i])}</button>`).join("")||'<span style="color:var(--ink2)">Zum Ändern oben auf einen Schritt tippen.</span>'}</div>`,
+  bind(){each("[data-s]",b=>b.onclick=()=>{ans.push(+b.dataset.s);re()});each("[data-x]",b=>b.onclick=()=>{ans.splice(+b.dataset.x,1);re()})},
+  check:t=>ans.length<t.steps.length?null:ans.every((v,i)=>v===i)},
+topo:{meta:()=>({o:shuf(4)}),init:()=>[null,null,null,null],
+  html(t){const pc=(x,y)=>`<rect x="${x-9}" y="${y-7}" width="18" height="13" rx="2" fill="#35568c"/><rect x="${x-5}" y="${y+7}" width="10" height="3" fill="#35568c"/>`,ln=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="#b08a3a" stroke-width="3"/>`;
+    const R5=[[80,14],[126,46],[108,92],[52,92],[34,46]],V=[[36,22],[124,22],[124,88],[36,88]];
+    const pic=[[[28,20],[132,20],[28,90],[132,90],[80,96]].map(p=>ln(80,52,...p)).join("")+`<rect x="62" y="43" width="36" height="17" rx="3" fill="#7b1e3a"/>`+[[28,20],[132,20],[28,90],[132,90],[80,98]].map(p=>pc(...p)).join(""),
+      R5.map((p,i)=>ln(...p,...R5[(i+1)%5])).join("")+R5.map(p=>pc(...p)).join(""),
+      ln(8,55,152,55)+[[30,22],[80,22],[130,22],[55,88],[105,88]].map(p=>ln(p[0],55,...p)+pc(...p)).join(""),
+      V.map((p,i)=>V.slice(i+1).map(q=>ln(...p,...q)).join("")).join("")+V.map(p=>pc(...p)).join("")];
+    return `<div class="topo">${m.o.map(i=>`<div class="${res&&!res.ok?(ans[i]===i?"good":"bad"):""}"><svg viewBox="0 0 160 110" role="img" aria-label="Netzplan">${pic[i]}</svg><div class="chips">${t.labels.map((l,j)=>`<button class="chip ${ans[i]===j?"sel":""}" data-r="${i}" data-v="${j}">${l}</button>`).join("")}</div></div>`).join("")}</div>`},
+  bind(){each("[data-v]",b=>b.onclick=()=>{ans[+b.dataset.r]=+b.dataset.v;re()})},check:()=>ans.includes(null)?null:ans.every((v,i)=>v===i)},
+cell:{meta:()=>({o:shuf(4),sel:null}),init:()=>null,
+  html(t){const v=(r,c)=>m.sel&&m.sel[0]===r&&m.sel[1]===c&&ans!==null?t.opts[ans]:t.rows[r][c];
+    return `<div style="overflow-x:auto"><table class="tbl"><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${t.rows.map((r,i)=>`<tr>${r.map((x,j)=>j===0||x==="–"?`<td><span><b>${esc(x)}</b></span></td>`:`<td class="${m.sel&&m.sel[0]===i&&m.sel[1]===j?"sel":""}"><button data-i="${i}" data-j="${j}">${esc(v(i,j))}</button></td>`).join("")}</tr>`).join("")}</table></div>${m.sel?`<p style="margin:10px 0 6px"><b>Neuer Wert:</b></p><div class="chips">${m.o.map(i=>`<button class="chip ${ans===i?"sel":""}" data-o="${i}">${esc(t.opts[i])}</button>`).join("")}</div>`:""}`},
+  bind(){each("[data-i]",b=>b.onclick=()=>{m.sel=[+b.dataset.i,+b.dataset.j];ans=null;re()});each("[data-o]",b=>b.onclick=()=>{ans=+b.dataset.o;re()})},
+  check(t){if(!m.sel||ans===null)return null;if(!t.bad.some(b=>b[0]===m.sel[0]&&b[1]===m.sel[1]))return "Diese Einstellung war in Ordnung.";return ans===t.a?true:"Die Stelle stimmt, der neue Wert noch nicht."}},
+net:{meta:()=>({tool:"cu",sel:null,bad:[]}),init:()=>({}),
+  html(){const ic={cu:"#5aa9ff",lwl:"#ff9f3d",wl:"#9ff0dc"},keys=Object.keys(ans);
+    const line=(a,b,k,w)=>{const A=NODES[a],B=NODES[b];return `<path d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}" stroke="${w?"#ff4d5e":ic[k]}" stroke-width="${w?7:5}" ${k==="wl"?'stroke-dasharray="4 9" stroke-linecap="round"':""} fill="none"/>`};
+    const dev={pc:`<rect x="-22" y="-18" width="44" height="30" rx="3" fill="#cfd8e6"/><rect x="-18" y="-14" width="36" height="22" fill="#23395b"/><rect x="-11" y="14" width="22" height="4" fill="#cfd8e6"/>`,
+      printer:`<rect x="-13" y="-20" width="26" height="14" fill="#fff"/><rect x="-23" y="-8" width="46" height="20" rx="3" fill="#cfd8e6"/><rect x="-13" y="6" width="26" height="13" fill="#fff"/>`,
+      switch:`<rect x="-32" y="-12" width="64" height="24" rx="4" fill="#7b1e3a"/>`+[0,1,2,3,4].map(i=>`<rect x="${-25+i*11}" y="-2" width="7" height="7" fill="#ffd54a"/>`).join(""),
+      router:`<path d="M-16 -10v-14M16 -10v-14" stroke="#cfd8e6" stroke-width="3"/><rect x="-28" y="-11" width="56" height="23" rx="6" fill="#23805a"/><circle cx="-14" cy="1" r="3" fill="#fff"/><circle cx="-3" cy="1" r="3" fill="#ffd54a"/>`,
+      ap:`<path d="M-15 -13a21 21 0 0 1 30 0M-8 -6a11 11 0 0 1 16 0" stroke="#9ff0dc" stroke-width="4" fill="none"/><rect x="-23" y="2" width="46" height="13" rx="6" fill="#cfd8e6"/>`,
+      tablet:`<rect x="-15" y="-21" width="30" height="41" rx="4" fill="#cfd8e6"/><rect x="-11" y="-16" width="22" height="30" fill="#23395b"/>`};
+    return `<div class="tools">${[["cu","Kupferkabel","bis etwa 100 m"],["lwl","Glasfaser","auch sehr weit"],["wl","WLAN","per Funk"]].map(([k,n,s])=>`<button class="tool ${m.tool===k?"sel":""}" data-t="${k}"><svg width="30" height="12"><path d="M2 6H28" stroke="${{cu:"#1f6fb5",lwl:"#d97706",wl:"#0f8f78"}[k]}" stroke-width="5" ${k==="wl"?'stroke-dasharray="3 6" stroke-linecap="round"':""}/></svg><span>${n}<small>${s}</small></span></button>`).join("")}<button class="tool" id="clr">Alles lösen</button></div>
+    <svg class="board" id="board" viewBox="0 0 660 390">${line("net","rt","lwl")}<path id="dl" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" fill="none"/>${keys.map(k=>line(...k.split("-"),ans[k],m.bad.includes(k))).join("")}
+    ${Object.entries(NODES).map(([k,[x,y,n,d]])=>`<g class="nd" data-n="${k}" transform="translate(${x} ${y})"><circle r="38" fill="${m.sel===k?"#ffb00055":"#ffffff08"}" stroke="${m.sel===k?"#ffb000":"none"}" stroke-width="3"/>${dev[d]||`<text y="13" font-size="38" text-anchor="middle">${d}</text>`}<text y="38" font-size="14" font-weight="700" fill="#fff" stroke="#241a3c" stroke-width="5" paint-order="stroke" text-anchor="middle">${n}</text></g>`).join("")}</svg>
+    <div style="color:var(--ink2);margin-top:6px">Leitungen gelegt: ${keys.length}. Router und Internet sind schon verbunden.</div>`},
+  bind(){each("[data-t]",b=>b.onclick=()=>{m.tool=b.dataset.t;panel()});$("clr").onclick=()=>{ans={};m.bad=[];re()};
+    const bd=$("board"),pt=e=>{const r=bd.getBoundingClientRect();return [(e.clientX-r.left)/r.width*660,(e.clientY-r.top)/r.height*390]},
+      nd=e=>{const [x,y]=pt(e);let b=null,d=46;for(const k in NODES){const q=Math.hypot(NODES[k][0]-x,NODES[k][1]+8-y);if(q<d){d=q;b=k}}return b};
+    const conn=(a,b)=>{m.sel=null;m.bad=[];const k=[a,b].sort().join("-");if(k==="net-rt")return re();if(ans[k]===m.tool)delete ans[k];else ans[k]=m.tool;beep(330,.08);re()};
+    bd.onpointerdown=e=>{e.preventDefault();const a=nd(e);if(!a){if(m.sel){m.sel=null;panel()}return}
+      const mvv=ev=>{const [x,y]=pt(ev);$("dl")&&$("dl").setAttribute("d",`M${NODES[a][0]} ${NODES[a][1]}L${x} ${y}`)};
+      const up=ev=>{document.removeEventListener("pointermove",mvv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);if(!task||task.type!=="net")return;
+        const b=ev.type==="pointerup"?nd(ev):null;if(b&&b!==a)return conn(a,b);
+        if(b===a){if(m.sel&&m.sel!==a)return conn(m.sel,a);m.sel=m.sel===a?null:a}panel()};
+      document.addEventListener("pointermove",mvv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)}},
+  check(){const w={};for(const k in WANT)w[k.split("-").sort().join("-")]=WANT[k];const ks=Object.keys(ans);if(!ks.length)return null;
+    m.bad=ks.filter(k=>w[k]!==ans[k]);const miss=Object.keys(w).filter(k=>!ans[k]).length;if(!m.bad.length&&!miss)return true;
+    const nm=k=>k.split("-").map(n=>NODES[n][2].split(" ·")[0]).join(" und "),s=[];
+    if(m.bad.length){const k=m.bad[0];s.push(w[k]?`Zwischen ${nm(k)} passt ${NETNAME[ans[k]]} nicht.`:`${nm(k)} gehören hier nicht direkt verbunden.`)}
+    if(miss)s.push(miss===1?"Eine Verbindung fehlt noch.":miss+" Verbindungen fehlen noch.");return s.join(" ")}},
+dhcp:{auto:true,meta:()=>({g:0,note:""}),
+  init(t){return {1:"Router",102:"Baron Bit",100:"Lady LAN"}},
+  gl(t){return [["Fräulein Ping","3C:07:54:1A:90:B2","„Guten Abend, ich bin neu im Netz. Eine Adresse, bitte.“","new"],["Doktor Dongle","88:E9:FE:43:0C:71","„Neu hier. Aber bitte eine, die zu diesem Netz passt!“","new"],["Kapitän Kabel","00:1B:63:84:45:E6","„Ich war gestern schon da und hätte gern meine Adresse von gestern.“",104],["Miss Modem","F0:18:98:2D:7E:15","„Ich will unbedingt die Nummer 1. Die 1 ist doch die beste!“","new"],["Baron Bit","AC:DE:48:00:11:22","„Ich verlasse das Netz. Nehmen Sie meine Adresse zurück.“",-102],["Opa Offline","D4:61:9D:0B:3F:58","„Ist noch etwas frei? Ich warte seit 1983.“","new"]]},
+  html(t){const n=Math.min(5,m.g),G=this.gl()[n],pre=`192.168.${t.net}.`,ks=[0,1,100,101,102,103,104,105,255];
+    const lab=k=>k===0?"Netzadresse":k===255?"Broadcast":ans[k]?ans[k]:"";
+    return `<div class="guest"><span id="gav"></span><div><b>${G[0]}</b> · MAC <code>${G[1]}</code><div style="margin-top:4px">${G[2]}</div></div></div><p style="margin:8px 0 0;color:var(--ink2)">Gast ${n+1} von 6${G[3]<0?" · Tippt den Schlüssel an, den er zurückgibt.":" · Tippt den Schlüssel an, den er bekommt."}</p>
+    ${m.note?`<div class="fb ${m.good?"good":"bad"}" style="margin-top:8px;padding:9px 14px">${esc(m.note)}</div>`:""}
+    <div class="two"><div class="keys">${ks.concat([-1]).map(k=>k<0?`<button class="key" data-k="-1">192.168.${t.net+1}.101<small></small></button>`:`<button class="key ${lab(k)?"occ":""}" data-k="${k}">${pre}${k}<small>${lab(k)}</small></button>`).join("")}</div>
+    <div class="story" style="margin:10px 0;font-size:.92rem"><b>Gästebuch</b><br>Netz: ${pre}0<br>Maske: 255.255.255.0<br>DHCP-Bereich: .100 bis .105<br><br><b>Gemerkte Zuordnungen</b><br>AC:DE:48:00:11:22 → .102<br>00:1B:63:84:45:E6 → .104<br>70:56:81:9A:C4:33 → .100</div></div>`},
+  bind(t){const g=this.gl()[m.g],a=$("gav");a.replaceWith(avatar({c:["#ffd9ec","#c9f5c4","#bfe9ff","#ffe3a8","#d8c9ff","#e8e8f0"][m.g],hat:[,"glasses","cap","bun","goggles",][m.g]}));
+    each("[data-k]",b=>b.onclick=()=>{if(m.wait)return;const k=+b.dataset.k,no=s=>{fail(EHIT);SFX.no();m.note=s;m.good=false;panel()};
+      if(g[3]<0){if(k!==-g[3])return no("Schaut ins Gästebuch: Welche Adresse gehört zu seiner MAC-Adresse?");delete ans[k]}
+      else{if(k===-1)return no("Diese Adresse liegt in einem anderen Netz. Die dritte Zahl passt nicht.");if(k===0)return no("Die .0 ist die Netzadresse und steht für das ganze Netz.");if(k===255)return no("Die .255 ist die Broadcast-Adresse, sie geht an alle.");
+        if(k===1)return no("Die .1 gehört dem Router. Doppelte Adressen gibt es nicht.");if(ans[k])return no(`Schon vergeben an ${ans[k]}. Jede Adresse darf nur einmal vorkommen.`);
+        if(g[3]!=="new"&&k!==g[3])return no("Seine MAC-Adresse steht im Gästebuch. Dort ist noch eine Adresse für ihn gemerkt.");if(g[3]==="new"&&k===104&&!ans[104])return no("Die .104 ist im Gästebuch noch für eine andere MAC-Adresse gemerkt.");ans[k]=g[0]}
+      SFX.ok();m.g++;if(m.g>=6){m.note="";finish({ok:true});return}
+      m.note=["Fräulein Ping ist im Netz.","Passt! Doktor Dongle ist online.","Gleiche MAC-Adresse, gleiche IP-Adresse wie gestern.","Die 1 bleibt beim Router. Miss Modem nimmt, was frei ist.","Die Adresse .102 ist wieder frei."][m.g-1];m.good=true;panel()})}},
+route:{auto:true,meta:()=>({p:0,at:"A",path:"A",note:""}),init:()=>0,
+  html(t){const d=PKT[m.p],on=(a,b)=>{for(let i=1;i<m.path.length;i++)if([m.path[i-1],m.path[i]].sort().join("")===[a,b].sort().join(""))return true};
+    return `<div class="guest" style="justify-content:space-between;flex-wrap:wrap"><div>Paket ${m.p+1} von 4 · Ziel <code>${d}</code></div><div>Ihr seid <b>Router ${m.at}</b></div></div>
+    <svg class="board" style="margin-top:10px" viewBox="0 0 640 250">${RLINK.map(l=>`<path d="M${RPOS[l[0]].join(" ")}L${RPOS[l[1]].join(" ")}" stroke="${on(l[0],l[1])?"#ffd54a":"#6d5a99"}" stroke-width="${on(l[0],l[1])?9:7}"/>`).join("")}
+    ${Object.entries(RPOS).map(([k,[x,y]])=>{const n=RNET[k];return `<g transform="translate(${x} ${y})">${k==="A"?`<text y="-34" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">${n[0]}</text>`:""}<circle r="25" fill="${k===m.at?"#e0ad4a":"#23805a"}" stroke="#fff" stroke-width="${k===m.at?4:1.5}"/><text y="8" font-size="23" font-weight="800" text-anchor="middle" fill="${k===m.at?"#2a1c05":"#fff"}">${k}</text>${k!=="A"?`<text y="42" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">${n[0]}</text>`:""}</g>`}).join("")}
+    <g transform="translate(${RPOS[m.at][0]+40} ${RPOS[m.at][1]-20})"><rect x="-15" y="-10" width="30" height="20" rx="3" fill="#f8f1e0"/><path d="M-15 -10L0 3L15 -10" stroke="#7b1e3a" stroke-width="2.5" fill="none"/></g></svg>
+    ${m.note?`<div class="fb ${m.good?"good":"bad"}" style="margin-top:8px;padding:9px 14px">${esc(m.note)}</div>`:""}
+    <p style="margin:12px 0 0"><b>Routing-Tabelle von Router ${m.at}</b> · überall gilt die Maske 255.255.255.0</p>
+    <table class="tbl"><tr><th>Zielnetz</th><th>weiter an</th></tr>${RT[m.at].map(([n,h],i)=>`<tr><td colspan="2"><button data-h="${i}" style="display:grid;grid-template-columns:1fr 1fr"><span style="padding:0">${n}</span><span style="padding:0">${h==="*"?"direkt zustellen":"Router "+h}</span></button></td></tr>`).join("")}</table>`},
+  bind(){each("[data-h]",b=>b.onclick=()=>{const d=PKT[m.p],net=d.split(".").slice(0,3).join(".")+".0",tb=RT[m.at];let r=tb.findIndex(x=>x[0]===net);if(r<0)r=tb.length-1;const i=+b.dataset.h;
+      if(i!==r){fail(EHIT);SFX.no();m.good=false;m.note=tb[r][0]==="alle anderen"?`Für ${net} steht hier keine eigene Zeile. Welche Zeile gilt dann?`:`Das Ziel ${d} liegt im Netz ${net}. Sucht genau diese Zeile.`;return panel()}
+      const h=tb[r][1];SFX.ok();m.good=true;
+      if(h==="*"){const at=m.at;m.p++;if(m.p>=PKT.length){m.p=PKT.length-1;m.note="";finish({ok:true});return}m.at="A";m.path="A";m.note=`Zugestellt: ${RNET[at][0]}! Das nächste Paket startet wieder bei Router A.`}
+      else{m.at=h;m.path+=h;m.note=`Weiter an Router ${h}. Jetzt gilt dessen Tabelle.`}panel()})}}};
+
+/* ---------- Aufgaben, die im Raum gelöst werden ---------- */
+function ghostsIntro(S){show(head(S,1,0)+`<div class="say">„Eine Katastrophe! Sechs Gäste sind umgezogen, aber alle in den falschen Flügel. Jeder Flügel ist ein eigenes Subnetz.“</div>
+  <table class="tbl"><tr><th>Flügel</th><th>Netz</th><th>Subnetzmaske</th></tr>${["x","y","z"].map(k=>`<tr><td><span><b>${WING[k][1]}</b></span></td><td><span>${WING[k][0]}</span></td><td><span>255.255.255.0</span></td></tr>`).join("")}</table>
+  <div class="story"><b>So lest ihr eine Adresse</b> (Maske 255.255.255.0)<br><span style="font-size:1.35rem;font-weight:800"><span style="background:#7b1e3a;color:#fff;padding:2px 7px;border-radius:6px 0 0 6px">192.168.20.</span><span style="background:#e0ad4a;padding:2px 9px;border-radius:0 6px 6px 0">14</span></span><br>Die ersten drei Zahlen sind der Netzanteil (Flügel), die letzte ist der Hostanteil (Zimmer).</div>
+  <p><b>Aufgabe:</b> Lauft zu einem weißen Geist, damit er euch folgt. Bringt ihn zum Leuchter in seinem Flügel. Einer nach dem anderen!</p>${st.home.length?`<p>Schon zu Hause: ${st.home.length} von 6.</p>`:""}
+  <div class="row"><button class="btn go" id="btnG">Geister einsammeln</button></div>`,S.look);
+  $("btnG").onclick=()=>{st.talk.ghosts=1;close();reportSoon()}}
+function dnsPanel(S){const L=LOOKUP[st.dns.r];
+  if(st.dns.k<3){show(head(S,2,st.dns.r)+`<div class="say">${st.dns.r?"„Prima! Und gleich die nächste Anfrage.“":"„Ich bin der DNS-Server des Hotels, aber mein Gedächtnis ist gelöscht. Früher wusste ich alles auswendig, jetzt muss ich jeden Namen neu erfragen.“"}</div>
+    <p style="font-size:1.1rem">Welche IP-Adresse gehört zu <b style="color:var(--wine)">${L.name}</b>?</p>
+    <div class="story"><b>So geht die Suche:</b> Lauft durch die Bibliothek und fragt die Namensgeister. Niemand kennt alles, aber jeder weiß, wer als Nächstes zuständig ist. Beginnt ganz oben, beim <b>Wurzelgeist</b> mit dem Schild „ . “ (Punkt), und lest den Namen von hinten nach vorn. Kommt mit der IP-Adresse zu mir zurück.</div>
+    <div class="row"><button class="btn go" id="btnG">Auf die Suche gehen</button></div>`,S.look);$("btnG").onclick=()=>{st.talk.dns=1;close();reportSoon()};return}
+  const ip=dnsIp(),r=rng(st.seed+55+st.dns.r),p=ip.split("."),o=[ip,[p[0],p[1],p[2],(+p[3]+1)].join("."),[p[0],p[1],+p[2]+1,p[3]].join("."),(st.dns.r?"203.0.113.":"198.51.100.")+p[3]];
+  const q=shuf(4);show(head(S,2,st.dns.r)+`<div class="say">„Und? Welche Adresse hat ${L.name}?“</div>${q.map(i=>`<button class="opt" data-o="${i}">${o[i]}</button>`).join("")}<div class="row"><button class="btn light" id="btnLater">Noch einmal nachfragen</button></div>`,S.look);
+  $("btnLater").onclick=close;each("[data-o]",b=>b.onclick=()=>{if(+b.dataset.o){fail(EHIT);SFX.no();b.disabled=true;b.style.opacity=.4;let n=P.querySelector(".fb");if(!n){n=document.createElement("div");n.className="fb bad";P.appendChild(n)}n.textContent="Das ist nicht die Adresse, die der zuständige Namensgeist genannt hat. Fragt ihn ruhig noch einmal.";return}
+    SFX.ok();if(st.dns.r===0){st.dns={r:1,k:0};reportSoon();dnsPanel(S)}else{st.dns.k=9;solve(7)}})}
+
+/* ================= KERZE ANZÜNDEN (bei leerer Kerze) ================= */
+let PG=null;
+function pumpGame(){if(st.pump)return;st.pump=true;st.wasOpen=$("ovSt").classList.contains("show");st.busy=true;stop();
+  PG={hits:0,pos:0,dir:1,speed:.55,zw:.24,zx:0,lock:0,t:performance.now()};zone();
+  $("pTanks").innerHTML=[0,1,2].map(i=>`<div class="ptank" id="pt${i}">🕯️</div>`).join("");$("pFb").textContent="";$("ovPump").classList.add("show");requestAnimationFrame(pumpStep)}
+function zone(){PG.zx=.06+Math.random()*(.88-PG.zw);$("pZone").style.left=PG.zx*100+"%";$("pZone").style.width=PG.zw*100+"%"}
+function pumpStep(tm){if(!PG)return;const dt=Math.min(.05,Math.max(0,tm-PG.t)/1000);PG.t=tm;PG.pos+=PG.dir*PG.speed*dt;if(PG.pos>1){PG.pos=1;PG.dir=-1}if(PG.pos<0){PG.pos=0;PG.dir=1}$("pNeedle").style.left=PG.pos*100+"%";requestAnimationFrame(pumpStep)}
+function pump(){if(!PG||Date.now()<PG.lock)return;const fb=$("pFb");
+  if(PG.pos>=PG.zx&&PG.pos<=PG.zx+PG.zw){$("pt"+PG.hits).classList.add("full");PG.hits++;SFX.item();
+    if(PG.hits>=3){fb.textContent=`Sie brennt wieder! +${RELIGHT} % Licht`;PG.lock=Infinity;setTimeout(()=>{$("ovPump").classList.remove("show");PG=null;st.en=RELIGHT;enui();st.pump=false;st.busy=st.wasOpen;st.safeUntil=Date.now()+3000;report()},900);return}
+    fb.textContent="Treffer! Noch "+(3-PG.hits);PG.speed+=.18;PG.zw=Math.max(.13,PG.zw-.04);zone()}
+  else{fb.textContent="Daneben! Neues Streichholz …";PG.lock=Date.now()+900;const b=$("pumpBox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}}
+$("btnPump").addEventListener("pointerdown",e=>{e.preventDefault();pump()});
+document.addEventListener("keydown",e=>{if(PG&&(e.key===" "||e.key==="Enter")){e.preventDefault();pump()}});
+
+/* ================= TURMTÜR UND DUELL ================= */
+function tower(){
+  if(!floorDone()){const o=[8,9].filter(i=>!st.solved[i]).map(i=>STATIONS[i].who);if(!st.item[4])o.push(F.item[1]+" suchen");say("Die Turmtür ist verriegelt. Es fehlt noch: "+o.join(" · "),3400);return}
+  st.busy=true;stop();if(st.open)return duel();
+  const mix=[1,3,0,4,2].map(i=>st.letters[i]).join(" ");
+  show(`<h2>Die Turmtür</h2><p>Ins Messing ist ein Rätsel graviert:</p><div class="say">„Zerlegt reist jede Nachricht durch das Netz. Wie heißt eines ihrer Teile?“</div><p>Eure Buchstaben: <b style="font:700 1.6rem var(--serif);letter-spacing:.2em;color:var(--wine)">${mix}</b></p>
+    <input class="code" id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codewort"><div id="codeFb"></div><div class="row"><button class="btn go" id="btnCheck">Prüfen</button><button class="btn light" id="btnLater">Zurück</button></div>`);
+  const go=()=>{if(Date.now()<st.lockUntil)return;if($("codeIn").value.trim().toUpperCase()===CODE){st.open=true;report();$("ovSt").classList.remove("show");duel()}
+    else{fail(EHIT);SFX.no();st.lockUntil=Date.now()+2500;$("codeFb").innerHTML='<div class="fb bad">Die Tür knarzt, bleibt aber zu. Das Wort hat fünf Buchstaben und beginnt mit P.</div>';lockBtn()}};
+  $("btnCheck").onclick=go;$("codeIn").onkeydown=e=>{if(e.key==="Enter")go()};$("btnLater").onclick=close;lockBtn();setTimeout(()=>$("codeIn")&&$("codeIn").focus(),50)}
+let DU=null;const DT=20;
+function duel(){st.duel=true;st.busy=true;stop();DU=null;$("ovDuel").classList.add("show");
+  $("duelBox").innerHTML=`<canvas id="dcv" width="160" height="160" style="width:130px"></canvas><h2>Graf Timeout</h2><p>„Ihr wollt mein schönes, stilles Hotel wieder ans Netz bringen? Dann beweist, dass ihr es versteht! Acht Behauptungen, je ${DT} Sekunden. Sechs müsst ihr richtig beurteilen.“</p><button class="btn alt pbtn" id="btnDu">Duell annehmen</button>`;dcv();
+  $("btnDu").onclick=()=>{DU={q:shuf(DUEL.length).slice(0,8),i:0,r:[]};duelQ()}}
+const dcv=()=>{const c=$("dcv");if(c)count(c.getContext("2d"),0,0,10,500)};
+function duelQ(){const D=DUEL[DU.q[DU.i]];DU.end=Date.now()+DT*1000;DU.wait=false;
+  $("duelBox").innerHTML=`<canvas id="dcv" width="160" height="160" style="width:84px"></canvas><div class="pips">${DU.q.map((_,j)=>`<i class="${DU.r[j]===true?"y":DU.r[j]===false?"n":""}"></i>`).join("")}</div><div class="dt"><i id="dti" style="width:100%"></i></div><div class="dst">${esc(D[0])}</div><div class="row" style="justify-content:center"><button class="btn go pbtn" data-a="1">Stimmt</button><button class="btn pbtn" style="background:#b3322c" data-a="0">Gelogen</button></div><div class="pfb" id="dfb"></div>`;dcv();
+  $("duelBox").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>duelA(+b.dataset.a===D[1],D));
+  clearInterval(DU.t);DU.t=setInterval(()=>{const l=DU.end-Date.now(),i=$("dti");if(DU.wait||!i)return;i.style.width=Math.max(0,l/DT/10)+"%";if(l<=0)duelA(false,D,true)},100)}
+function duelA(ok,D,late){if(DU.wait)return;DU.wait=true;clearInterval(DU.t);DU.r.push(ok);ok?SFX.ok():SFX.no();
+  $("duelBox").querySelectorAll(".pips i")[DU.i].className=ok?"y":"n";$("duelBox").querySelectorAll("[data-a]").forEach(b=>b.disabled=true);
+  $("dfb").innerHTML=`<span style="color:${ok?"#3ddc84":"#ff9a8f"}">${ok?"Richtig!":late?"Timeout!":"Falsch!"}</span> ${esc(D[2])} <button class="btn alt" id="dn" style="margin-left:8px">Weiter</button>`;
+  $("dn").onclick=()=>{DU.i++;if(DU.i<8)return duelQ();const n=DU.r.filter(x=>x).length;
+    if(n>=6){$("ovDuel").classList.remove("show");st.duel=false;st.done=true;st.dawn=1;SFX.lift();report();return}
+    fail(EHIT);$("duelBox").innerHTML=`<canvas id="dcv" width="160" height="160" style="width:130px"></canvas><h2>${n} von 8 richtig</h2><p>„Ha! So leicht gebe ich mein Hotel nicht her. Versucht es noch einmal!“</p><button class="btn alt pbtn" id="btnDu">Neues Duell</button>`;dcv();
+    $("btnDu").onclick=()=>{DU={q:shuf(DUEL.length).slice(0,8),i:0,r:[]};duelQ()}}}
+function finalScreen(){
+  show(`<h2 class="c" style="font-size:2rem">Schichtende!</h2><p class="c" style="font-size:1.1rem">Die Sonne geht auf, das Netz läuft wieder. Die Geister schicken ihre letzte Nachricht ab und melden sich endlich ab. Graf Timeout bleibt. Er hat jetzt WLAN.</p>
+    <div class="story"><b>Das nehmt ihr mit:</b><ul>
+      <li><b>Switch</b> verbindet Geräte im lokalen Netz, <b>Router</b> verbindet Netze, <b>Access Point</b> bringt Funkgeräte ins Netz.</li>
+      <li><b>Kupferkabel</b> bis etwa 100 m, <b>Glasfaser</b> für weite Strecken, <b>WLAN</b> per Funk. Dauer = Datenmenge in Bit : Datendurchsatz.</li>
+      <li><b>MAC-Adresse</b> = Ausweis der Netzwerkkarte, <b>IP-Adresse</b> = Zimmernummer im Netz. <b>DHCP</b> vergibt freie IP-Adressen.</li>
+      <li>Die <b>Subnetzmaske</b> trennt Netzanteil und Hostanteil. Ins Internet geht es über das <b>Gateway</b>.</li>
+      <li><b>DNS</b> übersetzt Namen in IP-Adressen: Wurzel, Top-Level-Domain, Domain.</li>
+      <li>Schichten: <b>HTTP, SMTP, DNS</b> · <b>TCP, UDP</b> · <b>IP</b> · <b>Ethernet, WLAN</b>.</li></ul></div>
+    <p class="c">Zeit: <b>${$("timer").textContent}</b> · Fehlversuche: <b>${st.errors}</b> · Restlicht: <b>${Math.round(st.en)} %</b></p>
+    <div class="row nolive" style="justify-content:center"><button class="btn alt" onclick="location.reload()">Nochmal spielen</button><a class="btn light" href="../">Zur Spielesammlung</a></div>
+    <p class="c onlylive"><b>Schaut zum Beamer, dort seht ihr eure Platzierung.</b></p>`);$("ovSt").scrollTop=0}
+
+/* ================= START ================= */
+function titleArt(tm){const c=$("tcv").getContext("2d"),B=(x,y,w,h,f)=>rc(c,x,y,w,h,f);
+  const g=c.createLinearGradient(0,0,0,250);g.addColorStop(0,"#130e24");g.addColorStop(1,"#4b3272");c.fillStyle=g;c.fillRect(0,0,560,250);
+  for(let i=0;i<46;i++)if((tm/600+i*1.7)%5>1)B((i*97)%560,(i*53)%130,2,2,"#cfc3e6");
+  c.fillStyle="#fff1c4";c.beginPath();c.arc(470,54,30,0,7);c.fill();c.fillStyle="#2b1d48";c.beginPath();c.arc(458,48,27,0,7);c.fill();
+  c.fillStyle="#1b1330";c.beginPath();c.moveTo(0,250);c.lineTo(0,205);c.quadraticCurveTo(140,170,280,205);c.quadraticCurveTo(420,175,560,212);c.lineTo(560,250);c.fill();
+  B(170,70,220,160,"#2a1c44");B(150,95,30,135,"#241739");B(380,95,30,135,"#241739");
+  c.fillStyle="#1a1130";[[160,70,240,40],[142,95,46,34],[372,95,46,34]].forEach(([x,y,w,h])=>{c.beginPath();c.moveTo(x,y);c.lineTo(x+w/2,y-h);c.lineTo(x+w,y);c.fill()});
+  for(let r=0;r<4;r++)for(let k=0;k<7;k++){const on=((r*7+k*3+(tm/900|0))%5)<3;B(182+k*29,82+r*32,16,20,on?"#ffcf6b":"#3d2b5e");B(189+k*29,82+r*32,2,20,"#2a1c44");B(182+k*29,91+r*32,16,2,"#2a1c44")}
+  [0,1,2].forEach(r=>{B(158,106+r*36,12,18,(tm/700+r|0)%3?"#ffcf6b":"#3d2b5e");B(390,106+r*36,12,18,(tm/800+r|0)%3?"#ffcf6b":"#3d2b5e")});
+  B(262,196,36,34,"#7b1e3a");B(266,200,28,30,"#160f26");B(238,186,84,9,"#e0ad4a");
+  c.save();c.scale(2.6,2.6);[[20,52,"#ffffff"],[176,46,"#9ff0dc"],[186,72,"#ffd9ec"]].forEach(([x,y,f],i)=>ghostSpr(c,x+Math.sin(tm/900+i*2)*7,y,{c:f,hat:[,"bun","cap"][i]},tm+i*400,.85));person(c,96,75,AVS[0],[0,1],0);c.restore()}
+function avs(){$("avs").innerHTML=AVS.map((_,i)=>`<button class="av ${st.av===i?"sel":""}" data-a="${i}" aria-label="Figur ${i+1}"></button>`).join("");
+  $("avs").querySelectorAll("button").forEach(b=>{const c=document.createElement("canvas");c.width=64;c.height=64;const g=c.getContext("2d");g.scale(4,4);person(g,0,0,AVS[+b.dataset.a],[0,1],0);b.appendChild(c);b.onclick=()=>{st.av=+b.dataset.a;avs()}})}
+$("btnTitle").onclick=()=>{$("ovTitle").classList.remove("show");$("ovStory").classList.add("show")};
+$("btnGo").onclick=()=>{$("ovStory").classList.remove("show");st.busy=false;st.start=Date.now();report();hud();say("Willkommen im Keller. Kasimir (!) wartet schon auf euch.",3600)};
+let old=null;if(!LIVE)try{old=JSON.parse(localStorage.getItem(SAVE)||"null")}catch(e){}
+if(old&&!old.done){$("btnCont").style.display="";$("btnCont").textContent=`Weiterspielen (${FLOORS[old.fl].name})`;$("btnCont").onclick=()=>restore(old);$("btnTitle").textContent="Neue Schicht"}
+setFloor(0);avs();requestAnimationFrame(loop);
+if(LIVE&&parent!==window)parent.postMessage({hotelReady:1},location.origin);
+}
+</script>
+</body>
+</html>
