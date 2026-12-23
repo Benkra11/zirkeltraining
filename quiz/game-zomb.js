@@ -33,7 +33,7 @@ function editor(it){E=it;const d=it.d;
     <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Hinweise für Lehrkräfte</summary><div class="mute" style="margin-top:8px;line-height:1.6">
       IT Modul 2.3.1, Datenbanksysteme I. Dauer ca. 15–25 Minuten, allein oder zu zweit. Gesteuert wird mit dem Steuerkreuz auf dem iPad.<br>
       Am Beamer sehen Sie live, in welchem Raum jedes Team steckt, wie viele Fehlversuche es dort hatte und wo die Klasse hängt.<br>
-      Die Energie sinkt beim Laufen (ca. 5 Minuten), falsche Antworten und Zombie-Kontakt kosten zusätzlich. Ist sie leer, vertreiben die Teams einen Zombie mit einem Geschicklichkeitsspiel (Knoblauch werfen) und bekommen 40 % zurück; das zählt als Fehlversuch. Drei Snacks sind versteckt. Sieger: die meisten gelösten Rätsel, dann die kürzeste Zeit. Ohne Live-Modus finden Sie das Spiel bei den IT-Spielen unter „Ohne Live-Modus“.</div></details>
+      Die Energie sinkt beim Laufen (ca. 5 Minuten), falsche Antworten und Zombie-Kontakt kosten zusätzlich. Ist sie leer, vertreiben die Teams einen Zombie mit einem Geschicklichkeitsspiel (Knoblauch werfen) und bekommen 40 % zurück; das zählt als Fehlversuch. Drei Snacks sind versteckt. Sieger: die meisten gelösten Rätsel, dann die kürzeste Zeit. Ohne Teams finden Sie das Spiel bei den IT-Spielen unter „Einzel-Modus“.</div></details>
     ${Z.editFoot(it)}`)}
 app.addEventListener('change',e=>{if(e.target.dataset.zmf==='mins'&&E&&E.type===TYPE&&Z.T.where==='edit'){E.d.mins=+e.target.value;Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)}});
 async function prepare(d){return {errs:[],d:{mins:Math.min(60,Math.max(5,+d.mins||20))}}}
