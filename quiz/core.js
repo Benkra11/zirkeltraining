@@ -205,11 +205,13 @@ const kcol=k=>`--k:${KCOLS[k%KCOLS.length]}`;
 const modeOf=t=>Z.GROUPS[t]||Z.GAMES[t];
 const hasSolo=x=>!!(x&&x.solo&&x.solo.length);
 const backBtn=(x,t)=>hasSolo(x)?`<button class="s" data-act="mode" data-t="${t}">← ${esc(x.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>';
+/* Symbol Live-Modus: Klasse vor der Leinwand (selbst gezeichnet) */
+const LIVE_ICON='<svg viewBox="0 0 64 64" width="1.25em" height="1.25em" aria-hidden="true" style="display:block;margin:-.125em 0"><rect x="4" y="3" width="56" height="5" rx="2.5" fill="#2b2350"/><rect x="8" y="8" width="48" height="32" fill="#fff"/><path d="M26 15v18l15-9z" fill="#ff4d6d" stroke="#ff4d6d" stroke-width="3" stroke-linejoin="round"/><g transform="translate(14 47) scale(1.15)"><circle r="4.6" fill="#ffcf33"/><path d="M-8 14a8 8.5 0 0 1 16 0z" fill="#ffcf33"/></g><g transform="translate(32 47) scale(1.15)"><circle r="4.6" fill="#2ec4b6"/><path d="M-8 14a8 8.5 0 0 1 16 0z" fill="#2ec4b6"/></g><g transform="translate(50 47) scale(1.15)"><circle r="4.6" fill="#ff8fa3"/><path d="M-8 14a8 8.5 0 0 1 16 0z" fill="#ff8fa3"/></g></svg>';
 acts.mode=d=>T.mode(d.t);
 T.mode=t=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='mode:'+t;const x=modeOf(t);
   page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(x.label)}</h2><p class="mute" style="margin:-6px 0 14px">Wie möchten Sie spielen?</p>
-  <div class="hub"><button data-act="${Z.GROUPS[t]?'group':'cat'}" data-t="${t}" style="background:var(--c4)"><span class="ic">📡</span><span>Live-Modus</span><small>Mit Teams: Runden-Code, Spielverlauf auf dem Lehrer-Gerät und Rangliste</small></button>
+  <div class="hub"><button data-act="${Z.GROUPS[t]?'group':'cat'}" data-t="${t}" style="background:var(--c4)"><span class="ic">${LIVE_ICON}</span><span>Live-Modus</span><small>Mit Teams: Runden-Code, Spielverlauf auf dem Lehrer-Gerät und Rangliste</small></button>
     <button data-act="solo" data-t="${t}" style="background:var(--c2)"><span class="ic">👤</span><span>Einzel-Modus</span><small>Öffnet sich direkt auf dem Gerät, ohne Runden-Code und Teams</small></button></div>`)};
 acts.solo=d=>T.solo(d.t);
 T.solo=t=>{Z.stop();T.where='solo:'+t;const x=modeOf(t),COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
