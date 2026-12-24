@@ -112,7 +112,7 @@ function render(R,St,l,end,over,fin){
       <p class="mute">Schaut zum Beamer – dort seht ihr eure Platzierung.</p></div>`}
   else if(over)body=`<div class="center stack" style="margin:auto"><div style="font-size:84px">🐙</div><h1>Die Zeit ist um!</h1><p class="mute">Die Krake hat euch erwischt. Ihr habt ${l.st} von ${N} Kammern geschafft.</p></div>`;
   else body=`<iframe class="kk-frame" src="einzeln/datenkrake.html?live=1" title="Tempel der Datenkrake" allow="fullscreen"></iframe>`;
-  Z.page(`<div id="zmS">${top}${body}</div><div id="live"></div>`,{foot:false});
+  Z.page(`<div id="kkS">${top}${body}</div><div id="live"></div>`,{foot:false});
   {const w=app.querySelector('.wrap');if(w&&!over&&!fin)w.style.maxWidth='1400px'}}
 
 /* ---------- Anmelden ---------- */
