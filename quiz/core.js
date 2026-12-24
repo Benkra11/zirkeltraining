@@ -2,8 +2,8 @@
    Jede Spielart (game-*.js) meldet sich mit Z.register({...}) an. */
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
-  mathe:{label:'Mathe-Spiele',live:true,icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 24';
+  mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
+const VERSION='Spiele 25';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -174,44 +174,56 @@ T.home=(note)=>{Z.stop();if(!lib||!lib.key)return T.login();addLate();T.where='h
   page(`<div class="top"><h2>Spielesammlung</h2><span class="pill">👩‍🏫 Lehrer-iPad</span></div>
   ${run?`<div class="card row" style="background:#ffcf3326;margin-bottom:18px"><div class="grow"><h3>Laufende Runde ${esc(G.id)}</h3><span class="mute">${esc(G.name)}</span></div><button class="gold" data-act="resume">Fortsetzen</button></div>`:''}
   <div class="hub">${hubTiles().map((x,k)=>{const n=x.types.reduce((a,t)=>a+Z.items(t).length,0);
-    return `<button data-act="${x.grp?'group':'cat'}" data-t="${x.grp||x.types[0]}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${x.icon}</span><span>${esc(x.label)}${x.live?LIVE_TAG:''}</span><small>${esc(x.desc)}</small><span class="badge">${x.grp?x.types.length+' Spielarten · ':''}${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}
+    return `<button data-act="${x.solo?'mode':x.grp?'group':'cat'}" data-t="${x.grp||x.types[0]}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${x.icon}</span>${esc(x.label)}<small>${esc(x.desc)}</small><span class="badge">${x.grp?x.types.length+' Spielarten · ':''}${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}
     <button class="soon" disabled><span class="ic">✨</span>Weitere Spiele<small>bald verfügbar</small></button></div>
   <div id="m">${msg(note,true)}</div>
   <div class="row" style="margin-top:26px"><span class="grow"></span><button class="s" data-act="logout">Abmelden</button></div>`);
   refreshLib()};
 acts.resume=()=>T.live();
-/* Kennzeichnung in den Übersichten: jede angemeldete Spielart läuft live mit Runden-Code, Einzelspiele (solo) nicht */
-const LIVE_TAG=' <span class="livetag">(Live-Modus)</span>';
+/* Zusatz in der Überschrift über den Spielen: jede angemeldete Spielart läuft live mit Runden-Code, Einzelspiele (solo) nicht */
+const LIVE_TAG=' <span class="livetag">(Live-Modus)</span>',SOLO_TAG=' <span class="livetag">(Einzel-Modus)</span>';
 /* Kacheln der Startseite: einzelne Spielarten und Kategorien (z. B. Mathe-Spiele) */
 function hubTiles(){const out=[],seen={};Z.ORDER.forEach(t=>{const g=Z.GAMES[t];
   if(g.group&&Z.GROUPS[g.group]){if(seen[g.group]){seen[g.group].types.push(t);return}const gr=Z.GROUPS[g.group];
-    out.push(seen[g.group]={grp:g.group,types:[t],icon:gr.icon,label:gr.label,desc:gr.desc,live:gr.live});return}
-  out.push({types:[t],icon:g.icon,label:g.label,desc:g.desc,live:true})});return out.filter(x=>!x.grp).concat(out.filter(x=>x.grp))}
+    out.push(seen[g.group]={grp:g.group,types:[t],icon:gr.icon,label:gr.label,desc:gr.desc||groupDesc(g.group),solo:hasSolo(gr)});return}
+  out.push({types:[t],icon:g.icon,label:g.label,desc:g.desc,solo:hasSolo(g)})});return out.filter(x=>!x.grp).concat(out.filter(x=>x.grp))}
+/* Kategorie ohne eigenen Text: alle Spiele aufzählen, live und einzeln, jedes einmal */
+const groupTypes=grp=>Z.ORDER.filter(t=>Z.GAMES[t].group===grp).sort((a,b)=>(Z.GAMES[a].ord||0)-(Z.GAMES[b].ord||0));
+const groupDesc=grp=>[...new Set(groupTypes(grp).map(t=>Z.GAMES[t].label).concat((Z.GROUPS[grp].solo||[]).map(x=>x.name)))].join(', ');
 acts.group=d=>T.group(d.t);
 T.group=(grp,note)=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='grp:'+grp;const gr=Z.GROUPS[grp];
-  const types=Z.ORDER.filter(t=>Z.GAMES[t].group===grp).sort((a,b)=>(Z.GAMES[a].ord||0)-(Z.GAMES[b].ord||0));const COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
-  page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${gr.icon} ${esc(gr.label)}</span></div>
-  <h2 style="margin-bottom:14px">${esc(gr.label)}${gr.live?LIVE_TAG:''}</h2>
+  const types=groupTypes(grp),COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
+  page(`<div class="top">${backBtn(gr,grp)}<span class="pill">${gr.icon} ${esc(gr.label)}</span></div>
+  <h2 style="margin-bottom:14px">${esc(gr.label)}${LIVE_TAG}</h2>
   <div class="hub">${types.map((t,k)=>{const g=Z.GAMES[t],n=Z.items(t).length;
-    return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span><span>${esc(g.label)}${LIVE_TAG}</span><small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
-  ${soloList(gr.solo,true,gr.icon)}
+    return `<button data-act="cat" data-t="${t}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon}</span>${esc(g.label)}<small>${esc(g.desc)}</small><span class="badge">${n} ${plural(n,'Spiel','Spiele')}</span></button>`}).join('')}</div>
   <div id="m">${msg(note,true)}</div>`);refreshLib()};
-/* Fertige Einzelspiele ohne Live-Modus (Liste solo an einer Spielart oder Kategorie) */
 /* Farben für die Spielkacheln in den Untermenüs (reihum) */
 const KCOLS=['#ff4d6d','#2ec4b6','#ffb703','#7b61ff','#3a86ff','#ff7b39','#06d6a0','#f15bb5'];
 const kcol=k=>`--k:${KCOLS[k%KCOLS.length]}`;
-function soloList(solo,top,icon){if(!solo||!solo.length)return '';
-  return `<h3 style="margin:${top?'22px':'0'} 0 8px">Ohne Live-Modus</h3><p class="mute" style="margin:0 0 10px">Fertige Einzelspiele: öffnen sich direkt, ohne Runden-Code und Teams.</p>
-  <div class="stack" style="margin-bottom:22px">${solo.map((x,k)=>`<div class="card row gcard" style="${kcol(k+5)}"><span class="gic">${x.icon||icon||'🎮'}</span><div class="grow"><h3>${esc(x.name)}</h3><span class="mute">${esc(x.desc)}</span></div>
-    <button class="go" data-act="openSolo" data-href="${esc(x.href)}">▶ Öffnen</button></div>`).join('')}</div>`}
+/* Rubriken mit fertigen Einzelspielen (Liste solo an einer Spielart oder Kategorie): erst Live- oder Einzel-Modus wählen */
+const modeOf=t=>Z.GROUPS[t]||Z.GAMES[t];
+const hasSolo=x=>!!(x&&x.solo&&x.solo.length);
+const backBtn=(x,t)=>hasSolo(x)?`<button class="s" data-act="mode" data-t="${t}">← ${esc(x.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>';
+acts.mode=d=>T.mode(d.t);
+T.mode=t=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='mode:'+t;const x=modeOf(t);
+  page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
+  <h2 style="margin-bottom:14px">${esc(x.label)}</h2><p class="mute" style="margin:-6px 0 14px">Wie möchten Sie spielen?</p>
+  <div class="hub"><button data-act="${Z.GROUPS[t]?'group':'cat'}" data-t="${t}" style="background:var(--c4)"><span class="ic">📡</span><span>Live-Modus</span><small>Mit Teams: Runden-Code, Spielverlauf auf dem Lehrer-Gerät und Rangliste</small></button>
+    <button data-act="solo" data-t="${t}" style="background:var(--c2)"><span class="ic">👤</span><span>Einzel-Modus</span><small>Öffnet sich direkt auf dem Gerät, ohne Runden-Code und Teams</small></button></div>`)};
+acts.solo=d=>T.solo(d.t);
+T.solo=t=>{Z.stop();T.where='solo:'+t;const x=modeOf(t);
+  page(`<div class="top"><button class="s" data-act="mode" data-t="${t}">← ${esc(x.label)}</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
+  <h2 style="margin-bottom:14px">${esc(x.label)}${SOLO_TAG}</h2>
+  <div class="stack">${x.solo.map((g,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.icon||x.icon||'🎮'}</span><div class="grow"><h3>${esc(g.name)}</h3><span class="mute">${esc(g.desc)}</span></div>
+    <button class="go" data-act="openSolo" data-href="${esc(g.href)}">▶ Öffnen</button></div>`).join('')}</div>`)};
 acts.cat=d=>T.cat(d.t);
 acts.openSolo=d=>{location.href=d.href};
 acts.home=()=>T.home();
 T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.items(type);
   const gr=g.group&&Z.GROUPS[g.group];
-  page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:'<button class="s" data-act="home">← Spielesammlung</button>'}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
-  <h2 style="margin-bottom:14px">${esc(g.label)}${g.solo&&g.solo.length?'':LIVE_TAG}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
-  ${g.solo&&g.solo.length?soloList(g.solo,false,g.icon)+`<h3 style="margin:0 0 8px">Mit Teams${LIVE_TAG}</h3>`:''}
+  page(`<div class="top">${gr?`<button class="s" data-act="group" data-t="${g.group}">← ${esc(gr.label)}</button>`:backBtn(g,type)}<span class="pill">${g.icon} ${esc(g.label)}</span></div>
+  <h2 style="margin-bottom:14px">${esc(g.label)}${LIVE_TAG}</h2>${g.intro?`<p class="mute" style="margin:-6px 0 14px">${esc(g.intro)}</p>`:''}
   ${g.catTop?g.catTop(its):''}
   <div class="stack">${its.map((it,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.itemIcon?g.itemIcon(it.d):esc(g.icon)}</span><div class="grow"><h3>${esc(it.name||'Ohne Namen')}</h3><span class="mute">${esc(g.summary(it.d))}</span></div>
     <button class="s" data-act="edit" data-id="${it.id}">✏️ Bearbeiten</button><button class="go" data-act="startGame" data-id="${it.id}">▶ ${esc(g.startLabel||'Starten')}</button></div>`).join('')||'<p class="mute">Noch keine Spiele in dieser Rubrik.</p>'}</div>

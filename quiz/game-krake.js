@@ -34,7 +34,7 @@ function editor(it){E=it;const d=it.d;
     <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Hinweise für Lehrkräfte</summary><div class="mute" style="margin-top:8px;line-height:1.6">
       IT Modul 1.9, Digitale Medien. Dauer ca. 60–90 Minuten (zwei Schulstunden), allein oder zu zweit. Gesteuert wird mit dem Steuerkreuz auf dem iPad.<br>
       Am Beamer sehen Sie live, in welcher Kammer jedes Team steckt, wie viele Fehlversuche es dort hatte und wo die Klasse hängt.<br>
-      Die Fackel brennt langsam ab; Tentakel-Kontakt und falsche Antworten kosten zusätzlich. Ist sie aus, zünden die Teams sie mit einem Geschicklichkeitsspiel wieder an (zählt als Fehlversuch). Sieger: die meisten geschafften Kammern, dann die kürzeste Zeit. Ohne Live-Modus finden Sie das Spiel bei den IT-Spielen unter „Ohne Live-Modus“; dort wird der Spielstand auf dem Gerät gespeichert.</div></details>
+      Die Fackel brennt langsam ab; Tentakel-Kontakt und falsche Antworten kosten zusätzlich. Ist sie aus, zünden die Teams sie mit einem Geschicklichkeitsspiel wieder an (zählt als Fehlversuch). Sieger: die meisten geschafften Kammern, dann die kürzeste Zeit. Ohne Teams finden Sie das Spiel bei den IT-Spielen unter „Einzel-Modus“; dort wird der Spielstand auf dem Gerät gespeichert.</div></details>
     ${Z.editFoot(it)}`)}
 app.addEventListener('change',e=>{if(e.target.dataset.kkf==='mins'&&E&&E.type===TYPE&&Z.T.where==='edit'){E.d.mins=+e.target.value;Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)}});
 async function prepare(d){return {errs:[],d:{mins:Math.min(90,Math.max(5,+d.mins||80))}}}
