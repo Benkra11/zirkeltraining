@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 28';
+const VERSION='Spiele 29';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -212,15 +212,27 @@ T.mode=t=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='mode:'+t;const x
   page(`<div class="top"><button class="s" data-act="home">← Spielesammlung</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(x.label)}</h2><p class="mute" style="margin:-6px 0 14px">Wie möchten Sie spielen?</p>
   <div class="hub"><button data-act="${Z.GROUPS[t]?'group':'cat'}" data-t="${t}" style="background:var(--c4)"><span class="ic">${LIVE_ICON}</span><span>Live-Modus</span><small>Mit Teams: Runden-Code, Spielverlauf auf dem Lehrer-Gerät und Rangliste</small></button>
-    <button data-act="solo" data-t="${t}" style="background:var(--c2)"><span class="ic">👤</span><span>Einzel-Modus</span><small>Öffnet sich direkt auf dem Gerät, ohne Runden-Code und Teams</small></button></div>`)};
+    <button data-act="solo" data-t="${t}" style="background:var(--c2)"><span class="ic">👤</span><span>Einzel-Modus</span><small>QR-Code scannen, jeder spielt für sich, ohne Runden-Code und Teams</small></button></div>`)};
 acts.solo=d=>T.solo(d.t);
 T.solo=t=>{Z.stop();T.where='solo:'+t;const x=modeOf(t),COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
   page(`<div class="top"><button class="s" data-act="mode" data-t="${t}">← ${esc(x.label)}</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(x.label)}${SOLO_TAG}</h2>
   <div class="hub">${x.solo.map((g,k)=>{const i=g.desc.indexOf(' · '),tag=i>0?g.desc.slice(0,i):'';// Thema vor dem Punkt wird zum Schildchen
-    return `<button data-act="openSolo" data-href="${esc(g.href)}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon||x.icon||'🎮'}</span>${esc(g.name)}<small>${esc(tag?g.desc.slice(i+3):g.desc)}</small>${tag?`<span class="badge">${esc(tag)}</span>`:''}</button>`}).join('')}</div>`)};
+    return `<button data-act="soloQr" data-t="${t}" data-k="${k}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon||x.icon||'🎮'}</span>${esc(g.name)}<small>${esc(tag?g.desc.slice(i+3):g.desc)}</small>${tag?`<span class="badge">${esc(tag)}</span>`:''}</button>`}).join('')}</div>`)};
 acts.cat=d=>T.cat(d.t);
 acts.openSolo=d=>{location.href=d.href};
+/* Einzelspiel: QR-Code für die Schüler-Tablets, darunter Öffnen auf diesem Gerät */
+acts.soloQr=d=>T.soloQr(d.t,+d.k);
+T.soloQr=(t,k)=>{Z.stop();T.where='soloQr:'+t;const x=modeOf(t),g=x.solo[k],u=new URL(g.href,location.origin+location.pathname).href;
+  page(`<div class="top"><button class="s" data-act="solo" data-t="${t}">← Einzel-Modus</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
+  <h2 style="margin-bottom:14px">${g.icon||x.icon||'🎮'} ${esc(g.name)}</h2>
+  <div class="card row" style="gap:28px;align-items:center"><div class="qr big" id="qr"></div><div class="grow stack">
+    <h3>Mit dem Tablet scannen und losspielen</h3><div class="mute">Jeder spielt für sich, ohne Runden-Code. Am PC diese Adresse öffnen:</div>
+    <div style="font-size:20px;overflow-wrap:anywhere"><b>${esc(u.replace(/^https?:\/\//,''))}</b></div>
+    <div><button class="s" data-act="copyLink" data-u="${esc(u)}" title="Link zum Spiel kopieren, z. B. für den Klassenchat">🔗 Link kopieren</button></div></div></div>
+  <p class="mute" style="margin:18px 0">${esc(g.desc)}</p>
+  <div class="row"><button class="big gold" data-act="openSolo" data-href="${esc(g.href)}">▶ Auf diesem Gerät öffnen</button></div>`);
+  drawQr(u)};
 acts.home=()=>T.home();
 T.cat=(type,note)=>{Z.stop();T.where='cat:'+type;const g=Z.GAMES[type],its=Z.items(type);
   const gr=g.group&&Z.GROUPS[g.group];
@@ -284,9 +296,11 @@ T.live=async()=>{Z.stop();keepAwake();T.where='live';
 T.draw=()=>{if(role!=='teacher'||!G||T.where!=='live')return;
   if(G.ph==='lobby')T.lobby();else if(G.ph==='end')T.rank(true);else if(G.view==='rank')T.rank(false);
   else Z.GAMES[G.type].tDraw(G);endSync()};
+/* QR-Code in das Feld #qr der aktuellen Seite zeichnen */
+function drawQr(u){const el=app.querySelector('#qr');try{const q=qrcode(0,'M');q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){el.textContent='QR nicht verfügbar'}}
 const joinUrl=()=>location.origin+location.pathname+'#join='+G.id;
 /* Link samt Runden-Code in die Zwischenablage, z. B. für Teams oder mebis */
-acts.copyLink=async(d,b)=>{const u=joinUrl(),ok=t=>{b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='🔗 Link kopieren',2500)};
+acts.copyLink=async(d,b)=>{const u=d.u||joinUrl(),ok=t=>{b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='🔗 Link kopieren',2500)};
   try{await navigator.clipboard.writeText(u);ok('✔ Kopiert')}catch(e){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(x){}a.remove();ok(r?'✔ Kopiert':'Kopieren nicht möglich')}};
 T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
   if(!app.querySelector('#lobby')){page(`<div id="lobby"><div class="top"><h2>${g.itemIcon?g.itemIcon(G.d):g.icon} ${esc(G.name)}</h2><span class="pill">${esc(g.label)}</span></div>
@@ -295,7 +309,7 @@ T.lobby=()=>{const ids=Object.keys(teams),g=Z.GAMES[G.type];
       <div class="mute">Runden-Code</div><div class="code">${esc(G.id)}</div></div></div>
     <div class="top" style="margin-top:18px"><h3 id="cnt"></h3></div><div class="chips" id="chips"></div><div id="live"></div>
     <div class="row" style="margin-top:24px"><button class="big gold" data-act="next" id="go">Los geht's ▶</button><span class="grow"></span><button class="s" data-act="abort">Runde beenden</button></div></div>`);
-    const el=app.querySelector('#qr');try{const q=qrcode(0,'M');q.addData(joinUrl());q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){el.textContent='QR nicht verfügbar'}}
+    drawQr(joinUrl())}
   app.querySelector('#cnt').textContent=ids.length?`${ids.length} ${plural(ids.length,'Team ist','Teams sind')} dabei`:'Warte auf Teams …';
   app.querySelector('#chips').innerHTML=ids.map(id=>`<span class="chip pop">${tName(id)}</span>`).join('');
   app.querySelector('#go').disabled=!ids.length};
