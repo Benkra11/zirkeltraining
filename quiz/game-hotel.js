@@ -52,7 +52,7 @@ function editor(it){E=it;const d=it.d;
       Am Beamer sehen Sie das Hotel im Querschnitt: in welchem Stockwerk jedes Team steckt, wie viele Fehlversuche es gab und wo die Klasse hängt.<br>
       Aufgaben zum Anfassen: Hotel verkabeln (Medien, Sterntopologie), DHCP-Server spielen, Geister ins richtige Subnetz bringen, Einstellungen korrigieren wie in Filius, Namensgeister befragen (DNS), Pakete mit Routing-Tabellen zustellen.<br>
       Codewort an der Turmtür: PAKET. Danach folgt ein Duell mit acht Behauptungen, sechs müssen richtig beurteilt werden.<br>
-      Falsche Antworten und Poltergeister kosten Kerzenlicht. Ist die Kerze aus, wird sie mit einem Geschicklichkeitsspiel wieder angezündet; das zählt als Fehlversuch. Sieger: die meisten gelösten Aufgaben, dann die kürzeste Zeit. Ohne Live-Modus finden Sie das Spiel bei den IT-Spielen unter „Ohne Live-Modus“.</div></details>
+      Falsche Antworten und Poltergeister kosten Kerzenlicht. Ist die Kerze aus, wird sie mit einem Geschicklichkeitsspiel wieder angezündet; das zählt als Fehlversuch. Sieger: die meisten gelösten Aufgaben, dann die kürzeste Zeit. Ohne Teams finden Sie das Spiel bei den IT-Spielen unter „Einzel-Modus“; dort wird der Spielstand auf dem Gerät gespeichert.</div></details>
     ${Z.editFoot(it)}`)}
 app.addEventListener('change',e=>{if(e.target.dataset.htf==='mins'&&E&&E.type===TYPE&&Z.T.where==='edit'){E.d.mins=+e.target.value;Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)}});
 async function prepare(d){return {errs:[],d:{mins:Math.min(60,Math.max(5,+d.mins||40))}}}
@@ -134,13 +134,13 @@ function render(R,St,l,end,over,fin){
       <p class="mute">Schaut zum Beamer – dort seht ihr eure Platzierung.</p></div>`}
   else if(over)body=`<div class="center stack" style="margin:auto"><div style="font-size:84px">👻</div><h1>Die Zeit ist um!</h1><p class="mute">Ihr habt ${Math.min(NA,l.st)} von ${NA} Aufgaben gelöst.</p></div>`;
   else body=`<iframe class="ht-frame" src="einzeln/spukhotel.html?live=1" title="Grand Hotel Subnetz" allow="fullscreen"></iframe>`;
-  Z.page(`<div id="zmS">${top}${body}</div><div id="live"></div>`,{foot:false});
+  Z.page(`<div id="htS">${top}${body}</div><div id="live"></div>`,{foot:false});
   {const w=app.querySelector('.wrap');if(w&&!over&&!fin)w.style.maxWidth='1400px'}}
 
 /* ---------- Anmelden ---------- */
 const NAME='Grand Hotel Subnetz';
 Z.late(TYPE,NAME);
-Z.register({ord:6,type:TYPE,group:'it',label:NAME,icon:ICON,newName:'Neues Spukhotel',
+Z.register({ord:7,type:TYPE,group:'it',label:NAME,icon:ICON,newName:'Neues Spukhotel',
   desc:'Datennetze als Escape-Game im Spukhotel: verkabeln, Adressen vergeben, Geister ins richtige Subnetz bringen',
   intro:'Escape-Game zu IT Modul 2.5.1 (Datennetze I): Graf Timeout hat das Hotelnetz lahmgelegt. Die Teams arbeiten sich als Nachtportier vom Keller bis zum Dachboden hoch. Am Beamer steht das Hotel im Querschnitt, und man sieht live, welches Team in welchem Stockwerk spukt.',
   samples:[{name:NAME,d:{mins:40}}],blank:()=>({mins:40}),
