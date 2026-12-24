@@ -3,7 +3,7 @@
 (()=>{
 const Z=window.Z={GAMES:{},ORDER:[],GROUPS:{
   mathe:{label:'Mathe-Spiele',icon:'🧮',desc:'Kopfrechen-Sprint, Bingo, Statistik, Graphen, Escape-Room, Duell'}}};
-const VERSION='Spiele 27';
+const VERSION='Spiele 28';
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K='quiz.v1.';
@@ -212,11 +212,11 @@ T.mode=t=>{Z.stop();if(!lib||!lib.key)return T.login();T.where='mode:'+t;const x
   <div class="hub"><button data-act="${Z.GROUPS[t]?'group':'cat'}" data-t="${t}" style="background:var(--c4)"><span class="ic">📡</span><span>Live-Modus</span><small>Mit Teams: Runden-Code, Spielverlauf auf dem Lehrer-Gerät und Rangliste</small></button>
     <button data-act="solo" data-t="${t}" style="background:var(--c2)"><span class="ic">👤</span><span>Einzel-Modus</span><small>Öffnet sich direkt auf dem Gerät, ohne Runden-Code und Teams</small></button></div>`)};
 acts.solo=d=>T.solo(d.t);
-T.solo=t=>{Z.stop();T.where='solo:'+t;const x=modeOf(t);
+T.solo=t=>{Z.stop();T.where='solo:'+t;const x=modeOf(t),COLS=['var(--c2)','var(--c4)','var(--c1)','var(--c3)'];
   page(`<div class="top"><button class="s" data-act="mode" data-t="${t}">← ${esc(x.label)}</button><span class="pill">${x.icon} ${esc(x.label)}</span></div>
   <h2 style="margin-bottom:14px">${esc(x.label)}${SOLO_TAG}</h2>
-  <div class="stack">${x.solo.map((g,k)=>`<div class="card row gcard" style="${kcol(k)}"><span class="gic">${g.icon||x.icon||'🎮'}</span><div class="grow"><h3>${esc(g.name)}</h3><span class="mute">${esc(g.desc)}</span></div>
-    <button class="go" data-act="openSolo" data-href="${esc(g.href)}">▶ Öffnen</button></div>`).join('')}</div>`)};
+  <div class="hub">${x.solo.map((g,k)=>{const i=g.desc.indexOf(' · '),tag=i>0?g.desc.slice(0,i):'';// Thema vor dem Punkt wird zum Schildchen
+    return `<button data-act="openSolo" data-href="${esc(g.href)}" style="background:${COLS[k%4]};${k%4===3?'color:#2a1a00':''}"><span class="ic">${g.icon||x.icon||'🎮'}</span>${esc(g.name)}<small>${esc(tag?g.desc.slice(i+3):g.desc)}</small>${tag?`<span class="badge">${esc(tag)}</span>`:''}</button>`}).join('')}</div>`)};
 acts.cat=d=>T.cat(d.t);
 acts.openSolo=d=>{location.href=d.href};
 acts.home=()=>T.home();
