@@ -20,7 +20,7 @@ Quizfragen aus der früheren Version werden beim ersten Anmelden übernommen.
 
 ## Rubriken
 
-Bei **Escape-Room** und **IT-Spiele** wählen Sie nach dem Antippen zuerst **Live-Modus** (mit Runden-Code und Teams) oder **Einzel-Modus** (öffnet sich direkt auf dem Gerät). Danach erscheinen die passenden Spiele. Alle anderen Rubriken laufen immer im Live-Modus.
+Bei **Escape-Room** und **IT-Spiele** wählen Sie nach dem Antippen zuerst **Live-Modus** (mit Runden-Code und Teams) oder **Einzel-Modus** (jeder spielt für sich). Danach erscheinen die passenden Spiele. Im Einzel-Modus zeigt jedes Spiel nach dem Antippen einen **QR-Code**: Die Schüler scannen ihn und spielen einzeln auf ihrem Tablet. Mit „🔗 Link kopieren“ geben Sie die Adresse weiter, mit „▶ Auf diesem Gerät öffnen“ startet das Spiel direkt bei Ihnen. Alle anderen Rubriken laufen immer im Live-Modus.
 
 ### 🏆 Quiz
 Jede Frage hat eine **Rubrik** (z. B. Gaming) und eine **Frageart**. Vor dem Start wählen Sie die Rubriken aus, die Anzahl der Fragen und ob gemischt wird. So lassen sich alle Fragearten in einer Runde mischen.
@@ -153,7 +153,7 @@ L = X ODER Y
 Lampen: L aus
 ```
 
-**Escape-Game Cybermobbing (Einzel-Modus):** In der Rubrik „Escape-Room“ steht unter „Einzel-Modus“ das fertige Einzelspiel `quiz/einzeln/cybermobbing.html` (IT Modul 1.4). „▶ Öffnen“ startet es direkt auf dem Gerät, ohne Runden-Code und Teams; oben links führt „← Spielesammlung“ zurück. Weitere Einzelspiele kommen in die Liste `solo` in `game-esc.js`.
+**Escape-Game Cybermobbing (Einzel-Modus):** In der Rubrik „Escape-Room“ steht unter „Einzel-Modus“ das fertige Einzelspiel `quiz/einzeln/cybermobbing.html` (IT Modul 1.4). Nach dem Antippen erscheint der QR-Code für die Schüler; „▶ Auf diesem Gerät öffnen“ startet es direkt, ohne Runden-Code und Teams; oben links führt „← Spielesammlung“ zurück. Weitere Einzelspiele kommen in die Liste `solo` in `game-esc.js`.
 
 **Escape aus der Gruselvilla (Einzel-Modus):** `quiz/einzeln/gruselvilla.html`, ebenfalls unter „Einzel-Modus“. Pixel-Abenteuer zu Ausgrenzung, Mobbing und Cybermobbing in sechs Kapiteln (Monsterschule → Weg zur Villa → Party → Eskalation → eingesperrt in der Bibliothek → Hilfe bei Eltern und Lehrerin). Die Schüler wählen Werwolf (Spieler) oder Vampirin (Spielerin) und einen Namen. Rätsel: Spint-Geschicklichkeitsspiel, Zahlenschloss am Friedhofstor, Sortieren „grenzt aus / hilft“, Screenshots als Beweise sichern, Bücher-Regenbogen, Spiegelschrift, Buchstabenschloss, Bericht für die Lehrerin. Kein Zeitlimit, jedes Rätsel hat einen Tipp. Der Spielstand wird zu Beginn jedes Kapitels auf dem Gerät gespeichert. Am Ende: Abzeichen, Merksätze, Hilfe-Adressen (Nummer gegen Kummer 116 111, juuuport.de) und Gesprächsimpulse für die Klasse. Direkt zu einem Kapitel springen: `gruselvilla.html?kapitel=weg` (bzw. `party`, `bib`, `zuhause`, `lehrer`).
 
@@ -172,7 +172,7 @@ Nach jedem Spiel gibt es Anschläge pro Minute, Fehlerquote und die häufigsten 
 
 **⌨️ Typing Games live:** Spielart in den IT-Spielen mit Runden-Code, ein Gerät pro Schüler. Im Editor wählen Sie Spiel, Lernstand, Schwierigkeit, Zeit und Runden (Rennen: Streckenlänge, immer drei Rennen). Der Beamer zeigt Rennstrecke, Türme, Würmer, Seil oder Punktebalken. **Das Lehrer-Gerät muss während der Runde offen und sichtbar bleiben**, weil es Spielstände, Items und Begegnungen verteilt. Tauziehen: Rot und Blau werden automatisch eingeteilt, gewertet wird die durchschnittliche Zugkraft, der Sieg zählt 100 Punkte extra. Wurm: etwa alle 20 Sekunden neue Paarungen, nicht in den letzten 22 Sekunden. Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `tipp`). Technik: `game-type.js`.
 
-**Mondbasis LUNA-5008 (Einzel-Modus):** In der Kategorie „IT-Spiele“ steht unter „Einzel-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Es öffnet sich direkt auf dem Gerät; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
+**Mondbasis LUNA-5008 (Einzel-Modus):** In der Kategorie „IT-Spiele“ steht unter „Einzel-Modus“ das Escape-Game `quiz/einzeln/mondbasis.html` (IT Modul 2.1.1, DIN-5008-Regeln). Die Schüler öffnen es per QR-Code; „← Spielesammlung“ führt zurück. Weitere Einzelspiele für die IT-Spiele kommen in die Liste `solo` von `Z.GROUPS.it` in `it-common.js`.
 
 **Mondbasis LUNA-5008 live mit Teams:** In den IT-Spielen gibt es die Mondbasis zusätzlich als Spielart mit Runden-Code. Die Team-iPads spielen das Pixel-Spiel (eingebettet aus `einzeln/mondbasis.html?live=1`), der Beamer zeigt wie beim Serverraum, in welchem Modul jedes Team steckt, Fehlversuche je Raum und „Wo steckt die Klasse?“. Im Editor stellen Sie die Zeit ein (Standard 40 Minuten). Sieger: die meisten gelösten Stationen (5 + Raketenstart), dann die kürzeste Zeit. Lädt ein iPad neu, geht das Team an derselben Stelle weiter. Sauerstoff: Verbrauch `O2_WALK`/`O2_BUSY` oben in `mondbasis.html`; ist er leer, startet die Notpumpe (3 Treffer im grünen Bereich = +40 %, zählt als Fehlversuch). Versteckte Behälter: im Rover (+40 %) und an der Flagge (+30 %). Vor dem ersten Einsatz die neuen `firestore.rules` veröffentlichen (Spielart `luna`).
 
