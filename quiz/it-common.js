@@ -7,6 +7,7 @@ const MINS=[5,10,15,20,25,30,40,45,60];
 const GRACE=3000;
 Z.GROUPS.it={label:'IT-Spiele',icon:'💻',
   solo:[{name:'Mondbasis LUNA-5008',icon:'🚀',desc:'IT Modul 2.1.1 · Escape-Game zu den wichtigsten DIN-5008-Regeln: Ausrüstung suchen, Stationen lösen, Raumschiff starten',href:'einzeln/mondbasis.html'},
+    {name:'Formatkalypse 2087',icon:'☢️',desc:'IT Modul 2.1.1 · Pixel-Escape-Game im Endzeit-Bunker zu Schreibregeln und DIN 5008: fünf Bereiche, Stationen lösen, Codewort fürs Tor knacken',href:'einzeln/formatkalypse.html'},
     {name:'Zombie-Alarm in der Mensa',icon:'🧟',desc:'IT Modul 2.3.1 · Escape-Game zu Datenbanken: Zombies ausweichen, Abfragen lösen, Gegenmittel mixen',href:'einzeln/zombiemensa.html'},
     {name:'Tempel der Datenkrake',icon:'🐙',desc:'IT Modul 1.9 · Labyrinth-Escape-Game zu digitalen Medien: sechs dunkle Kammern, Tentakel, Endkampf (ca. 2 Schulstunden, Spielstand wird gespeichert)',href:'einzeln/datenkrake.html'},
     {name:'Feierabend im Briefwerk',icon:'✉️',desc:'DIN 5008 · Escape-Room im Büro: Anschriftfeld, Briefaufbau, Informationsblock, Fehlersuche, Leerzeilen',href:'einzeln/briefwerk-din5008.html'},
