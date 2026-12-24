@@ -8,27 +8,41 @@
 <style>
 :root{--navy:#14213D;--teal:#0F7C8C;--teal-l:#E6F2F4;--orange:#F28C28;--orange-l:#FDEBD8;--ok:#2E8B57;--ok-bg:#E3F3EA;--bad:#C0392B;--bad-bg:#FBE9E7;--ink:#1F2937;--ink2:#5B6474;--line:#DDE3E8}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Calibri,system-ui,Arial,sans-serif;background:#0d1528;color:var(--ink);line-height:1.45;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.top{background:var(--navy);color:#fff;padding:14px 18px;border-bottom:3px solid var(--orange)}
-.top .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+body{margin:0;font-family:"Segoe UI",Calibri,system-ui,Arial,sans-serif;background:radial-gradient(circle at 60% 0,#1f2f5a,#0b1224 70%) fixed;background-color:#0b1224;min-height:100vh;color:var(--ink);line-height:1.45;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.top{background:rgba(14,22,44,.85);color:#fff;padding:10px 18px;border-bottom:3px solid var(--orange)}
+.top .in{max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .badge{background:var(--orange);color:#fff;font-weight:700;border-radius:8px;padding:4px 12px;font-size:.85rem}
 .top .back{color:#fff;text-decoration:none;font-weight:700;background:#ffffff1f;border-radius:10px;padding:6px 12px;font-size:.9rem}
 .top h1{margin:0;font-size:1.3rem}.top p{margin:0;color:#CFE3E7;font-size:.88rem}
-.wrap{max-width:1000px;margin:0 auto;padding:14px 14px 40px}
-.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;color:#fff}
-.hud .box{background:#1c2a4a;border-radius:12px;padding:8px 14px;font-weight:700;display:flex;align-items:center;gap:10px}
+/* Spielbereich: links Anzeige + Steuerkreuz, rechts die Kamera-Ansicht */
+.game{display:grid;grid-template-columns:230px auto;grid-template-rows:auto 1fr auto;grid-template-areas:"hud stage" "help stage" "pad stage";gap:14px 18px;max-width:1300px;margin:0 auto;padding:14px 14px 20px;justify-content:center}
+.hud{grid-area:hud;display:flex;flex-direction:column;gap:8px;color:#fff}
+.hud .box{background:linear-gradient(180deg,#22345f,#1a284a);border:1px solid #ffffff1a;border-radius:14px;padding:10px 14px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.hud .lbl{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#9fb0d4;font-weight:700}
+.hud .room{flex-direction:column;align-items:flex-start;gap:2px}
+.hud .room span:last-child{font-size:1.05rem}
 .slots{display:flex;gap:6px}
-.slot{width:34px;height:40px;border-radius:8px;background:#0d1528;border:2px dashed #4a5b80;display:grid;place-items:center;font-family:Consolas,monospace;font-size:1.4rem;font-weight:800;color:var(--orange)}
-.slot.got{border:2px solid var(--orange);background:#2b2414}
-.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.slot{width:32px;height:40px;border-radius:9px;background:#0d1528;border:2px dashed #4a5b80;display:grid;place-items:center;font-family:Consolas,monospace;font-size:1.35rem;font-weight:800;color:var(--orange)}
+.slot.got{border:2px solid var(--orange);background:#2b2414;box-shadow:0 0 12px rgba(242,140,40,.45);animation:pop .4s ease-out}
+.stage{grid-area:stage;position:relative;background:#000;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 3px #22345f;aspect-ratio:4/3;width:min(calc(100vw - 290px),calc((100vh - 110px)*4/3),1040px);align-self:start}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
-.msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(20,33,61,.92);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;max-width:90%;text-align:center;border:2px solid var(--orange);display:none;font-size:.95rem}
-.controls{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px;flex-wrap:wrap}
-.help{color:#B8C4DA;font-size:.9rem;max-width:520px}
-.dpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:6px;touch-action:none}
-.dpad button{border:0;border-radius:14px;background:#24365e;color:#fff;font-size:1.6rem;font-weight:800;cursor:pointer;touch-action:none}
-.dpad button:active,.dpad button.pressed{background:var(--orange)}
+.stage canvas{height:100%}
+.msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,33,61,.92);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;max-width:90%;text-align:center;border:2px solid var(--orange);display:none;font-size:1rem;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.help{grid-area:help;color:#B8C4DA;font-size:.88rem;line-height:1.45;background:#ffffff0d;border-radius:14px;padding:10px 12px}
+.dpad{grid-area:pad;display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(3,70px);gap:6px;touch-action:none;justify-self:start;align-self:end;position:relative}
+.dpad::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(circle,#ffffff10,transparent 70%);pointer-events:none}
+.dpad button{border:0;border-radius:16px;background:linear-gradient(180deg,#2d4478,#22365f);color:#fff;font-size:1.7rem;font-weight:800;cursor:pointer;touch-action:none;box-shadow:0 5px 0 #121d38,0 8px 16px rgba(0,0,0,.3)}
+.dpad button:active,.dpad button.pressed{background:var(--orange);transform:translateY(3px);box-shadow:0 2px 0 #8a4c10}
 .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
+.dpad .mid{grid-column:2;grid-row:2;border-radius:50%;background:#ffffff0f;margin:14px}
+/* Hochformat / schmale Geräte: Anzeige oben, Bild, Steuerkreuz links darunter */
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .game{grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;grid-template-areas:"hud hud" "stage stage" "pad help"}
+  .help{align-self:center}
+  .hud{flex-direction:row;flex-wrap:wrap}.hud .box{flex:1 1 auto}
+  .stage{width:min(100%,calc((100vh - 360px)*4/3));justify-self:center}
+  .help{font-size:.82rem}
+}
 /* Overlays */
 .overlay{position:fixed;inset:0;background:rgba(8,13,28,.82);display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto;z-index:20}
 .overlay.show{display:flex}
@@ -89,7 +103,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .ph-bottom{background:#F0F0F0;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:62px;justify-content:center}
 .reply{background:#25D366;color:#fff;border:0;border-radius:22px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
 .skip{display:block;margin:12px auto 0;background:transparent;border:0;color:#B8C4DA;font:inherit;text-decoration:underline;cursor:pointer}
-@media(max-width:640px){.dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}}
+@media(max-width:640px){.dpad{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px)}}
 </style>
 </head>
 <body>
@@ -99,24 +113,23 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
   <div><h1>Escape-Game: Cybermobbing</h1><p>Möglichkeiten und Risiken digitaler Kommunikation</p></div>
 </div></div>
 
-<div class="wrap">
+<div class="game">
   <div class="hud">
-    <div class="box">📍 <span id="roomName">Klassenzimmer</span></div>
-    <div class="box">Code: <div class="slots" id="slots"></div></div>
-    <div class="box">⏱ <span id="timer">00:00</span></div>
+    <div class="box room"><span class="lbl">📍 Raum</span><span id="roomName">Klassenzimmer</span></div>
+    <div class="box"><span class="lbl">Code</span><div class="slots" id="slots"></div></div>
+    <div class="box"><span class="lbl">Zeit</span><span id="timer">00:00</span></div>
+  </div>
+  <div class="help"><b>Steuerung:</b> Steuerkreuz, Pfeiltasten oder WASD. Lauf zu Personen oder Geräten mit <b style="color:#FFD54A">!</b>, um eine Station zu starten. Jede gelöste Station öffnet die nächste Tür und gibt dir einen Buchstaben für die Ausgangstür.</div>
+  <div class="dpad" id="dpad">
+    <button class="up" data-d="up" aria-label="hoch">▲</button>
+    <button class="left" data-d="left" aria-label="links">◀</button>
+    <span class="mid"></span>
+    <button class="right" data-d="right" aria-label="rechts">▶</button>
+    <button class="down" data-d="down" aria-label="runter">▼</button>
   </div>
   <div class="stage">
-    <canvas id="game" width="384" height="256"></canvas>
+    <canvas id="game" width="896" height="672"></canvas>
     <div class="msg" id="msg"></div>
-  </div>
-  <div class="controls">
-    <div class="help"><b>Steuerung:</b> Pfeiltasten / WASD oder das Steuerkreuz. Laufe zu Personen oder Geräten mit einem <b style="color:#FFD54A">!</b>, um eine Station zu starten. Jede gelöste Station öffnet die nächste Tür und gibt dir einen Buchstaben für den Code der Ausgangstür.</div>
-    <div class="dpad" id="dpad">
-      <button class="up" data-d="up">▲</button>
-      <button class="left" data-d="left">◀</button>
-      <button class="right" data-d="right">▶</button>
-      <button class="down" data-d="down">▼</button>
-    </div>
   </div>
 </div>
 
@@ -171,6 +184,8 @@ const MAP = [
 "########################"
 ];
 const W = 24, H = 16, T = 16;
+const VW = 14, VH = 10.5, SC = 4;      // sichtbarer Ausschnitt (Kacheln) und Auflösung je Pixel
+const cam = {x:0, y:0};
 const ROOMS = {A:"Klassenzimmer", B:"Pausenhalle", C:"Computerraum", D:"Büro der Vertrauenslehrkraft"};
 function roomAt(x,y){ if(y<8) return x<10?"A":"B"; return x<10?"D":"C"; }
 const CODE = "STOP";
@@ -179,8 +194,11 @@ const GIVE = {a:"P", b:"O", c:"T", d:"S"}; // Buchstaben kommen durcheinander �
 const state = {
   px:3, py:6, dx:3, dy:6, solved:{a:false,b:false,c:false,d:false},
   letters:[], open:{"1":false,"2":false,"3":false,"E":false}, busy:true,
-  start:null, errors:0, done:false, room:"A", fog:{A:0,B:1,C:1,D:1}, visited:{A:true}
+  start:null, errors:0, done:false, room:"A", fog:{A:0,B:1,C:1,D:1}, visited:{A:true},
+  face:"down", walk:0
 };
+const parts = [];   // Konfetti beim Lösen einer Station
+let burstAt = null;
 const STATION_DOOR = {a:"1", b:"2", c:"3", d:null};
 
 // ================= ZEICHNEN =================
@@ -212,19 +230,31 @@ function tileAt(x,y){ return (MAP[y]||"")[x]||"#"; }
 function drawTile(x,y,t){
   const X=x*T, Y=y*T, room=roomAt(x,y);
   const f = FLOOR[room];
-  const floor = ()=>R(X,Y,T,T,(x+y)%2?f[0]:f[1]);
+  const floor = ()=>drawFloor(x,y,X,Y,room,f);
   switch(t){
-    case "#":
-      R(X,Y,T,T,"#26324F");
-      R(X,Y,T,1,"#33416A"); R(X,Y+8,T,1,"#1B2540"); R(X+(y%2?4:12),Y,1,8,"#1B2540"); R(X+(y%2?12:4),Y+8,1,8,"#1B2540");
-      break;
+    case "#": {
+      const below = tileAt(x,y+1);
+      if(y<H-1 && below!=="#"){            // Wand mit sichtbarer Vorderseite (Ziegel)
+        R(X,Y,T,5,"#1A2440"); R(X,Y+4,T,1,"#3A4C7E");
+        R(X,Y+5,T,11,"#33436F");
+        R(X,Y+10,T,1,"#25335A"); R(X,Y+15,T,1,"#1B2747");
+        R(X+(x%2?5:12),Y+5,1,5,"#25335A"); R(X+(x%2?1:8),Y+11,1,4,"#25335A");
+        R(X,Y+5,T,1,"#4A5E94");
+      } else {                              // Mauerkrone von oben
+        R(X,Y,T,T,"#1A2440"); R(X+1,Y+1,T-2,T-2,"#202C4D");
+        if(tileAt(x,y-1)!=="#" && y>0) R(X,Y,T,2,"#3A4C7E");
+      }
+      break; }
     case "1": case "2": case "3":
       if(state.open[t]){ floor(); R(X,Y,T,2,"#6B4A2B"); R(X,Y+14,T,2,"#6B4A2B"); }
       else{ R(X,Y,T,T,"#8B5A2B"); R(X+2,Y+2,12,12,"#A0692F"); R(X+6,Y+6,4,5,"#F28C28"); R(X+7,Y+4,2,3,"#F28C28"); }
       break;
     case "E":
       if(state.open.E){ R(X,Y,T,T,"#FFF6C8"); }
-      else{ R(X,Y,T,T,"#B03A2E"); R(X+2,Y+2,12,12,"#C0392B"); R(X+11,Y+7,3,3,"#FFD54A"); }
+      else{
+        R(X,Y,T,T,"#B03A2E"); R(X+2,Y+2,12,12,"#C0392B"); R(X+11,Y+7,3,3,"#FFD54A");
+        if(state.letters.length>=4){ ctx.globalAlpha=.35+.25*Math.sin(performance.now()/180); R(X,Y,T,T,"#FFD54A"); ctx.globalAlpha=1; }
+      }
       break;
     case "B": floor(); R(X,Y+1,T,10,"#5C3A1E"); R(X+1,Y+2,T-2,8,"#2F6B45"); if(x===5){R(X+3,Y+4,9,1,"#E8F0E8");R(X+3,Y+7,6,1,"#E8F0E8");} break;
     case "L": floor(); R(X+1,Y,T-2,14,"#3E8E9B"); R(X+1,Y,1,14,"#2C6E79"); R(X+T-2,Y,1,14,"#2C6E79"); R(X+11,Y+6,2,3,"#DDE3E8"); R(X+3,Y+2,8,1,"#2C6E79"); R(X+3,Y+4,8,1,"#2C6E79"); break;
@@ -235,49 +265,114 @@ function drawTile(x,y,t){
   }
 }
 
+// Böden je Raum: A Holzdielen, B Fliesen, C Teppich, D Teppich mit Muster
+function drawFloor(x,y,X,Y,room,f){
+  if(room==="A"){
+    R(X,Y,T,T,y%2?"#C79A66":"#BE905C");
+    R(X,Y+15,T,1,"#A27646");
+    const o=(x*7+y*5)%16; R(X+o,Y,1,15,"#A98050");
+    R(X+((o+5)%16),Y+6,2,1,"#D4AB78");
+  } else if(room==="B"){
+    R(X,Y,T,T,(x+y)%2?"#B9C0CA":"#AFB7C2");
+    R(X,Y,T,1,"#98A1AD"); R(X,Y,1,T,"#98A1AD"); R(X+2,Y+2,3,1,"#CDD3DB");
+  } else if(room==="C"){
+    R(X,Y,T,T,"#4F6FA0");
+    for(let i=0;i<4;i++) R(X+((i*5+y*3)%14)+1,Y+i*4+1,1,1,"#6B8BC0");
+  } else {
+    R(X,Y,T,T,(x+y)%2?"#7C9F67":"#749860");
+    if((x+y)%3===0) R(X+7,Y+7,2,2,"#8DB277");
+  }
+}
+function shadow(cx,cy,rx){ ctx.fillStyle="rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(cx,cy,rx,rx*.38,0,0,Math.PI*2); ctx.fill(); }
 const STATIONS = {a:{sprite:"teacher"}, b:{sprite:"student"}, c:{sprite:null}, d:{sprite:"counselor"}};
 function drawStation(x,y,k,t){
   const X=x*T,Y=y*T;
   drawTile(x,y,".");
+  if(!state.solved[k]){ ctx.globalAlpha=.25+.15*Math.sin(t/250); ctx.fillStyle="#FFD54A"; ctx.beginPath(); ctx.ellipse(X+8,Y+14,9,3.5,0,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
+  if(k!=="c") shadow(X+8,Y+15,5);
   if(k==="c"){
     R(X,Y+8,T,6,"#8B8F98"); R(X+3,Y+1,10,8,"#222");
     R(X+4,Y+2,8,6, state.solved.c?"#2E8B57":(Math.floor(t/300)%2?"#E04B3A":"#7ED0FF"));
-  } else drawSprite(ctx, STATIONS[k].sprite, X, Y, 2);
+  } else drawSprite(ctx, STATIONS[k].sprite, X, Y-(Math.floor(t/600+x)%2), 2);
   // Markierung
   const bob = Math.sin(t/200)*1.5;
   if(!state.solved[k]){
-    R(X+6,Y-9+bob,4,6,"#FFD54A"); R(X+6,Y-2+bob,4,2,"#FFD54A");
+    R(X+4,Y-12+bob,8,12,"#14213D");
+    R(X+5,Y-11+bob,6,10,"#FFFFFF");
+    R(X+7,Y-10+bob,2,5,"#E8A800"); R(X+7,Y-4+bob,2,2,"#E8A800");
   } else {
     ctx.fillStyle="#2E8B57"; ctx.font="bold 10px sans-serif"; ctx.fillText("✓",X+4,Y-1);
   }
 }
 
+// Spielfigur mit Blickrichtung und Laufanimation
+function drawPlayer(x,y,t,moving){
+  const sp=SPR.player, rows=sp.rows.slice(), step=moving?Math.floor(t/110)%2:0;
+  if(state.face==="up"){ rows[2]=".HHHHHH."; rows[3]="..HHHH.."; }
+  else if(state.face==="left"){ rows[2]=".EFFEFF."; }
+  else if(state.face==="right"){ rows[2]=".FFEFFE."; }
+  if(moving) rows[7]=step?".L....L.":"..L..L..";
+  shadow(x+8,y+15,5);
+  const yy=y-(moving&&step?1:0);
+  rows.forEach((row,r)=>[...row].forEach((ch,i)=>{ if(ch!=="."){ ctx.fillStyle=sp.pal[ch]; ctx.fillRect(x+i*2,yy+r*2,2,2); } }));
+}
+function stationPos(k){ for(let y=0;y<H;y++){ const x=MAP[y].indexOf(k); if(x>=0) return [x,y]; } return [0,0]; }
+function burst(k){
+  const [x,y]=stationPos(k), cols=["#F28C28","#FFD54A","#2EC4B6","#7B61FF","#E04B3A","#fff"];
+  for(let i=0;i<46;i++){ const a=Math.random()*Math.PI*2, v=.6+Math.random()*1.6;
+    parts.push({x:x*T+8,y:y*T+4,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,life:60+Math.random()*30,c:cols[i%cols.length]}); }
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
 function render(t){
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+  ctx.setTransform(SC,0,0,SC,0,0); ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle="#0b1122"; ctx.fillRect(0,0,VW*T,VH*T);
+  // Spielfigur weich nachziehen, Kamera folgt ihr
+  state.dx += (state.px-state.dx)*0.3; state.dy += (state.py-state.dy)*0.3;
+  const moving = Math.abs(state.px-state.dx)+Math.abs(state.py-state.dy) > 0.05;
+  const tx = clamp(state.dx*T+8-VW*T/2, 0, W*T-VW*T), ty = clamp(state.dy*T+8-VH*T/2, 0, H*T-VH*T);
+  cam.x += (tx-cam.x)*0.2; cam.y += (ty-cam.y)*0.2;
+  const cx=Math.round(cam.x*SC)/SC, cy=Math.round(cam.y*SC)/SC;
+  ctx.translate(-cx,-cy);
+  const x0=Math.max(0,Math.floor(cx/T)), y0=Math.max(0,Math.floor(cy/T)), x1=Math.min(W-1,x0+VW+1), y1=Math.min(H-1,y0+VH+1);
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
     const c = tileAt(x,y);
     if("abcd".includes(c)) continue;
     drawTile(x,y,c);
   }
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-    const c = tileAt(x,y);
-    if("abcd".includes(c)) drawStation(x,y,c,t);
+  // Stationen und Figur nach Zeilen sortiert zeichnen (wer weiter unten steht, ist vorne)
+  const pRow=Math.round(state.dy);
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++){ const c=tileAt(x,y); if("abcd".includes(c)) drawStation(x,y,c,t); }
+    if(y===pRow) drawPlayer(Math.round(state.dx*T*SC)/SC, Math.round(state.dy*T*SC)/SC, t, moving);
   }
   // Schilder
-  ctx.font="bold 7px monospace"; ctx.fillStyle="rgba(255,255,255,.85)";
-  if(!state.open.E){ R(0,11*T+6,T,6,"#2E8B57"); ctx.fillStyle="#fff"; ctx.fillText("EXIT",0,11*T+11); }
+  if(!state.open.E){ R(0,11*T+6,T,6,"#2E8B57"); ctx.fillStyle="#fff"; ctx.font="bold 6px monospace"; ctx.fillText("EXIT",1,11*T+11); }
   // Nebel über noch nicht betretenen Räumen
   const RECT={A:[1,1,9,7],B:[11,1,12,7],C:[11,9,12,6],D:[1,9,9,6]};
   for(const k in RECT){
     if(state.visited[k]) state.fog[k]=Math.max(0,state.fog[k]-0.04);
     const a=state.fog[k]; if(a<=0) continue;
     const [x,y,w,h]=RECT[k];
-    ctx.fillStyle=`rgba(88,92,102,${a})`; ctx.fillRect(x*T,y*T,w*T,h*T);
-    ctx.globalAlpha=a; ctx.fillStyle="#C9CED8"; ctx.font="bold 28px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText("?",(x+w/2)*T,(y+h/2)*T); ctx.textAlign="start"; ctx.textBaseline="alphabetic"; ctx.globalAlpha=1;
+    ctx.fillStyle=`rgba(22,27,44,${a})`; ctx.fillRect(x*T,y*T,w*T,h*T);
+    // Fragezeichen in die Mitte des sichtbaren Teils
+    const l=Math.max(x*T,cx), r=Math.min((x+w)*T,cx+VW*T), u=Math.max(y*T,cy), d=Math.min((y+h)*T,cy+VH*T);
+    if(r-l<30||d-u<30){ continue; }
+    ctx.globalAlpha=a; ctx.fillStyle="#6E7896"; ctx.font="bold 30px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("?",(l+r)/2,(u+d)/2-4);
+    ctx.font="bold 7px sans-serif"; ctx.fillText("noch verschlossen",(l+r)/2,(u+d)/2+18);
+    ctx.textAlign="start"; ctx.textBaseline="alphabetic"; ctx.globalAlpha=1;
   }
-  // Spielfigur (weich interpoliert)
-  state.dx += (state.px-state.dx)*0.35; state.dy += (state.py-state.dy)*0.35;
-  drawSprite(ctx, "player", Math.round(state.dx*T), Math.round(state.dy*T), 2);
+  // Konfetti
+  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=.06; p.vx*=.98; p.life--;
+    if(p.life<=0){ parts.splice(i,1); continue; } ctx.globalAlpha=Math.min(1,p.life/25); R(Math.round(p.x),Math.round(p.y),2,2,p.c); }
+  ctx.globalAlpha=1;
+  // Lichtkegel: Ränder etwas abdunkeln
+  ctx.setTransform(1,0,0,1,0,0);
+  const px=(state.dx*T+8-cx)*SC, py=(state.dy*T+8-cy)*SC;
+  const g=ctx.createRadialGradient(px,py,90,px,py,620);
+  g.addColorStop(0,"rgba(5,8,20,0)"); g.addColorStop(1,"rgba(5,8,20,.5)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,cv.width,cv.height);
 }
 
 function loop(t){ render(t); updateTimer(); requestAnimationFrame(loop); }
@@ -289,6 +384,7 @@ function say(text, ms=2600){ const m=$("msg"); m.textContent=text; m.style.displ
 
 function tryMove(ddx,ddy){
   if(state.busy || state.done) return;
+  state.face = ddx<0?"left":ddx>0?"right":ddy<0?"up":"down";
   const nx=state.px+ddx, ny=state.py+ddy, t=tileAt(nx,ny);
   if("abcd".includes(t)){ openStation(t); return; }
   if("123".includes(t)){
@@ -489,7 +585,7 @@ function checkStation(){
 
 function solveStation(){
   const k=cur, S=CONTENT[k];
-  state.solved[k]=true;
+  state.solved[k]=true; burstAt=k;
   const L = GIVE[k];
   state.letters.push(L); renderSlots();
   const door = STATION_DOOR[k]; if(door) state.open[door]=true;
@@ -501,7 +597,7 @@ function solveStation(){
     <div class="row" style="justify-content:center"><button class="btn alt" id="btnGo">Weiter spielen ➜</button></div>`;
   $("btnGo").onclick = closeStation;
 }
-function closeStation(){ $("ovStation").classList.remove("show"); state.busy=false; cur=null; }
+function closeStation(){ $("ovStation").classList.remove("show"); state.busy=false; cur=null; if(burstAt){ burst(burstAt); burstAt=null; } }
 
 // ================= AUSGANG =================
 function openExit(){
@@ -595,6 +691,7 @@ $("btnStart").onclick = ()=>{
   say("📍 Klassenzimmer – sprich mit Frau Berger (!)", 3200);
 };
 renderSlots();
+cam.x = clamp(state.px*T+8-VW*T/2, 0, W*T-VW*T); cam.y = clamp(state.py*T+8-VH*T/2, 0, H*T-VH*T);
 requestAnimationFrame(loop);
 </script>
 </body>
