@@ -77,7 +77,7 @@ service cloud.firestore {
     }
     function validQuiz(d) {
       return d.keys().hasOnly(['g', 'ph', 'n', 'tot', 'qt', 'qa', 's', 'st', 'r', 'sc', 'x', 'at', 'exp'])
-        && d.get('g', 'quiz') in ['quiz', 'esc', 'slf', 'mesc', 'sprint', 'bingo', 'stat', 'graph', 'duel', 'robo', 'logic', 'srv', 'luna', 'zomb', 'tipp', 'krake']
+        && d.get('g', 'quiz') in ['quiz', 'esc', 'slf', 'mesc', 'sprint', 'bingo', 'stat', 'graph', 'duel', 'robo', 'logic', 'srv', 'luna', 'zomb', 'tipp', 'krake', 'hotel']
         && d.ph in ['lobby', 'q', 'rev', 'end']
         && d.n is int && d.n >= -1 && d.n < 100
         && d.tot is int && d.tot >= 1 && d.tot <= 100
@@ -125,9 +125,9 @@ service cloud.firestore {
         // Stadt-Land-Fluss: nur zur laufenden Runde, bis kurz nach Ablauf
         || (g == 'slf' && d.n == q.n && d.n >= o.n
           && request.time <= q.st + duration.value(q.s + 5, 's'))
-        // Escape-Room (auch Mathe-Escape-Room) und IT-Spiele (Robo-Parcours, Logikgatter, Serverraum, Mondbasis, Zombie-Alarm, Datenkrake):
+        // Escape-Room (auch Mathe-Escape-Room) und IT-Spiele (Robo-Parcours, Logikgatter, Serverraum, Mondbasis, Zombie-Alarm, Datenkrake, Grand Hotel Subnetz):
         // höchstens ein Rätsel/Level weiter, Tipps nur mehr werden
-        || ((g == 'esc' || g == 'mesc' || g == 'robo' || g == 'logic' || g == 'srv' || g == 'luna' || g == 'zomb' || g == 'krake') && d.get('st', 0) >= o.get('st', 0) && d.get('st', 0) <= o.get('st', 0) + 1
+        || ((g == 'esc' || g == 'mesc' || g == 'robo' || g == 'logic' || g == 'srv' || g == 'luna' || g == 'zomb' || g == 'krake' || g == 'hotel') && d.get('st', 0) >= o.get('st', 0) && d.get('st', 0) <= o.get('st', 0) + 1
           && d.get('h', 0) >= o.get('h', 0)
           && request.time <= q.st + duration.value(q.s + 5, 's'))
         // Typing Games: laufend eigene Spielstände, nur zur laufenden Runde, bis kurz nach Ablauf
@@ -146,7 +146,7 @@ service cloud.firestore {
     }
     function validGame(d) {
       return d.keys().hasOnly(['type', 'name', 'data', 'at'])
-        && d.type in ['quiz', 'esc', 'slf', 'mesc', 'sprint', 'bingo', 'stat', 'graph', 'duel', 'robo', 'logic', 'srv', 'luna', 'zomb', 'tipp', 'krake']
+        && d.type in ['quiz', 'esc', 'slf', 'mesc', 'sprint', 'bingo', 'stat', 'graph', 'duel', 'robo', 'logic', 'srv', 'luna', 'zomb', 'tipp', 'krake', 'hotel']
         && d.name is string && d.name.size() <= 80
         && d.data is string && d.data.size() <= 300000
         && d.at is timestamp;

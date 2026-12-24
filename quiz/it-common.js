@@ -9,6 +9,7 @@ Z.GROUPS.it={label:'IT-Spiele',icon:'💻',
   solo:[{name:'Mondbasis LUNA-5008',icon:'🚀',desc:'IT Modul 2.1.1 · Escape-Game zu den wichtigsten DIN-5008-Regeln: Ausrüstung suchen, Stationen lösen, Raumschiff starten',href:'einzeln/mondbasis.html'},
     {name:'Zombie-Alarm in der Mensa',icon:'🧟',desc:'IT Modul 2.3.1 · Escape-Game zu Datenbanken: Zombies ausweichen, Abfragen lösen, Gegenmittel mixen',href:'einzeln/zombiemensa.html'},
     {name:'Tempel der Datenkrake',icon:'🐙',desc:'IT Modul 1.9 · Labyrinth-Escape-Game zu digitalen Medien: sechs dunkle Kammern, Tentakel, Endkampf (ca. 2 Schulstunden, Spielstand wird gespeichert)',href:'einzeln/datenkrake.html'},
+    {name:'Grand Hotel Subnetz',icon:'👻',desc:'IT Modul 2.5.1 · Escape-Game zu Datennetzen im Spukhotel: verkabeln, IP-Adressen vergeben, Geister ins richtige Subnetz bringen, DNS und Protokolle (ca. 1 Schulstunde)',href:'einzeln/spukhotel.html'},
     {name:'Feierabend im Briefwerk',icon:'✉️',desc:'DIN 5008 · Escape-Room im Büro: Anschriftfeld, Briefaufbau, Informationsblock, Fehlersuche, Leerzeilen',href:'einzeln/briefwerk-din5008.html'},
     {name:'Escape aus dem BYTEWERK',icon:'🤖',desc:'Dualzahlen · Stellenwerte, Umrechnen, Restverfahren, binär addieren – Zahlen werden jedes Mal neu ausgelost',href:'einzeln/bytewerk-dualzahlen.html'}]};
 let E=null,ED=null;// gerade bearbeitetes Spiel und die Editor-Funktionen seiner Spielart
