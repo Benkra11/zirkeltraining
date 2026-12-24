@@ -34,7 +34,7 @@ function editor(it){E=it;const d=it.d;
     <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Hinweise für Lehrkräfte</summary><div class="mute" style="margin-top:8px;line-height:1.6">
       IT Modul 2.1.1, die wichtigsten DIN-5008-Regeln. Dauer ca. 25–40 Minuten, allein oder zu zweit. Gesteuert wird mit dem Steuerkreuz auf dem iPad.<br>
       Am Beamer sehen Sie live, in welchem Modul jedes Team steckt, wie viele Fehlversuche es dort hatte und wo die Klasse hängt.<br>
-      Der Sauerstoff schrumpft schnell (ca. 4–5 Minuten beim Laufen), jede falsche Antwort kostet zusätzlich. Ist er leer, holen sich die Teams mit einem Geschicklichkeitsspiel (Notpumpe) 40 % zurück; das zählt als Fehlversuch. Auf der Mondoberfläche sind zwei Sauerstoffbehälter versteckt. Sieger: die meisten gelösten Stationen, dann die kürzeste Zeit. Ohne Live-Modus finden Sie das Spiel bei den IT-Spielen unter „Ohne Live-Modus“.</div></details>
+      Der Sauerstoff schrumpft schnell (ca. 4–5 Minuten beim Laufen), jede falsche Antwort kostet zusätzlich. Ist er leer, holen sich die Teams mit einem Geschicklichkeitsspiel (Notpumpe) 40 % zurück; das zählt als Fehlversuch. Auf der Mondoberfläche sind zwei Sauerstoffbehälter versteckt. Sieger: die meisten gelösten Stationen, dann die kürzeste Zeit. Ohne Teams finden Sie das Spiel bei den IT-Spielen unter „Einzel-Modus“.</div></details>
     ${Z.editFoot(it)}`)}
 app.addEventListener('change',e=>{if(e.target.dataset.luf==='mins'&&E&&E.type===TYPE&&Z.T.where==='edit'){E.d.mins=+e.target.value;Z.saveItem(E);const y=scrollY;editor(E);scrollTo(0,y)}});
 async function prepare(d){return {errs:[],d:{mins:Math.min(60,Math.max(5,+d.mins||40))}}}
